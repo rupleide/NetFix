@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NetFix - обход блокировок в одну кнопку</title>
-<meta name="description" content="NetFix - бесплатное приложение для Windows с открытым кодом. Возвращает YouTube, Discord, Telegram, ChatGPT и Gemini. Не VPN: работает локально, через Zapret и tg-ws-proxy.">
+<meta name="description" content="NetFix - бесплатное приложение для Windows с открытым кодом. Возвращает YouTube, Discord, Telegram, ChatGPT и Gemini. Не VPN: работает локально, через Zapret 1 или Zapret 2 и TgWsProxy.">
 <meta name="theme-color" content="#0b0c0b">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="img/logo-32.png" type="image/png">
@@ -52,6 +52,14 @@
   <symbol id="a-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0-6-6m6 6 6-6"/></symbol>
   <symbol id="a-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0-6 6m6-6 6 6"/></symbol>
   <symbol id="a-hourglass" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9m10-18c0 5-5 6-5 9s5 4 5 9"/></symbol>
+  <symbol id="a-zap-line" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="a-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm11 0h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm0 11h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="a-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 4v6l4 2"/></symbol>
+  <symbol id="a-gauge" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="a-layers" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83zM2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+  <symbol id="a-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M10 9H8m8 4H8m8 4H8"/></symbol>
+  <symbol id="a-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="a-coffee" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></symbol>
   <symbol id="a-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
 </svg>
 
@@ -78,7 +86,7 @@
       <button role="tab" aria-selected="false" aria-controls="page-mob" data-target="mob">Android</button>
       <span class="switch__thumb" aria-hidden="true"></span>
     </div>
-    <a class="pill js-dl" data-for="pc" href="https://github.com/rupleide/NetFix/releases/download/v1.2.0/NetFix_Setup_v1.2.0.exe">
+    <a class="pill js-dl" data-for="pc" href="https://github.com/rupleide/NetFix/releases/download/v1.2.1/NetFix_Setup_v1.2.1.exe">
       <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Скачать</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg>
     </a>
     <a class="pill js-apk" data-for="mob" href="https://github.com/rupleide/NetFixMobile/releases/download/v1.0.4/NetFix-Mobile-v1.0.4-release.apk">
@@ -143,7 +151,7 @@
           <span><b>Telegram</b><small><i class="and-dot"></i>TgWsProxy запущен</small></span>
         </div>
         <div class="and-widget and-widget--method" style="--x:calc(var(--w) * -.5 - 130px); --y:150px; --z:2" aria-hidden="true">
-          <small>Zapret</small><b>general (ALT9)</b>
+          <small>Zapret 2</small><b>SIMPLE FAKE</b>
           <span class="and-widget__meter"><i style="--w:.92"></i></span>
           <small class="and-widget__note">стратегия подобрана</small>
         </div>
@@ -155,8 +163,8 @@
       </div>
 
       <div class="and-intro__card">
-        <span><b>NetFix для Windows <span class="js-ver">v1.2.0</span></b><small>Бесплатно · Windows 10/11 · Open Source</small></span>
-        <a class="pill js-dl" href="https://github.com/rupleide/NetFix/releases/download/v1.2.0/NetFix_Setup_v1.2.0.exe"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Скачать</span></a>
+        <span><b>NetFix для Windows <span class="js-ver">v1.2.1</span></b><small>Бесплатно · Windows 10/11 · Open Source</small></span>
+        <a class="pill js-dl" href="https://github.com/rupleide/NetFix/releases/download/v1.2.1/NetFix_Setup_v1.2.1.exe"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Скачать</span></a>
       </div>
       <a class="and-intro__hint" href="#pc-words"><span aria-hidden="true"></span>Листай вниз</a>
     </div>
@@ -182,7 +190,7 @@
           <span class="and-words__w" data-side="1">отвечает</span>
         </span>
       </h2>
-      <p class="and-words__p" data-assemble>Провайдер замедляет YouTube, глушит Discord и&nbsp;закрывает ChatGPT. <b>NetFix</b> сам скачает и&nbsp;запустит Zapret и&nbsp;tg-ws-proxy прямо на&nbsp;компьютере: без&nbsp;батников, консоли и&nbsp;VPN. Нажал одну кнопку, и&nbsp;<b>всё работает как&nbsp;раньше.</b></p>
+      <p class="and-words__p" data-assemble>Провайдер замедляет YouTube, глушит Discord и&nbsp;закрывает ChatGPT. <b>NetFix</b> сам установит и&nbsp;запустит Zapret и&nbsp;TgWsProxy прямо на&nbsp;компьютере: без&nbsp;батников, консоли и&nbsp;VPN. Нажал одну кнопку, и&nbsp;<b>всё работает как&nbsp;раньше.</b></p>
     </div>
   </section>
 
@@ -244,7 +252,7 @@
                 <div class="yt__side">
                   <svg class="yt__btn" viewBox="0 0 36 36"><path fill="#fff" d="M12 26h4V10h-4zm8 0h4V10h-4z"/></svg>
                   <svg class="yt__btn" viewBox="0 0 36 36"><path fill="#fff" d="M8 21h4l5 5V10l-5 5H8v6Zm11-7v8a4.6 4.6 0 0 0 0-8Z"/></svg>
-                  <span class="yt__time"><span class="yt__now"></span> / 0:17</span>
+                  <span class="yt__time"><span class="yt__now"></span> / 0:14</span>
                 </div>
                 <div class="yt__side">
                   <svg class="yt__btn" viewBox="0 0 36 36"><path fill="#fff" d="M11 11h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2Zm0 6h4v-2h-4v2Zm0 4h10v-2H11v2Zm6-4h8v-2h-8v2Zm6 4h2v-2h-2v2Z"/></svg>
@@ -257,14 +265,14 @@
           </div>
         </div>
 
-        <div class="demo__hint"><h3 data-split>Нажми на&nbsp;кнопку</h3><span class="demo__sub">Круглая кнопка «Починить» находится в окне NetFix ниже. А результат появится в плеере выше.</span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></div>
+        <div class="demo__hint"><h3 data-split>Нажми на&nbsp;кнопку</h3><span class="demo__sub">Круглая кнопка «Включить» в окне NetFix ниже. А результат появится в плеере выше.</span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></div>
 
         <div class="live" data-reveal="rise">
           <div class="live__scale">
             <div class="xw" id="app" data-state="off">
               <div class="xw__head">
                 <div class="xw__left">
-                  <span class="xw__logo">NETFIX</span><span class="xw__by">by rupleide</span>
+                  <span class="xw__logo">NetFix</span><span class="xw__by">by rupleide</span>
                   <div class="xw__dots">
                     <span><i class="dot on"></i>Сеть</span>
                     <span><i class="dot" data-dot="vpn"></i>VPN</span>
@@ -274,44 +282,73 @@
                 </div>
                 <div class="xw__right" aria-hidden="true">
                   <div class="xw__nav">
-                    <span class="is-active"><svg><use href="#a-zap"/></svg>Сервисы</span>
+                    <span class="xw__navic"><svg><use href="#a-zap-line"/></svg></span>
                     <span>Моды</span><span>FAQ</span><span>Диагностика</span><span>Игра</span>
-                    <span class="xw__gear"><svg><use href="#a-gear"/></svg></span>
+                    <span class="xw__navic xw__gear"><svg><use href="#a-gear"/></svg></span>
                   </div>
                   <div class="xw__win"><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12h14"/></svg><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></div>
                 </div>
               </div>
 
               <div class="xw__content">
-                <div class="xw__center">
-                  <div class="xw__aurora" aria-hidden="true"></div>
-                  <h3 class="xw__title"><svg aria-hidden="true"><use href="#a-zap"/></svg><span>Починить Telegram и Discord</span></h3>
-                  <p class="xw__subtitle">Одна кнопка - скачает, настроит и запустит всё необходимое.</p>
-                  <button class="xw__power" type="button" aria-pressed="false" aria-label="Починить: включить демонстрацию NetFix">
-                    <span class="xw__ring" aria-hidden="true"></span>
-                    <span class="xw__inner">
-                      <svg class="xw__picon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.5 7.638A7 7 0 1 0 16.5 7.638M12 4v7"/></svg>
-                      <span class="xw__pstatus">Починить</span>
-                      <span class="xw__ptimer">00:00</span>
-                    </span>
-                  </button>
+                <div class="xw__globe" aria-hidden="true">
+                  <span class="xw__sphere"></span>
+                  <svg class="xw__arcs" viewBox="0 0 880 438">
+                    <path pathLength="1" d="M458 96 C 390 88, 312 98, 258 117"/>
+                    <path pathLength="1" d="M458 96 C 620 92, 740 160, 793 238"/>
+                    <path pathLength="1" d="M458 96 C 510 120, 556 150, 574 182"/>
+                    <path pathLength="1" d="M458 96 C 520 170, 585 270, 594 367"/>
+                    <circle r="3" cx="458" cy="96"/><circle r="2.5" cx="258" cy="117"/><circle r="2.5" cx="793" cy="238"/><circle r="2.5" cx="574" cy="182"/><circle r="2.5" cx="594" cy="367"/><circle r="2" cx="315" cy="91"/>
+                  </svg>
                 </div>
-                <div class="xw__stats">
-                  <div class="xw__stat"><svg aria-hidden="true"><use href="#a-down"/></svg><span><small>Входящий</small><b data-stat="down">- <i>Мбит/с</i></b></span></div>
-                  <div class="xw__stat"><svg aria-hidden="true"><use href="#a-up"/></svg><span><small>Исходящий</small><b data-stat="up">- <i>Мбит/с</i></b></span></div>
-                  <div class="xw__stat"><svg aria-hidden="true"><use href="#a-hourglass"/></svg><span><small>Пинг</small><b data-stat="ping">- <i>мс</i></b></span><svg class="xw__refresh" aria-hidden="true"><use href="#a-refresh"/></svg></div>
-                </div>
+                <h3 class="xw__title">Починить Telegram и Discord</h3>
+                <p class="xw__subtitle">Одна кнопка настроит и запустит всё необходимое</p>
+                <button class="xw__power" type="button" aria-pressed="false" aria-label="Включить: запустить демонстрацию NetFix">
+                  <span class="xw__ring" aria-hidden="true"></span>
+                  <span class="xw__inner">
+                    <svg class="xw__picon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v9M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>
+                    <span class="xw__pstatus">Включить</span>
+                    <span class="xw__ptimer">00:00:00</span>
+                    <span class="xw__phint">нажмите, чтобы начать</span>
+                  </span>
+                </button>
+                <ol class="xw__steps" aria-hidden="true"></ol>
               </div>
 
-              <div class="xw__status">
-                <div class="xw__progress"><span></span></div>
-                <div class="xw__line">Байпас отключен</div>
+              <div class="xw__cards">
+                <div class="xw__card xw__card--svc">
+                  <svg aria-hidden="true"><use href="#a-grid"/></svg>
+                  <span><small>Сервисы</small><b data-stat="svc">Выключены</b><em>Zapret и TgWsProxy</em></span>
+                  <svg class="xw__chev" aria-hidden="true"><use href="#a-chev"/></svg>
+                </div>
+                <div class="xw__card xw__card--ping">
+                  <svg aria-hidden="true"><use href="#a-clock"/></svg>
+                  <span><small>Задержка</small><b data-stat="ping">- <i>мс</i></b></span>
+                </div>
+                <div class="xw__card xw__card--speed">
+                  <svg aria-hidden="true"><use href="#a-gauge"/></svg>
+                  <span><small>Скорость</small><b class="xw__sp"><svg aria-hidden="true"><use href="#a-down"/></svg><span data-stat="down">- <i>Мб/с</i></span></b><em class="xw__sp"><svg aria-hidden="true"><use href="#a-up"/></svg><span data-stat="up">- Мб/с</span></em></span>
+                  <svg class="xw__refresh" aria-hidden="true"><use href="#a-refresh"/></svg>
+                </div>
+                <div class="xw__card xw__card--strat">
+                  <svg aria-hidden="true"><use href="#a-layers"/></svg>
+                  <span><small>Стратегия</small><b>SIMPLE FAKE</b><em>Сменить</em></span>
+                  <svg class="xw__chev" aria-hidden="true"><use href="#a-chev"/></svg>
+                </div>
               </div>
 
               <div class="xw__log">
-                <div class="xw__loghead"><b>Лог</b><span aria-hidden="true"><span>Скопировать</span><span>Очистить</span></span></div>
-                <div class="xw__view"><div class="xw__lines"></div></div>
+                <button class="xw__logbar" type="button" aria-expanded="false" aria-controls="xw-journal">
+                  <svg aria-hidden="true"><use href="#a-file"/></svg><b>Лог</b>
+                  <span class="xw__last"><span class="t"></span><span class="m"></span></span>
+                  <span class="xw__more"><span>Развернуть</span><svg aria-hidden="true"><use href="#a-chev"/></svg></span>
+                </button>
+                <div class="xw__journal" id="xw-journal">
+                  <div class="xw__view"><div class="xw__lines"></div></div>
+                </div>
               </div>
+
+              <div class="xw__foot" aria-hidden="true"><svg><use href="#a-coffee"/></svg>Поддержать разработчика</div>
             </div>
           </div>
         </div>
@@ -348,11 +385,11 @@
             <div class="and-stack__text">
               <span class="and-stack__tag">С NetFix</span>
               <h3>Одна кнопка вместо всего этого</h3>
-              <p>NetFix сам скачает Zapret и tg-ws-proxy, подберёт настройки и запустит. Статус, скорость, пинг и лог видно сразу в одном окне.</p>
-              <ul class="and-stack__list-mini"><li>Всё скачается само</li><li>Настройки подбираются</li><li>Статус и лог на виду</li></ul>
+              <p>NetFix сам установит Zapret и TgWsProxy и запустит обход. На главном экране видно, что работает, задержку, скорость, стратегию и последнюю строку журнала.</p>
+              <ul class="and-stack__list-mini"><li>Всё установится само</li><li>Стратегию можно проверить</li><li>Статус и журнал на виду</li></ul>
             </div>
             <div class="and-stack__art and-stack__art--shot" aria-hidden="true">
-              <div class="and-stack__shot"><picture><source srcset="img/services.avif" type="image/avif"><img src="img/services.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+              <div class="and-stack__shot"><picture><source srcset="img/home.avif" type="image/avif"><img src="img/home.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
             </div>
           </div>
         </article>
@@ -362,7 +399,7 @@
 
   <section class="sec and-how" id="how">
     <div class="wrap">
-      <p class="and-say" data-say>NetFix это не&nbsp;VPN. Он запускает <span class="and-pill"><svg aria-hidden="true"><use href="#i-pc"/></svg>Zapret и&nbsp;tg-ws-proxy</span> прямо на&nbsp;компьютере, и&nbsp;трафик идёт напрямую, мимо фильтра провайдера.</p>
+      <p class="and-say" data-say>NetFix это не&nbsp;VPN. Он запускает <span class="and-pill"><svg aria-hidden="true"><use href="#i-pc"/></svg>Zapret и&nbsp;TgWsProxy</span> прямо на&nbsp;компьютере, и&nbsp;трафик идёт напрямую, мимо фильтра провайдера.</p>
 
       <div class="and-vs">
         <article class="and-route and-route--vpn" data-reveal="rise" style="--d:0">
@@ -448,9 +485,9 @@
         <article class="and-hw and-hw--static">
           <div class="and-hw__in">
             <span class="and-hw__blur" aria-hidden="true"></span>
-            <span class="and-hw__tag">Без консоли</span><span class="and-hw__ic"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
+            <span class="and-hw__tag">Новый дизайн</span><span class="and-hw__ic"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
             <h3>Приятно открыть</h3>
-            <p>Аккуратный интерфейс вместо консоли: статус, скорость, пинг и&nbsp;лог видно сразу.</p>
+            <p>Глобус на&nbsp;главном экране, тёмная и&nbsp;светлая тема. Статус, скорость и&nbsp;журнал видно сразу.</p>
             <svg class="and-hw__lines" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="39"/><path d="M100.0 8.0L169.5 160.2L8.9 113.1L149.7 22.6L125.9 188.3L16.3 61.8L183.7 61.8L74.1 188.3L50.3 22.6L191.1 113.1L30.5 160.2L100.0 8.0"/></svg>
           </div>
         </article>
@@ -469,52 +506,60 @@
     <div class="wrap and-story__in">
       <div class="and-story__steps">
         <div class="and-story__step" data-step="0">
-          <span class="and-story__n">01 · Модификации</span>
+          <span class="and-story__n">01 · Моды</span>
           <h3>Не только Telegram и&nbsp;Discord</h3>
-          <p>NetFix открывает и ChatGPT, Gemini и другие сервисы. Во вкладке «Модификации» hosts-моды, листы доменов, bat-стратегии под игры и свои правила.</p>
-          <picture><source srcset="img/mods.avif" type="image/avif"><img class="and-story__shot" src="img/mods.webp" width="880" height="678" alt="Вкладка «Модификации»: bat-стратегии, листы доменов, свои моды и редактор" loading="lazy" decoding="async"></picture>
+          <p>Во вкладке «Моды» стратегии для игр, списки доменов и hosts-файлы. Каждый включается переключателем, а фильтр «Все / Включённые» оставляет только то, что работает сейчас. Можно создать свой мод со своим значком.</p>
+          <picture><source srcset="img/mods.avif" type="image/avif"><img class="and-story__shot" src="img/mods.webp" width="880" height="680" alt="Вкладка «Моды»: .bat-стратегии, списки доменов, hosts-файлы, редактор файлов и включённые моды" loading="lazy" decoding="async"></picture>
         </div>
         <div class="and-story__step" data-step="1">
-          <span class="and-story__n">02 · Листы доменов</span>
-          <h3>Нужные сайты одной галочкой</h3>
-          <p>Включаешь лист, и сайты из него идут в обход: Cloudflare Full, X/Twitter и другие. Можно добавить свой.</p>
-          <picture><source srcset="img/domains.avif" type="image/avif"><img class="and-story__shot" src="img/domains.webp" width="880" height="680" alt="Листы доменов: включено 11 модов, среди них Cloudflare Full и обход X/Twitter" loading="lazy" decoding="async"></picture>
+          <span class="and-story__n">02 · Рекомендуемые моды</span>
+          <h3>Нужное одной кнопкой</h3>
+          <p>При первом открытии «Модов» NetFix предложит подборку: превью YouTube, нейросети и Spotify, Instagram, X (Twitter), SoundCloud и другие. В комплекте 30 модов, работу которых подтвердили пользователи.</p>
+          <picture><source srcset="img/recommended.avif" type="image/avif"><img class="and-story__shot" src="img/recommended.webp" width="880" height="680" alt="Окно «Рекомендуемые моды»: hosts-файлы и списки доменов с переключателями" loading="lazy" decoding="async"></picture>
         </div>
         <div class="and-story__step" data-step="2">
           <span class="and-story__n">03 · Сервисы</span>
           <h3>Видно, что работает</h3>
-          <p>Zapret и tg-ws-proxy показаны отдельно: запущены ли они, какой конфиг выбран и какие версии стоят. Если Zapret не запускается, есть кнопка «Исправить».</p>
-          <picture><source srcset="img/services.avif" type="image/avif"><img class="and-story__shot" src="img/services.webp" width="880" height="680" alt="Панель «Управление сервисами»: Zapret и tg-ws-proxy запущены, выбран конфиг general (ALT9)" loading="lazy" decoding="async"></picture>
+          <p>Zapret и TgWsProxy с версиями и переключателями, выбранная стратегия, обновления и «Дополнительно». Если Zapret не запускается, внизу есть «Исправить службу».</p>
+          <picture><source srcset="img/services.avif" type="image/avif"><img class="and-story__shot" src="img/services.webp" width="880" height="680" alt="Панель «Сервисы»: Zapret 2.0.0 и TgWsProxy 1.12.0 работают, стратегия SIMPLE FAKE" loading="lazy" decoding="async"></picture>
         </div>
         <div class="and-story__step" data-step="3">
-          <span class="and-story__n">04 · DNS и Zapret</span>
-          <h3>DNS и&nbsp;тонкая настройка в&nbsp;пару кликов</h3>
-          <p>Xbox-DNS, Cloudflare, Google и другие плюс DNS-over-HTTPS. Game Filter, IPSet и hosts меняются прямо в приложении, без правки bat-файлов.</p>
-          <span class="and-story__pair"><picture><source srcset="img/dns-panel.avif" type="image/avif"><img src="img/dns-panel.webp" width="300" height="680" alt="Панель «Настройка DNS»: Системный, Xbox-DNS, Cloudflare, Google, Yandex и AdGuard" loading="lazy" decoding="async"></picture><picture><source srcset="img/zapret-panel.avif" type="image/avif"><img src="img/zapret-panel.webp" width="300" height="680" alt="Доп. опции Zapret: Game Filter, IPSet Filter, обновление списка IPSet и hosts-файла" loading="lazy" decoding="async"></picture></span>
+          <span class="and-story__n">04 · DNS и откат</span>
+          <h3>DNS для ИИ и&nbsp;резервные копии</h3>
+          <p>DNS, которые помогают с нейросетями, отмечены «для ИИ», можно добавить свой. Перед сменой DNS, hosts-модов и установкой компонентов NetFix сам делает резервную копию, а Zapret можно откатить на прошлую версию.</p>
+          <span class="and-story__pair"><picture><source srcset="img/dns-panel.avif" type="image/avif"><img src="img/dns-panel.webp" width="360" height="680" alt="Панель «Настройка DNS»: GeoHide и WLRus с пометкой для ИИ, проверка YouTube, Discord, ChatGPT и Gemini" loading="lazy" decoding="async"></picture><picture><source srcset="img/versions-panel.avif" type="image/avif"><img src="img/versions-panel.webp" width="360" height="680" alt="Панель «Версии и откат»: версии Zapret 2, Zapret 1, TgWsProxy и резервные копии" loading="lazy" decoding="async"></picture></span>
         </div>
         <div class="and-story__step" data-step="4">
-          <span class="and-story__n">05 · Настройки</span>
-          <h3>Под себя</h3>
-          <p>Автозапуск с Windows, работа из трея, выбор компонентов и обход античитов EAC и BattlEye. У главной кнопки быстрый и полный режим.</p>
-          <picture><source srcset="img/settings.avif" type="image/avif"><img class="and-story__shot" src="img/settings.webp" width="880" height="680" alt="Панель настроек: автозапуск, используемые компоненты, обход античита и режим главной кнопки" loading="lazy" decoding="async"></picture>
+          <span class="and-story__n">05 · Диагностика</span>
+          <h3>Понятно, что сломалось</h3>
+          <p>Проверка доступности, анализ соединений и «Журнал работы» с логами NetFix, Zapret и TgWsProxy. Рядом быстрые исправления: «Исправить службу», очистка кеша DNS и «Проверить все стратегии».</p>
+          <picture><source srcset="img/diagnostics.avif" type="image/avif"><img class="and-story__shot" src="img/diagnostics.webp" width="880" height="680" alt="Вкладка «Диагностика»: проверка доступности, анализ соединений, журнал работы и быстрые исправления" loading="lazy" decoding="async"></picture>
+        </div>
+        <div class="and-story__step" data-step="5">
+          <span class="and-story__n">06 · Zapret 2</span>
+          <h3>Zapret 1 или Zapret 2</h3>
+          <p>В настройках → «Zapret» можно выбрать Zapret 2 с новыми стратегиями или оставить Zapret 1. Там же автозапуск с Windows, обход античитов и светлая тема.</p>
+          <picture><source srcset="img/settings.avif" type="image/avif"><img class="and-story__shot" src="img/settings.webp" width="880" height="680" alt="Настройки: выбор Zapret 2 или Zapret 1, компоненты и обход античита" loading="lazy" decoding="async"></picture>
         </div>
       </div>
       <div class="and-story__pin" aria-hidden="true">
         <div class="and-story__phone">
           <span class="and-halo and-halo--story"><i></i><i></i><i></i></span>
           <div class="and-story__tilt and-story__tilt--pc">
-            <div class="and-story__screen" data-steps="0"><picture><source srcset="img/mods.avif" type="image/avif"><img src="img/mods.webp" width="880" height="678" alt="" loading="lazy" decoding="async"></picture></div>
-            <div class="and-story__screen" data-steps="1"><picture><source srcset="img/domains.avif" type="image/avif"><img src="img/domains.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="and-story__screen" data-steps="0"><picture><source srcset="img/mods.avif" type="image/avif"><img src="img/mods.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="and-story__screen" data-steps="1"><picture><source srcset="img/recommended.avif" type="image/avif"><img src="img/recommended.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
             <div class="and-story__screen" data-steps="2"><picture><source srcset="img/services.avif" type="image/avif"><img src="img/services.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
-            <div class="and-story__screen and-story__screen--pair" data-steps="3"><picture><source srcset="img/dns-panel.avif" type="image/avif"><img src="img/dns-panel.webp" width="300" height="680" alt="" loading="lazy" decoding="async"></picture><picture><source srcset="img/zapret-panel.avif" type="image/avif"><img src="img/zapret-panel.webp" width="300" height="680" alt="" loading="lazy" decoding="async"></picture></div>
-            <div class="and-story__screen" data-steps="4"><picture><source srcset="img/settings.avif" type="image/avif"><img src="img/settings.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="and-story__screen and-story__screen--pair" data-steps="3"><picture><source srcset="img/dns-panel.avif" type="image/avif"><img src="img/dns-panel.webp" width="360" height="680" alt="" loading="lazy" decoding="async"></picture><picture><source srcset="img/versions-panel.avif" type="image/avif"><img src="img/versions-panel.webp" width="360" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="and-story__screen" data-steps="4"><picture><source srcset="img/diagnostics.avif" type="image/avif"><img src="img/diagnostics.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="and-story__screen" data-steps="5"><picture><source srcset="img/settings.avif" type="image/avif"><img src="img/settings.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
             <span class="and-glare"></span>
           </div>
-          <span class="and-note" data-step="0" style="--x:1; --t:120px"><i class="and-dot"></i>Модификации<small>моды и&nbsp;стратегии</small></span>
-          <span class="and-note and-note--l" data-step="1" style="--x:-1; --t:300px"><i class="and-dot"></i>11 модов включено</span>
-          <span class="and-note" data-step="2" style="--x:1; --t:200px"><i class="and-dot"></i>general (ALT9)<small>запущен</small></span>
-          <span class="and-note and-note--l" data-step="3" style="--x:-1; --t:140px"><i class="and-dot"></i>DNS-over-HTTPS</span>
-          <span class="and-note" data-step="4" style="--x:1; --t:320px"><i class="and-dot"></i>Автозапуск с&nbsp;Windows</span>
+          <span class="and-note" data-step="0" style="--x:1; --t:120px"><i class="and-dot"></i>Моды<small>стратегии, списки, hosts</small></span>
+          <span class="and-note and-note--l" data-step="1" style="--x:-1; --t:300px"><i class="and-dot"></i>30 модов в&nbsp;комплекте</span>
+          <span class="and-note" data-step="2" style="--x:1; --t:200px"><i class="and-dot"></i>SIMPLE FAKE<small>Zapret 2 работает</small></span>
+          <span class="and-note and-note--l" data-step="3" style="--x:-1; --t:140px"><i class="and-dot"></i>DNS «для&nbsp;ИИ»</span>
+          <span class="and-note" data-step="4" style="--x:1; --t:260px"><i class="and-dot"></i>Журнал работы</span>
+          <span class="and-note and-note--l" data-step="5" style="--x:-1; --t:320px"><i class="and-dot"></i>Zapret 2<small>или Zapret 1</small></span>
           <div class="and-story__bar"><span></span></div>
         </div>
       </div>
@@ -530,7 +575,7 @@
         <span class="and-fw__ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle class="is-v" cx="50" cy="50" r="42"/></svg><i><svg><use href="#i-check"/></svg></i><b>195</b><small>Мбит/с</small></span>
       </div>
       <div class="and-fw and-fw--chip" style="--s:2.2; --o:-.02; --x:46%" aria-hidden="true">
-        <span class="and-fw__chipic"><svg><use href="#a-power"/></svg></span><small>ALT9</small>
+        <span class="and-fw__chipic"><svg><use href="#a-power"/></svg></span><small>Zapret 2</small>
       </div>
       <div class="and-fw and-fw--chart" style="--s:1.9; --o:.5; --x:35%" aria-hidden="true">
         <span class="and-fw__up"><svg><use href="#i-arrow"/></svg></span>
@@ -544,8 +589,8 @@
           <div class="and-hw__in">
             <span class="and-hw__blur" aria-hidden="true"></span>
             <span class="and-hw__ic"><svg aria-hidden="true"><use href="#a-power"/></svg></span>
-            <h3>Нажимаешь «Починить»</h3>
-            <p>NetFix проверит сеть и&nbsp;права администратора.</p>
+            <h3>Нажимаешь «Включить»</h3>
+            <p>Одна большая кнопка на&nbsp;главном экране.</p>
             <svg class="and-hw__lines" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="39"/><path d="M100.0 8.0L131.5 186.5L40.9 29.5L179.7 146.0L9.4 84.0L190.6 84.0L20.3 146.0L159.1 29.5L68.5 186.5L100.0 8.0"/></svg>
           </div>
         </article>
@@ -553,8 +598,8 @@
           <div class="and-hw__in">
             <span class="and-hw__blur" aria-hidden="true"></span>
             <span class="and-hw__ic"><svg aria-hidden="true"><use href="#i-download"/></svg></span>
-            <h3>Он скачивает Zapret и&nbsp;tg-ws-proxy</h3>
-            <p>Сам, нужных версий, и&nbsp;сразу запускает.</p>
+            <h3>Он ставит Zapret и&nbsp;TgWsProxy</h3>
+            <p>Сам, если их ещё нет, и&nbsp;сразу запускает.</p>
             <svg class="and-hw__lines" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="39"/><path d="M100.0 8.0L139.9 182.9L28.1 42.6L189.7 120.5L10.3 120.5L171.9 42.6L60.1 182.9L100.0 8.0"/></svg>
           </div>
         </article>
@@ -563,7 +608,7 @@
             <span class="and-hw__blur" aria-hidden="true"></span>
             <span class="and-hw__ic"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
             <h3>Подбирает стратегию</h3>
-            <p>Перебирает конфиги Zapret и&nbsp;оставляет рабочий.</p>
+            <p>«Проверить все стратегии» найдёт рабочую под&nbsp;твоего провайдера.</p>
             <svg class="and-hw__lines" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="39"/><path d="M100.0 8.0L169.5 160.2L8.9 113.1L149.7 22.6L125.9 188.3L16.3 61.8L183.7 61.8L74.1 188.3L50.3 22.6L191.1 113.1L30.5 160.2L100.0 8.0"/></svg>
           </div>
         </article>
@@ -724,11 +769,14 @@
       </div>
       <div class="faq__list">
         <details data-reveal style="--d:0" open><summary><span class="faq__n">01</span><span class="faq__q">Это бесплатно?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Да. Без рекламы, без подписок и без регистрации.</p></details>
-        <details data-reveal style="--d:1"><summary><span class="faq__n">02</span><span class="faq__q">Это VPN?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Нет. NetFix не гонит трафик через чужие серверы. Он запускает Zapret и tg-ws-proxy у тебя на компьютере и делает работу с ними удобной.</p></details>
+        <details data-reveal style="--d:1"><summary><span class="faq__n">02</span><span class="faq__q">Это VPN?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Нет. NetFix не гонит трафик через чужие серверы. Он запускает Zapret и TgWsProxy у тебя на компьютере и делает работу с ними удобной.</p></details>
         <details data-reveal style="--d:2"><summary><span class="faq__n">03</span><span class="faq__q">Зачем права администратора?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Обход работает через драйвер WinDivert, который управляет сетевыми фильтрами системы. Без прав администратора он не запустится.</p></details>
         <details data-reveal style="--d:3"><summary><span class="faq__n">04</span><span class="faq__q">Он не будет тормозить компьютер?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Нет. В фоне NetFix занимает около 20&nbsp;МБ памяти, а процессор в простое не нагружает вообще, 0%.</p></details>
-        <details data-reveal style="--d:4"><summary><span class="faq__n">05</span><span class="faq__q">Что нужно для запуска?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Только Windows 10 или 11 (x64). Всё остальное, что нужно для работы, NetFix скачает сам.</p></details>
-        <details data-reveal style="--d:5"><summary><span class="faq__n">06</span><span class="faq__q">Что делать, если не заработало?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Загляни во вкладку FAQ в самом приложении, а если не помогло, напиши в техподдержку <a href="https://t.me/sofirka_hanabi" target="_blank" rel="noopener">@sofirka_hanabi</a>, там отвечают круглосуточно.</p></details>
+                <details data-reveal style="--d:4"><summary><span class="faq__n">05</span><span class="faq__q">Что нужно для запуска?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Только Windows 10 или 11 (x64). Всё остальное, что нужно для работы, NetFix установит сам. Zapret 2 встроен в установщик, поэтому ставится, даже если GitHub недоступен.</p></details>
+        <details data-reveal style="--d:5"><summary><span class="faq__n">06</span><span class="faq__q">Чем Zapret 2 отличается от Zapret 1?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Zapret 2 - новое ядро обхода с новыми стратегиями. Zapret 1 остался, переключиться можно в настройках → «Zapret». NetFix сам сделает резервную копию, установит выбранную версию и перезапустит обход.</p></details>
+        <details data-reveal style="--d:6"><summary><span class="faq__n">07</span><span class="faq__q">А нейросети: ChatGPT, Gemini, Claude?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Во вкладке DNS есть серверы с пометкой «для ИИ». Ещё есть hosts-мод для ChatGPT, Gemini, Claude и Spotify в окне «Рекомендуемые моды». DNS и hosts-мод одного проекта, например GeoHide, вместе лучше не включать, NetFix об этом предупредит.</p></details>
+        <details data-reveal style="--d:7"><summary><span class="faq__n">08</span><span class="faq__q">Что, если после обновления стало хуже?</span><span class="faq__x" aria-hidden="true"></span></summary><p>У Zapret есть кнопка «Откат»: можно поставить любую из прошлых версий. А перед установкой компонентов, сменой DNS и включением hosts-модов NetFix сам делает резервную копию.</p></details>
+        <details data-reveal style="--d:8"><summary><span class="faq__n">09</span><span class="faq__q">Что делать, если не заработало?</span><span class="faq__x" aria-hidden="true"></span></summary><p>Загляни во вкладку FAQ в самом приложении, там есть поиск по всем ответам. В «Диагностике» есть «Журнал работы» и быстрые исправления. Если не помогло, напиши в техподдержку <a href="https://t.me/sofirka_hanabi" target="_blank" rel="noopener">@sofirka_hanabi</a>, там отвечают круглосуточно.</p></details>
       </div>
     </div>
   </section>
@@ -747,17 +795,17 @@
         <canvas class="and-dots" data-dots="final" aria-hidden="true"></canvas>
         <div class="and-final__text">
           <h2>Меньше настроек.<br><span>Больше интернета.</span></h2>
-          <p>Скачай, запусти от имени администратора и&nbsp;нажми одну кнопку. Остальное NetFix сделает сам.</p>
+          <p>Скачай, установи и&nbsp;нажми «Включить». Остальное NetFix сделает сам.</p>
           <div class="and-cta">
-            <a class="pill pill--lg js-dl" href="https://github.com/rupleide/NetFix/releases/download/v1.2.0/NetFix_Setup_v1.2.0.exe">
+            <a class="pill pill--lg js-dl" href="https://github.com/rupleide/NetFix/releases/download/v1.2.1/NetFix_Setup_v1.2.1.exe">
               <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Скачать для Windows</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg>
             </a>
             <a class="pill pill--ghost pill--lg" href="https://github.com/rupleide/NetFix" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span>Исходный код</span></a>
           </div>
-          <p class="final__note"><span class="js-ver">v1.2.0</span> · Windows 10/11 x64 · Open Source</p>
+          <p class="final__note"><span class="js-ver">v1.2.1</span> · Windows 10/11 x64 · Open Source</p>
           <a class="and-final__alt" href="#android" data-target="mob"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Нужна версия для Android<svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
         </div>
-        <div class="and-final__win" aria-hidden="true"><picture><source srcset="img/services.avif" type="image/avif"><img src="img/services.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
+        <div class="and-final__win" aria-hidden="true"><picture><source srcset="img/home.avif" type="image/avif"><img src="img/home.webp" width="880" height="680" alt="" loading="lazy" decoding="async"></picture></div>
       </div>
     </div>
   </section>

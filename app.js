@@ -685,6 +685,15 @@
   document.querySelectorAll('[data-pc-window]').forEach((device) => {
     const src = document.getElementById('app');
     if (!src) return;
+    const STEPS = [['Запускаю обход', ''], ['Запускаю Zapret', ''], ['Zapret запущен', 'ok'], ['Запускаю TgWsProxy', ''], ['TgWsProxy запущен', 'ok']];
+    const OPACITY = [1, .78, .58, .42, .3];
+    const stepsHtml = (n) => STEPS.slice(0, n).map(([t, c], i) => '<li' + (c ? ' class="' + c + '"' : '') + ' style="--o:' + OPACITY[n - 1 - i] + '">' + t + '</li>').join('');
+    const setLast = (w, time, text, ok) => {
+      const l = w.querySelector('.xw__last');
+      l.className = 'xw__last' + (ok ? ' ok' : '');
+      l.querySelector('.t').textContent = time;
+      l.querySelector('.m').textContent = text;
+    };
     const make = (slot, on) => {
       const w = src.cloneNode(true);
       w.removeAttribute('id');
@@ -692,112 +701,60 @@
       w.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
       w.dataset.state = on ? 'on' : 'off';
       const q = (sel) => w.querySelector(sel);
+      q('.xw__lines').innerHTML = '';
       if (on) {
         w.querySelectorAll('.dot').forEach((d) => d.classList.add('on'));
-        w.querySelector('.xw__power').setAttribute('aria-pressed', 'true');
+        q('.xw__power').setAttribute('aria-pressed', 'true');
+        q('.xw__power').setAttribute('aria-label', 'Выключить демонстрацию NetFix');
         q('.xw__pstatus').textContent = 'Подключено';
-        q('.xw__ptimer').textContent = '00:05';
-        q('[data-stat="down"]').innerHTML = '195,3 <i>Мбит/с</i>';
-        q('[data-stat="up"]').innerHTML = '54,8 <i>Мбит/с</i>';
+        q('.xw__ptimer').textContent = '00:00:05';
+        q('.xw__phint').textContent = 'нажмите, чтобы выключить';
+        q('[data-stat="svc"]').textContent = 'Работают';
         q('[data-stat="ping"]').innerHTML = '11 <i>мс</i>';
-        q('.xw__progress').style.setProperty('--p', '100%');
-        q('.xw__progress').style.setProperty('--pk', '1');
-        q('.xw__line').textContent = 'Всё уже работает';
+        q('[data-stat="down"]').innerHTML = '313.9 <i>Мб/с</i>';
+        q('[data-stat="up"]').textContent = '161.0 Мб/с';
+        q('.xw__steps').innerHTML = stepsHtml(STEPS.length);
+        setLast(w, '17:00:58', 'TgWsProxy запущен', true);
+      } else {
+        q('.xw__steps').innerHTML = '';
+        setLast(w, '17:00:39', 'Обход выключен. Нажмите «Включить»', false);
       }
-      const rows = on
-        ? [['ok', 'Служба обхода блокировок Zapret запущена.'], ['ok', 'Прокси для Telegram запущен на порту 1080.'], ['ok', 'Zapret включен. Discord и YouTube должны работать нормально.'], ['ok', 'Прокси настроен. Telegram должен работать стабильно.']]
-        : [['info', 'Инициализация компонентов системы...'], ['warn', 'Обход блокировок (Zapret): [ ВЫКЛЮЧЕН ]'], ['warn', 'Прокси для Telegram: [ ВЫКЛЮЧЕН ]'], ['ok', 'Права администратора (UAC): [ ПОДТВЕРЖДЕНЫ ]']];
-      q('.xw__lines').innerHTML = rows.map(([t, text]) => '<div><span class="t">[21:15:0' + (on ? 5 : 1) + ']</span><span class="p ' + (t === 'info' ? '' : t) + '">[' + (t === 'info' ? 'INFO' : t.toUpperCase()) + ']</span>' + text + '</div>').join('');
       slot.append(w);
     };
     make(device.querySelector('.pc-win--off'), false);
     make(device.querySelector('.pc-win--on'), true);
 
-    const SP = (n) => '&nbsp;'.repeat(n);
-    const row = (time, type, text) => {
-      if (type === 'gap') return '<div>&nbsp;</div>';
-      if (type === 'rocket') return '<div class="rocket"><span>' + text + '</span></div>';
-      const t = '<span class="t">[' + time + ']</span>';
-      const tag = { ok: '<span class="p ok">[OK]</span>', warn: '<span class="p warn">[WARN]</span>', sys: '<span class="p">[#]</span>', info: '<span class="p">[INFO]</span>', net: '<span class="p net">[NET]</span>' }[type];
-      return '<div' + (type === 'sys' ? ' class="bold"' : '') + '>' + t + tag + text + '</div>';
-    };
-    const BASE = [
-      ['', 'rocket', '🚀 Добрый день! Добро пожаловать в NetFix 🚀'],
-      ['17:00:38', 'info', 'Инициализация компонентов системы...'],
-      ['17:00:38', 'info', 'Мой Telegram-канал: <a href="https://t.me/NetFixRuBi" target="_blank" rel="noopener" tabindex="-1">t.me/NetFixRuBi</a> - информация об обновлениях, новые способы обходов и гайды. Максимально полезная информация, советую подписаться'],
-      ['', 'gap'],
-      ['17:00:38', 'sys', 'СТАТУС СЕРВИСОВ И ПРИЛОЖЕНИЙ'],
-      ['17:00:38', 'warn', 'Обход блокировок (Zapret):' + SP(4) + '<span class="s-warn">[ ВЫКЛЮЧЕН ]</span>'],
-      ['17:00:39', 'warn', 'Прокси для Telegram:' + SP(10) + '<span class="s-warn">[ ВЫКЛЮЧЕН ]</span>'],
-      ['17:00:39', 'ok', 'Права администратора (UAC):' + SP(3) + '<span class="s-ok">[ ПОДТВЕРЖДЕНЫ ]</span>'],
-      ['', 'gap'],
-      ['17:00:39', 'info', 'Если что-то всё еще не грузит, перейдите во вкладку «Частые вопросы».'],
-    ];
-    const RUN = [
-      ['', 'gap'],
-      ['17:00:55', 'sys', 'БЫСТРЫЙ ЗАПУСК [ 17:00:55 ]'],
-      ['', 'gap'],
-      ['17:00:55', 'sys', 'СОСТОЯНИЕ СЕРВИСОВ'],
-      ['17:00:55', 'net', 'Telegram Desktop: <span class="s-warn">[ НЕ ЗАПУЩЕН ]</span>'],
-      ['17:00:55', 'net', 'Discord App:' + SP(6) + '<span class="s-warn">[ НЕ ЗАПУЩЕН ]</span>'],
-      ['', 'gap'],
-      ['17:00:55', 'sys', 'СЕТЕВАЯ СРЕДА'],
-      ['17:00:56', 'ok', 'Интернет-соединение: <span class="s-ok">[ ПОДКЛЮЧЕНО ]</span>'],
-      ['', 'gap'],
-      ['17:00:56', 'sys', 'ЗАПУСК ИСПРАВЛЕНИЙ'],
-      ['17:00:56', 'info', 'Проверяю подключение к интернету…'],
-      ['17:00:56', 'ok', 'Интернет есть'],
-      ['17:00:56', 'info', 'Проверяю последние версии инструментов…'],
-      ['17:00:56', 'ok', 'Zapret найден: C:\\Zapret\\service.bat'],
-      ['17:00:56', 'ok', 'tg-ws-proxy найден: C:\\Zapret\\TgWsProxy.exe'],
-      ['17:00:56', 'info', 'Zapret не запущен — запускаю...'],
-      ['17:00:57', 'ok', '✓ Zapret запущен'],
-      ['17:00:57', 'info', 'TgWsProxy не запущен — запускаю...'],
-      ['17:00:57', 'ok', '✓ TgWsProxy запущен'],
-      ['', 'gap'],
-      ['', 'rocket', '🚀 Всё запущено и всё работает НОРМАЛЬНО!'],
-      ['17:00:58', 'ok', 'Zapret включен. Discord и YouTube должны работать нормально.'],
-      ['17:00:58', 'ok', 'Прокси настроен. Telegram должен работать стабильно.'],
-      ['17:00:58', 'info', 'Если что-то всё еще не грузит, перейдите во вкладку «Частые вопросы».'],
-    ];
-    const ZAP = RUN.findIndex((r) => r[2] === '✓ Zapret запущен');
-    const TGW = RUN.findIndex((r) => r[2] === '✓ TgWsProxy запущен');
-    const html = (n) => BASE.concat(RUN.slice(0, n)).map(([t, ty, tx]) => row(t, ty, tx)).join('');
-    const STAGES = [[0, 'Байпас отключен'], [.02, 'Проверка состояния сервисов...'], [.3, 'Проверка сети...'], [.45, 'Запуск службы Zapret...'], [.75, 'Запуск прокси Telegram...'], [.95, 'Всё уже работает']];
-
     const w = device.querySelector('.pc-win--off .xw');
     const q = (sel) => w.querySelector(sel);
-    const view = q('.xw__view'), lines = q('.xw__lines');
     const wOn = device.querySelector('.pc-win--on .xw');
     const qOn = (sel) => wOn.querySelector(sel);
-    wOn.querySelector('.xw__lines').innerHTML = html(RUN.length);
-    requestAnimationFrame(() => { const v = wOn.querySelector('.xw__view'); v.scrollTop = v.scrollHeight; });
+    const ZAP = 3, TGW = 5;
     let shown = -1, clock = 0, sec = 0, running = false;
+    const fmt = (n) => '00:' + String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
     const timer = (on) => {
       if (on === running) return;
-      running = on; clearInterval(clock); sec = 0; qOn('.xw__ptimer').textContent = '00:00';
-      if (on) clock = setInterval(() => { sec++; qOn('.xw__ptimer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }, 1000);
+      running = on; clearInterval(clock); sec = 0; qOn('.xw__ptimer').textContent = fmt(0);
+      if (on) clock = setInterval(() => { sec++; qOn('.xw__ptimer').textContent = fmt(sec); }, 1000);
     };
     device.scrub = (t, on) => {
       const st = t <= 0 ? 'off' : 'connecting';
       if (w.dataset.state !== st) w.dataset.state = st;
-      const n = Math.round(t * RUN.length);
+      const n = Math.min(STEPS.length, Math.round(t * STEPS.length));
       if (n !== shown) {
-        if (shown < 0) { lines.innerHTML = html(n); } else {
-          while (lines.childElementCount > BASE.length + n) lines.lastElementChild.remove();
-          for (let i = shown; i < n; i++) lines.insertAdjacentHTML('beforeend', row(...RUN[i]));
-        }
+        q('.xw__steps').innerHTML = stepsHtml(n);
+        if (n) setLast(w, '17:00:5' + (4 + n), STEPS[n - 1][0], STEPS[n - 1][1] === 'ok');
+        else setLast(w, '17:00:39', 'Обход выключен. Нажмите «Включить»', false);
         shown = n;
-        view.scrollTop = view.scrollHeight;
       }
-      q('.xw__progress').style.setProperty('--pk', t.toFixed(3));
-      const stage = STAGES.filter(([at]) => t >= at).pop()[1];
-      if (q('.xw__line').textContent !== stage) q('.xw__line').textContent = stage;
-      q('[data-dot="zapret"]').classList.toggle('on', n > ZAP);
-      q('[data-dot="tg"]').classList.toggle('on', n > TGW);
-      q('[data-dot="vpn"]').classList.toggle('on', n > TGW);
-      const label = st === 'off' ? 'Починить' : 'Подключение';
-      if (q('.xw__pstatus').textContent !== label) q('.xw__pstatus').textContent = label;
+      q('[data-dot="zapret"]').classList.toggle('on', n >= ZAP);
+      q('[data-dot="tg"]').classList.toggle('on', n >= TGW);
+      q('[data-dot="vpn"]').classList.toggle('on', n >= TGW);
+      const label = st === 'off' ? 'Включить' : 'Подключение…';
+      if (q('.xw__pstatus').textContent !== label) {
+        q('.xw__pstatus').textContent = label;
+        q('.xw__phint').textContent = st === 'off' ? 'нажмите, чтобы начать' : 'нажмите, чтобы отменить';
+        q('.xw__ptimer').textContent = fmt(0);
+      }
       timer(on > .5);
     };
     device.scrub(0, 0);

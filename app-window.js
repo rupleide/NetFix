@@ -8,10 +8,13 @@
   const power = $('.xw__power');
   const pStatus = $('.xw__pstatus');
   const pTimer = $('.xw__ptimer');
-  const progress = $('.xw__progress');
-  const statusLine = $('.xw__line');
+  const pHint = $('.xw__phint');
+  const steps = $('.xw__steps');
   const lines = $('.xw__lines');
   const view = $('.xw__view');
+  const last = $('.xw__last');
+  const logBtn = $('.xw__logbar');
+  const more = $('.xw__more span');
   const stat = (k) => $(`[data-stat="${k}"]`);
   const dot = (k) => $(`[data-dot="${k}"]`);
   const yt = demo.querySelector('.yt');
@@ -39,163 +42,155 @@
   }
   new IntersectionObserver(([e]) => { videoVisible = e.isIntersecting; syncVideo(); }, { threshold: 0.01 }).observe(video);
 
-  const SP = '&nbsp;';
-  function log(text, type = 'info') {
+  const now = () => new Date().toLocaleTimeString('ru-RU');
+
+  function log(text, type = '') {
+    const t = now();
     const row = document.createElement('div');
-    const t = `<span class="t">[${new Date().toLocaleTimeString('ru-RU')}]</span>`;
-    switch (type) {
-      case 'raw': row.innerHTML = text || '&nbsp;'; break;
-      case 'indent': row.className = 'indent'; row.innerHTML = text; break;
-      case 'rocket': row.className = 'rocket'; row.innerHTML = `<span>${text}</span>`; break;
-      case 'system': row.className = 'bold'; row.innerHTML = `${t}<span class="p">[#]</span>${text}`; break;
-      case 'ok': row.innerHTML = `${t}<span class="p ok">[OK]</span>${text}`; break;
-      case 'error': row.className = 'err'; row.innerHTML = `${t}<span class="p err">[ERROR]</span>${text}`; break;
-      case 'warn': row.innerHTML = `${t}<span class="p warn">[WARN]</span>${text}`; break;
-      case 'net': row.innerHTML = `${t}<span class="p net">[NET]</span>${text}`; break;
-      default: row.innerHTML = `${t}<span class="p">[INFO]</span>${text}`;
-    }
+    row.innerHTML = `<span class="t">${t}</span><span class="${type}">${text}</span>`;
     lines.appendChild(row);
-    while (lines.childElementCount > 40) lines.firstElementChild.remove();
+    while (lines.childElementCount > 60) lines.firstElementChild.remove();
     view.scrollTop = view.scrollHeight;
+    last.className = 'xw__last' + (type ? ' ' + type : '');
+    last.querySelector('.t').textContent = t;
+    last.querySelector('.m').textContent = row.lastElementChild.textContent;
   }
 
-  function greeting() {
-    const h = new Date().getHours();
-    return h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  function step(text, type = '') {
+    const li = document.createElement('li');
+    li.textContent = text;
+    if (type) li.className = type;
+    steps.appendChild(li);
+    while (steps.childElementCount > 5) steps.firstElementChild.remove();
+    const items = [...steps.children];
+    items.forEach((el, i) => el.style.setProperty('--o', [1, .78, .58, .42, .3][items.length - 1 - i]));
   }
 
-  function disconnectedLog() {
-    lines.innerHTML = '';
-    log(`🚀 ${greeting()}! Добро пожаловать в NetFix 🚀`, 'rocket');
-    log('Инициализация компонентов системы...');
-    log('Мой Telegram-канал: <a href="https://t.me/NetFixRuBi" target="_blank" rel="noopener">t.me/NetFixRuBi</a> - информация об обновлениях, новые способы обходов и гайды. Максимально полезная информация, советую подписаться');
-    log('', 'raw');
-    log('СТАТУС СЕРВИСОВ И ПРИЛОЖЕНИЙ', 'system');
-    log(`Обход блокировок (Zapret):${SP.repeat(4)}<span class="s-warn">[ ВЫКЛЮЧЕН ]</span>`, 'warn');
-    log(`Прокси для Telegram:${SP.repeat(10)}<span class="s-warn">[ ВЫКЛЮЧЕН ]</span>`, 'warn');
-    log(`Права администратора (UAC):${SP.repeat(3)}<span class="s-ok">[ ПОДТВЕРЖДЕНЫ ]</span>`, 'ok');
-    log('', 'raw');
-    log('Если что-то всё еще не грузит, перейдите во вкладку «Частые вопросы».');
-  }
-
-  let busy = false;
   let seconds = 0;
   let timer = 0;
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const setProgress = (p, text) => { progress.style.setProperty('--p', p + '%'); if (text) statusLine.textContent = text; };
-
+  const pad = (n) => String(n).padStart(2, '0');
+  const clock = () => `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
   function runTimer(start) {
     clearInterval(timer);
+    seconds = 0;
+    pTimer.textContent = clock();
     if (!start) return;
     timer = setInterval(() => {
       if (document.hidden) return;
       seconds++;
-      pTimer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      pTimer.textContent = clock();
     }, 1000);
   }
 
   function countTo(el, to, unit) {
-    let start = 0;
     const decimals = to % 1 ? 1 : 0;
-    const step = (now) => {
-      if (!start) start = now;
-      const k = Math.min(1, Math.max(0, (now - start) / 600));
-      const v = (to * (1 - Math.pow(1 - k, 3))).toFixed(decimals).replace('.', ',');
-      el.innerHTML = `${v} <i>${unit}</i>`;
-      if (k < 1) requestAnimationFrame(step);
+    if (reduced) { el.innerHTML = `${to.toFixed(decimals)} <i>${unit}</i>`; return; }
+    let start = 0;
+    const tick = (t) => {
+      if (!start) start = t;
+      const k = Math.min(1, Math.max(0, (t - start) / 700));
+      el.innerHTML = `${(to * (1 - Math.pow(1 - k, 3))).toFixed(decimals)} <i>${unit}</i>`;
+      if (k < 1) requestAnimationFrame(tick);
     };
-    requestAnimationFrame(step);
+    requestAnimationFrame(tick);
   }
 
-  function setConnected(connected) {
-    on = connected;
-    win.dataset.state = connected ? 'on' : 'off';
-    demo.classList.toggle('is-on', connected);
-    power.setAttribute('aria-pressed', connected);
-    power.setAttribute('aria-label', connected ? 'Выключить демонстрацию NetFix' : 'Починить: включить демонстрацию NetFix');
-    runTimer(connected);
+  const LABELS = {
+    off: ['Включить', 'нажмите, чтобы начать', 'Включить: запустить демонстрацию NetFix'],
+    connecting: ['Подключение…', 'нажмите, чтобы отменить', 'Отменить запуск демонстрации NetFix'],
+    on: ['Подключено', 'нажмите, чтобы выключить', 'Выключить демонстрацию NetFix'],
+  };
 
-    if (connected) {
-      pStatus.textContent = 'Подключено';
-      setProgress(100, 'Всё уже работает');
-      ['vpn', 'zapret', 'tg'].forEach((k) => dot(k).classList.add('on'));
+  function setState(state) {
+    const wasOn = win.dataset.state === 'on';
+    win.dataset.state = state;
+    on = state === 'on';
+    demo.classList.toggle('is-on', on);
+    power.setAttribute('aria-pressed', String(on));
+    const [label, hint, aria] = LABELS[state];
+    pStatus.textContent = label;
+    pHint.textContent = hint;
+    power.setAttribute('aria-label', aria);
+    if (state !== 'on' || !wasOn) runTimer(state !== 'off');
+
+    if (on) {
+      stat('svc').textContent = 'Работают';
       countTo(stat('ping'), 11, 'мс');
-      countTo(stat('down'), 195.3, 'Мбит/с');
-      countTo(stat('up'), 54.8, 'Мбит/с');
-    } else {
-      pStatus.textContent = 'Починить';
-      setProgress(0, 'Байпас отключен');
-      pTimer.textContent = '00:00';
-      seconds = 0;
+      countTo(stat('down'), 313.9, 'Мб/с');
+      stat('up').textContent = '161.0 Мб/с';
+    } else if (state === 'off') {
       ['vpn', 'zapret', 'tg'].forEach((k) => dot(k).classList.remove('on'));
+      stat('svc').textContent = 'Выключены';
       stat('ping').innerHTML = '- <i>мс</i>';
-      stat('down').innerHTML = '- <i>Мбит/с</i>';
-      stat('up').innerHTML = '- <i>Мбит/с</i>';
+      stat('down').innerHTML = '- <i>Мб/с</i>';
+      stat('up').textContent = '- Мб/с';
       if (video.getAttribute('src')) { video.pause(); video.removeAttribute('src'); video.load(); }
-      disconnectedLog();
     }
     syncVideo();
   }
 
-  async function toggle() {
-    if (busy) return;
-    if (on) {
-      setConnected(false);
-      log('СТАТУС: Соединение разорвано пользователем.', 'error');
-      log('Службы Zapret и TgWsProxy остановлены.', 'ok');
-      return;
+  let run = 0;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 120) : ms));
+
+  async function connect() {
+    const id = ++run;
+    setState('connecting');
+    const seq = [
+      [450, 'Запускаю обход', '', 'Запускаю обход: Zapret 2, стратегия SIMPLE FAKE'],
+      [650, 'Запускаю Zapret', '', 'Запускаю Zapret'],
+      [800, 'Zapret запущен', 'ok', 'Zapret запущен', 'zapret'],
+      [450, 'Запускаю TgWsProxy', '', 'Запускаю TgWsProxy'],
+      [700, 'TgWsProxy запущен', 'ok', 'TgWsProxy запущен', 'tg'],
+    ];
+    for (const [ms, s, type, l, d] of seq) {
+      await sleep(ms);
+      if (id !== run) return;
+      step(s, type);
+      log(l, type);
+      if (d) dot(d).classList.add('on');
     }
-    busy = true;
-    win.dataset.state = 'connecting';
-    pStatus.textContent = 'Подключение';
-    setProgress(10, 'Проверка состояния сервисов...');
-    log('', 'raw');
-    log(`БЫСТРЫЙ ЗАПУСК [ ${new Date().toLocaleTimeString('ru-RU')} ]`, 'system');
-    log('', 'raw');
-    log('СОСТОЯНИЕ СЕРВИСОВ', 'system');
-    log('Telegram Desktop: <span class="s-warn">[ НЕ ЗАПУЩЕН ]</span>', 'net');
-    log(`Discord App:${SP.repeat(6)}<span class="s-warn">[ НЕ ЗАПУЩЕН ]</span>`, 'net');
-
-    await sleep(600);
-    setProgress(30, 'Проверка сети...');
-    log('', 'raw');
-    log('СЕТЕВАЯ СРЕДА', 'system');
-    log('Интернет-соединение: <span class="s-ok">[ ПОДКЛЮЧЕНО ]</span>', 'ok');
-
-    await sleep(700);
-    setProgress(50, 'Запуск службы Zapret...');
-    log('', 'raw');
-    log('ЗАПУСК ИСПРАВЛЕНИЙ', 'system');
-    log('Проверяю подключение к интернету…');
-    log('Интернет есть', 'ok');
-    log('Проверяю последние версии инструментов…');
-    log('Zapret найден: C:\\Zapret\\service.bat', 'ok');
-    log('tg-ws-proxy найден: C:\\Zapret\\TgWsProxy.exe', 'ok');
-    log('Zapret не запущен — запускаю...');
-
-    await sleep(800);
-    setProgress(75, 'Запуск прокси Telegram...');
-    log('✓ Zapret запущен', 'ok');
-    dot('zapret').classList.add('on');
-    log('TgWsProxy не запущен — запускаю...');
-
-    await sleep(700);
-    log('✓ TgWsProxy запущен', 'ok');
-    dot('tg').classList.add('on');
     dot('vpn').classList.add('on');
-    log('', 'raw');
-    log('🚀 Всё запущено и всё работает НОРМАЛЬНО!', 'rocket');
-    log('Zapret включен. Discord и YouTube должны работать нормально.', 'ok');
-    log('Прокси настроен. Telegram должен работать стабильно.', 'ok');
-    log('Если что-то всё еще не грузит, перейдите во вкладку «Частые вопросы».');
-
-    setConnected(true);
-    busy = false;
-
-    setTimeout(() => yt.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }), 350);
+    await sleep(250);
+    if (id !== run) return;
+    setState('on');
+    log('Готово: Discord, YouTube и Telegram должны работать', 'ok');
+    setTimeout(() => { if (on) yt.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); }, 450);
   }
 
-  power.addEventListener('click', toggle);
+  async function disconnect(cancelled) {
+    const id = ++run;
+    setState('off');
+    if (cancelled) {
+      step('Запуск отменён', 'off');
+      log('Запуск отменён', 'off');
+      return;
+    }
+    for (const [s, type] of [['Выключаю Zapret', ''], ['Zapret выключен', 'off'], ['Выключаю TgWsProxy', ''], ['TgWsProxy выключен', 'off']]) {
+      if (id !== run) return;
+      step(s, type);
+      log(s, type);
+      await sleep(160);
+    }
+  }
+
+  power.addEventListener('click', () => {
+    const st = win.dataset.state;
+    if (st === 'off') connect();
+    else disconnect(st === 'connecting');
+  });
+
+  logBtn.addEventListener('click', () => {
+    const open = !win.classList.contains('is-log');
+    win.classList.toggle('is-log', open);
+    logBtn.setAttribute('aria-expanded', String(open));
+    more.textContent = open ? 'Свернуть' : 'Развернуть';
+    if (open) view.scrollTop = view.scrollHeight;
+  });
+
   document.addEventListener('visibilitychange', syncVideo);
-  setConnected(false);
+  setState('off');
+  log('NetFix запущен', 'hd');
+  log('Установлен Zapret 2, стратегия SIMPLE FAKE');
+  log('Новые обходы и гайды: <a href="https://t.me/NetFixRuBi" target="_blank" rel="noopener">t.me/NetFixRuBi</a>');
+  log('Обход выключен. Нажмите «Включить»');
 })();

@@ -2179,20 +2179,15 @@ html.zoom-lock { overflow: hidden; }
 .and-intro--pc { height: 280vh; }
 .and-intro--pc .and-intro__bloom { opacity: var(--ion, 0); transform: none; transition: none; will-change: opacity; }
 .and-intro--pc .and-intro__sky { opacity: calc(.55 + var(--ion, 0) * .4 - var(--ie, 0) * .3); }
-.pc-win .xw .xw__progress span { transition: none !important; }
 @keyframes pc-row { from { opacity: 0; transform: translateX(-10px); } }
-.pc-win .xw .xw__progress span { transition: width .35s var(--ease) !important; }
 
 .and-intro--pc .and-intro__on { clip-path: circle(0% at var(--btx) var(--bty)); transition: clip-path 1s cubic-bezier(.65, 0, .25, 1); will-change: clip-path; }
 .and-intro--pc.is-on .and-intro__on { clip-path: circle(130% at var(--btx) var(--bty)); }
-.xw__lines .p.net { color: #60a5fa; font-weight: 700; }
-.pc-win .xw__view { scroll-behavior: auto; }
+.pc-win .xw__steps li { animation: none; }
 
 .and-intro__stage { will-change: transform; }
 .pc-win { will-change: transform; contain: paint; }
-.pc-win .xw__aurora { filter: none; background: radial-gradient(circle, color-mix(in srgb, var(--x-accent) 10%, transparent) 0%, transparent 62%); }
 .pc-win .xw[data-state="off"] .xw__power::after { animation: none; opacity: 0; }
-.pc-win .xw .xw__progress span { width: 100% !important; transform-origin: 0 50%; transform: scaleX(var(--pk, 0)); transition: transform .3s var(--ease) !important; will-change: transform; }
 .pc-win .xw .xw__ring { will-change: transform; }
 
 @media (max-width: 760px) {
@@ -2263,4 +2258,3 @@ html.zoom-lock { overflow: hidden; }
 .is-phone .pc-win { box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
 .is-phone .pc-glow { box-shadow: 0 0 36px 2px rgba(34, 197, 94, .4); will-change: auto; }
 .is-phone .pc-win *, .is-phone .pc-win *::before, .is-phone .pc-win *::after { animation: none !important; will-change: auto !important; }
-.is-phone .pc-win .xw .xw__progress span { will-change: auto !important; }
