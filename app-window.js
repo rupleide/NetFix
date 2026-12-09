@@ -20,7 +20,7 @@
   const yt = demo.querySelector('.yt');
   const video = demo.querySelector('.yt__video');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const VIDEO = 'media/demo.mp4';
+  const VIDEO = video.canPlayType('video/webm; codecs="av01.0.05M.08"') ? 'media/demo.webm' : 'media/demo.mp4';
 
   let lastW = 0;
   new ResizeObserver(([e]) => {
