@@ -36,7 +36,7 @@
 | Источник | Ссылка |
 |:---:|:---:|
 | 🚀 GitHub (рекомендуется) | **[Скачать последнюю версию](https://github.com/rupleide/NetFix/releases/latest)** |
-| ☁️ Google Drive (зеркало) | **[Открыть зеркало](https://drive.google.com/file/d/13wB4aCrJZfk_AxTQyOpvzQYa08ZJcLbR/view)** |
+| ☁️ Google Drive (зеркало) | **[Открыть зеркало](https://drive.google.com/file/d/1E9M3ug1jN-ji62kiRpFldCu7SNOlGFAq/view)** |
 
 </div>
 
@@ -412,5 +412,5 @@ git clone https://github.com/rupleide/NetFix.git
 
 <div align="center">
   <sub>Разработано с ❤️ для тех, кто хочет просто нажать на кнопку</sub><br/>
-  <sub>v1.2.0 · 2026</sub>
+  <sub>v1.2.1 · 2026</sub>
 </div>
