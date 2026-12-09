@@ -91,13 +91,13 @@
 
 <div align="center">
 
-<img src="Assets/Screenshots/v1.2.1/quick-start.webp" width="600" alt="Быстрый старт"/>
+<img src="Assets/Screenshots/v1.2.1/quick-start.webp" width="800" alt="Быстрый старт"/>
 
 <p><i><b>Одна кнопка:</b> NetFix сам запускает Zapret и TgWsProxy, и через пару секунд всё подключено. Остальное - во вкладках.</i></p>
 
 <br/>
 
-<img src="Assets/Screenshots/v1.2.1/overview.webp" width="600" alt="Обзор NetFix"/>
+<img src="Assets/Screenshots/v1.2.1/overview.webp" width="800" alt="Обзор NetFix"/>
 
 <p><i><b>Что внутри:</b> меню большой кнопки, поиск по частым вопросам, списки доменов, сервисы и DNS для нейросетей.</i></p>
 
@@ -115,6 +115,8 @@
 <br/>
 
 <img src="Assets/Screenshots/v1.2.1/home.png" width="800" alt="Главный экран"/>
+
+<p><b>🏠 Главный экран</b><br/><i>NetFix подключён: глобус горит зелёным, на кнопке время работы, под ней сервисы, задержка, скорость и текущая стратегия.</i></p>
 
 <br/><br/>
 
@@ -234,7 +236,7 @@ NetFix работает с двумя версиями Zapret от [Flowseal](ht
 
 <div align="center">
 
-<img src="Assets/Screenshots/v1.2.1/game.webp" width="600" alt="Ритм-игра в действии"/>
+<img src="Assets/Screenshots/v1.2.1/game.webp" width="800" alt="Ритм-игра в действии"/>
 
 <p><i>Ритм-игра - встроена прямо в NetFix.</i></p>
 
@@ -285,7 +287,7 @@ NetFix работает с двумя версиями Zapret от [Flowseal](ht
   </tr>
   <tr>
     <td colspan="2" align="center" valign="top">
-      <img src="Assets/Screenshots/v1.2.1/backups.png" width="380" alt="Версии и резервные копии"/><br/><br/>
+      <img src="Assets/Screenshots/v1.2.1/backups.png" width="780" alt="Версии и резервные копии"/><br/><br/>
       <b>💾 Версии, откат и резервные копии</b><br/>
       <i>Любую прошлую версию Zapret и TgWsProxy можно вернуть, а перед важными изменениями NetFix сам сохраняет копию. Все данные переносятся на другой ПК одним файлом .netfix.</i>
     </td>
