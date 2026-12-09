@@ -1,0 +1,50 @@
+<Window x:Class="NetFix.Views.SiteCheckWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Проверка сайтов"
+        Height="570" Width="520"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        KeyDown="Window_KeyDown">
+    <Border x:Name="WindowShell" Background="{DynamicResource Nb_FF161616}" CornerRadius="8" BorderBrush="{StaticResource BrushPopupBorder}" BorderThickness="1" ClipToBounds="True"
+            TextElement.FontFamily="{StaticResource FontText}"
+            TextOptions.TextRenderingMode="Grayscale"
+            TextOptions.TextFormattingMode="Ideal"
+            SnapsToDevicePixels="True"
+            UseLayoutRounding="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="54"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border Background="Transparent" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Margin="24,0,14,0">
+                    <TextBlock VerticalAlignment="Center">
+                        <Run Text="Проверка сайтов" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource Nb_FFFFFFFF}"/>
+                        <Run Text=" что открывается прямо сейчас" FontSize="12.5" Foreground="{StaticResource BrushTextSecondary}"/>
+                    </TextBlock>
+                    <Button Style="{StaticResource CaptionCloseButton}" HorizontalAlignment="Right" Click="CloseButton_Click" ToolTip="Закрыть">
+                        <Path Data="{StaticResource CaptionCloseIcon}" Stroke="{StaticResource BrushCaptionGlyph}" StrokeThickness="2" Width="12" Height="12" Stretch="Uniform"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <StackPanel x:Name="Body" Grid.Row="1" Margin="24,20,24,0">
+                <TextBlock x:Name="SummaryText" FontSize="13" LineHeight="20" TextWrapping="Wrap" Foreground="{StaticResource BrushTextSecondary}" MinHeight="40"/>
+                <Border Margin="0,10,0,0" Background="{StaticResource BrushSurface}" CornerRadius="20" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="4">
+                    <StackPanel x:Name="Rows"/>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="24,12,24,18">
+                <Button x:Name="RecheckBtn" Style="{StaticResource PillButton}" MinWidth="112" Margin="0,0,8,0" Click="Recheck_Click"><TextBlock Text="Проверить снова"/></Button>
+                <Button Style="{StaticResource OutlinePillButton}" Click="CloseButton_Click"><TextBlock Text="Закрыть"/></Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

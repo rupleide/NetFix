@@ -12,9 +12,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <RollForward>LatestMajor</RollForward>
-    <Version>1.2.0</Version>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
-    <FileVersion>1.2.0.0</FileVersion>
+    <Version>1.2.1</Version>
+    <AssemblyVersion>1.2.1.0</AssemblyVersion>
+    <FileVersion>1.2.1.0</FileVersion>
     <Copyright>© 2024-2026 rupleide</Copyright>
     <Product>NetFix</Product>
     <Description>NetFix - GUI приложение для обхода блокировок Telegram и Discord</Description>
@@ -30,6 +30,10 @@
     <Page Remove="Backup_18.03.2026_ 0-05\**" />
     <None Remove="Backup_18.03.2026_ 0-05\**" />
     <EmbeddedResource Remove="Backup_18.03.2026_ 0-05\**" />
+    <Compile Remove="Tools\**" />
+    <Page Remove="Tools\**" />
+    <None Remove="Tools\**" />
+    <EmbeddedResource Remove="Tools\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,6 +42,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\noise.png" />
+    <Resource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>
@@ -48,6 +53,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <Resource Include="Assets\Screenshots\hd_phototv.png" />
+    <Resource Include="Assets\Screenshots\netfix_mobile_banner.jpg" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
@@ -55,7 +61,20 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\Fallback\zapret-fallback.zip" Condition="Exists('Assets\Fallback\zapret-fallback.zip')" />
+    <EmbeddedResource Include="Assets\Fallback\zapret2-fallback.zip" Condition="Exists('Assets\Fallback\zapret2-fallback.zip')" />
     <EmbeddedResource Include="Assets\Fallback\tgwsproxy-fallback.exe" Condition="Exists('Assets\Fallback\tgwsproxy-fallback.exe')" />
+    <EmbeddedResource Include="Assets\Sounds\SndSine\*.wav" LogicalName="NetFix.Sounds.SndSine.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Sounds\SndPiano\*.wav" LogicalName="NetFix.Sounds.SndPiano.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Sounds\SndIndustrial\*.wav" LogicalName="NetFix.Sounds.SndIndustrial.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Sounds\Kenney\*.wav" LogicalName="NetFix.Sounds.Kenney.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Sounds\UiMinimal\*.wav" LogicalName="NetFix.Sounds.UiMinimal.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Sounds\UiSoft\*.wav" LogicalName="NetFix.Sounds.UiSoft.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Sounds\UiGlass\*.wav" LogicalName="NetFix.Sounds.UiGlass.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Fallback\metadata.json" Condition="Exists('Assets\Fallback\metadata.json')" />
   </ItemGroup>
+  <Target Name="CheckFallbackReserves" BeforeTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SkipFallbackCheck)' != 'true'">
+    <Error Condition="!Exists('Assets\Fallback\zapret-fallback.zip')" Text="Нет встроенного резерва Assets\Fallback\zapret-fallback.zip: без него NetFix не установит Zapret 1 без GitHub. Собрать без резерва: -p:SkipFallbackCheck=true" />
+    <Error Condition="!Exists('Assets\Fallback\zapret2-fallback.zip')" Text="Нет встроенного резерва Assets\Fallback\zapret2-fallback.zip: без него NetFix не установит Zapret 2 без GitHub. Собрать без резерва: -p:SkipFallbackCheck=true" />
+    <Error Condition="!Exists('Assets\Fallback\tgwsproxy-fallback.exe')" Text="Нет встроенного резерва Assets\Fallback\tgwsproxy-fallback.exe: без него NetFix не установит TgWsProxy без GitHub. Собрать без резерва: -p:SkipFallbackCheck=true" />
+  </Target>
 </Project>

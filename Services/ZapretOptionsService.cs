@@ -39,7 +39,7 @@ public static class ZapretOptionsService
                 return GameFilterMode.Disabled;
             }
 
-            var text = File.ReadAllText(flagFile).Trim().ToLowerInvariant();
+            var text = ReadGameFilterModeText(File.ReadAllText(flagFile));
             return text switch
             {
                 "all" => GameFilterMode.All,
@@ -52,6 +52,37 @@ public static class ZapretOptionsService
         {
             return GameFilterMode.Disabled;
         }
+    }
+
+    private static string ReadGameFilterModeText(string content)
+    {
+        var lines = content.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var line in lines)
+        {
+            int eq = line.IndexOf('=');
+            if (eq > 0 && line[..eq].Trim().Equals("mode", StringComparison.OrdinalIgnoreCase))
+                return line[(eq + 1)..].Trim().ToLowerInvariant();
+        }
+        return lines.Length > 0 && !lines[0].Contains('=') ? lines[0].ToLowerInvariant() : "";
+    }
+
+    private static string ReadGameFilterRange(string flagFile, string key)
+    {
+        try
+        {
+            if (!File.Exists(flagFile)) return "1024-65535";
+            foreach (var line in File.ReadAllLines(flagFile))
+            {
+                int eq = line.IndexOf('=');
+                if (eq > 0 && line[..eq].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+                {
+                    var value = line[(eq + 1)..].Trim();
+                    if (value.Length > 0 && value.All(c => char.IsDigit(c) || c is '-' or ',')) return value;
+                }
+            }
+        }
+        catch (IOException) { }
+        return "1024-65535";
     }
 
     public static bool SetGameFilterMode(string zapretDir, GameFilterMode mode)
@@ -83,6 +114,14 @@ public static class ZapretOptionsService
                 _ => ""
             };
 
+            if (Directory.Exists(Path.Combine(zapretDir, "lua")))
+            {
+                var tcpRange = ReadGameFilterRange(flagFile, "tcp");
+                var udpRange = ReadGameFilterRange(flagFile, "udp");
+                File.WriteAllText(flagFile, $"mode={content}\r\ntcp={tcpRange}\r\nudp={udpRange}\r\n", Encoding.ASCII);
+                return true;
+            }
+
             File.WriteAllText(flagFile, content, Encoding.ASCII);
             return true;
         }
@@ -95,11 +134,14 @@ public static class ZapretOptionsService
     public static (string tcp, string udp) GetGameFilterPorts(string zapretDir)
     {
         var mode = GetGameFilterMode(zapretDir);
+        var flagFile = Path.Combine(zapretDir, "utils", "game_filter.enabled");
+        var tcpRange = ReadGameFilterRange(flagFile, "tcp");
+        var udpRange = ReadGameFilterRange(flagFile, "udp");
         return mode switch
         {
-            GameFilterMode.All => ("1024-65535", "1024-65535"),
-            GameFilterMode.TcpOnly => ("1024-65535", "12"),
-            GameFilterMode.UdpOnly => ("12", "1024-65535"),
+            GameFilterMode.All => (tcpRange, udpRange),
+            GameFilterMode.TcpOnly => (tcpRange, "12"),
+            GameFilterMode.UdpOnly => ("12", udpRange),
             _ => ("12", "12")
         };
     }

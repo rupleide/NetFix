@@ -20,6 +20,7 @@ public class ReserveComponentMetadata
 public class ReserveManifest
 {
     public ReserveComponentMetadata Zapret { get; set; } = new();
+    public ReserveComponentMetadata? Zapret2 { get; set; }
     public ReserveComponentMetadata TgWsProxy { get; set; } = new();
 }
 
@@ -27,6 +28,7 @@ public static class ReserveComponentProvider
 {
     private const string ManifestResourceName = "NetFix.Assets.Fallback.metadata.json";
     private const string ZapretResourceName = "NetFix.Assets.Fallback.zapret-fallback.zip";
+    private const string Zapret2ResourceName = "NetFix.Assets.Fallback.zapret2-fallback.zip";
     private const string TgWsProxyResourceName = "NetFix.Assets.Fallback.tgwsproxy-fallback.exe";
 
     private static ReserveManifest? _cachedManifest;
@@ -63,6 +65,13 @@ public static class ReserveComponentProvider
         Assembly assembly = Assembly.GetExecutingAssembly();
         return assembly.GetManifestResourceStream(ZapretResourceName);
     }
+
+    public static ReserveComponentMetadata? ZapretMetadataFor(int generation) =>
+        generation == ZapretPaths.GenerationV2 ? GetManifest()?.Zapret2 : GetManifest()?.Zapret;
+
+    public static Stream? GetZapretStream(int generation) =>
+        Assembly.GetExecutingAssembly().GetManifestResourceStream(
+            generation == ZapretPaths.GenerationV2 ? Zapret2ResourceName : ZapretResourceName);
 
     public static Stream? GetTgWsProxyStream()
     {

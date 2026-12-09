@@ -1,12 +1,17 @@
 {
   "Zapret": {
-    "Version": "1.10.3",
-    "ReleaseDate": "2026-09-20",
-    "Sha256": "271eb29707ed9764cedd468b16b3690e1ac303577c402bdd870b9d587d0f9793"
+    "Version": "1.10.4",
+    "ReleaseDate": "2026-10-20",
+    "Sha256": "2c82eef9f98308275dac9627353936a4fc398dc8ec0165ecfe097ac6315867b3"
+  },
+  "Zapret2": {
+    "Version": "2.0.0",
+    "ReleaseDate": "2026-12-03",
+    "Sha256": "d684dd566ff286a4c4fc5615e06455058859f01e98142e2853468a9509ac3d70"
   },
   "TgWsProxy": {
-    "Version": "1.10.4",
-    "ReleaseDate": "2026-09-20",
-    "Sha256": "b51436e8960307316135e64ac14753b1f3b0e7a46afe1bd6081353b82de20f09"
+    "Version": "1.12.0",
+    "ReleaseDate": "2026-11-23",
+    "Sha256": "859575ced24c65fadfa189bef8c75611f3f0a149633e553320434625fa84d67a"
   }
 }

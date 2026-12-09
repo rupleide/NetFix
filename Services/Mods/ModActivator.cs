@@ -6,15 +6,33 @@ namespace NetFix.Services.Mods;
 
 public static class ModActivator
 {
-    private const string ZapretDir = @"C:\Zapret";
+    private static string ZapretDir => ZapretPaths.ActiveRoot;
 
-    public static (bool Success, string? Error) ApplyListMods(List<ModEntry> allListMods)
+    public static (bool Success, string? Error) ApplyListModsToAll(List<ModEntry> allListMods)
     {
+        string? firstError = null;
+        foreach (int generation in new[] { ZapretPaths.GenerationV1, ZapretPaths.GenerationV2 })
+        {
+            if (!Directory.Exists(ZapretPaths.RootFor(generation))) continue;
+            var (ok, error) = ApplyListMods(allListMods, generation);
+            if (!ok) firstError ??= error;
+        }
+        return (firstError is null, firstError);
+    }
+
+    public static (bool Success, string? Error) ApplyListMods(List<ModEntry> allListMods, int? generation = null)
+    {
+        lock (ListsWriteLock) return ApplyListModsLocked(allListMods, generation);
+    }
+
+    private static (bool Success, string? Error) ApplyListModsLocked(List<ModEntry> allListMods, int? generation)
+    {
+        string root = ZapretPaths.RootFor(generation ?? ZapretPaths.Active);
         try
         {
             var byTarget = allListMods
                 .Where(m => m.Type == ModType.List)
-                .GroupBy(m => ResolveTargetFile(m.TargetFile))
+                .GroupBy(m => ResolveTargetFile(m.TargetFile, root))
                 .ToList();
 
             if (byTarget.Count == 0)
@@ -25,46 +43,24 @@ public static class ModActivator
                 var targetPath = group.Key;
                 if (targetPath is null) continue;
 
-                var allModDomains = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+                var known = new List<IReadOnlyList<string>>();
+                var active = new List<IReadOnlyList<string>>();
                 foreach (var mod in group)
                 {
-                    var dirName = ModScanner.GetModDirName(mod);
-                    var listFile = ModScanner.FindListFile(mod);
-                    if (listFile != null && File.Exists(listFile))
-                    { }
-
-                    var domains = ReadModDomains(mod);
-                    if (domains.Count > 0)
-                        allModDomains[dirName] = domains;
+                    IReadOnlyList<string> domains = [.. ReadModDomains(mod).OrderBy(d => d)];
+                    known.Add(domains);
+                    if (mod.IsActive) active.Add(domains);
                 }
 
-                var allDomainSet = new HashSet<string>(
-                    allModDomains.Values.SelectMany(d => d),
-                    StringComparer.OrdinalIgnoreCase);
-
+                Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
                 var currentLines = File.Exists(targetPath)
                     ? File.ReadAllLines(targetPath)
                     : [];
 
-                var result = new List<string>();
-                foreach (var line in currentLines)
-                {
-                    var trimmed = line.Trim();
-                    if (trimmed.Length > 0 && !trimmed.StartsWith('#') && !allDomainSet.Contains(trimmed))
-                        result.Add(trimmed);
-                }
-
-                foreach (var mod in group.Where(m => m.IsActive))
-                {
-                    var dirName = ModScanner.GetModDirName(mod);
-                    if (allModDomains.TryGetValue(dirName, out var domains))
-                    {
-                        foreach (var d in domains.OrderBy(d => d))
-                        {
-                            result.Add(d);
-                        }
-                    }
-                }
+                var placeholder = Path.GetFileName(targetPath).StartsWith("ipset", StringComparison.OrdinalIgnoreCase)
+                    ? "203.0.113.113/32"
+                    : "domain.example.abc";
+                var result = ListModBlock.Compose(currentLines, known, active, placeholder);
 
                 File.WriteAllLines(targetPath, result);
             }
@@ -94,13 +90,17 @@ public static class ModActivator
         return domains;
     }
 
-    private static string? ResolveTargetFile(string? targetFile)
+    private static string? ResolveTargetFile(string? targetFile, string root)
     {
-        var name = targetFile;
-        if (string.IsNullOrEmpty(name))
+        var listsDir = Path.GetFullPath(Path.Combine(root, "lists"));
+        var name = Path.GetFileName(targetFile ?? "");
+        if (string.IsNullOrEmpty(name) || !name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
             name = "list-general.txt";
 
-        return Path.Combine(ZapretDir, "lists", name);
+        var fullPath = Path.GetFullPath(Path.Combine(listsDir, name));
+        return fullPath.StartsWith(listsDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            ? fullPath
+            : Path.Combine(listsDir, "list-general.txt");
     }
 
     public static List<string> AnalyzeBatFile(string batPath)
@@ -136,7 +136,15 @@ public static class ModActivator
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"drivers\etc\hosts");
     }
 
+    private static readonly object HostsWriteLock = new();
+    private static readonly object ListsWriteLock = new();
+
     public static (bool Success, string? Error) ApplyHostsMods(List<ModEntry> allHostsMods)
+    {
+        lock (HostsWriteLock) return ApplyHostsModsLocked(allHostsMods);
+    }
+
+    private static (bool Success, string? Error) ApplyHostsModsLocked(List<ModEntry> allHostsMods)
     {
         try
         {
@@ -146,19 +154,11 @@ public static class ModActivator
                 return (false, "Системный файл hosts не найден.");
             }
 
+            BackupService.CreateLightIfChanged("Перед применением hosts-модов");
+
             var currentLines = File.ReadAllLines(hostsPath).ToList();
 
-            int startIndex = currentLines.FindIndex(l => l.Contains("# --- NETFIX HOSTS MODS START ---"));
-            int endIndex = currentLines.FindIndex(l => l.Contains("# --- NETFIX HOSTS MODS END ---"));
-
-            if (startIndex >= 0 && endIndex >= 0 && endIndex >= startIndex)
-            {
-                currentLines.RemoveRange(startIndex, endIndex - startIndex + 1);
-            }
-            else if (startIndex >= 0)
-            {
-                currentLines.RemoveRange(startIndex, currentLines.Count - startIndex);
-            }
+            RemoveHostsModBlocks(currentLines);
 
             var activeHosts = allHostsMods.Where(m => m.Type == ModType.Hosts && m.IsActive).ToList();
 
@@ -194,11 +194,34 @@ public static class ModActivator
             }
 
             File.WriteAllLines(hostsPath, currentLines);
+            ZapretOptionsService.FlushDnsCache();
             return (true, null);
         }
         catch (Exception ex)
         {
             return (false, $"Ошибка применения hosts модов: {ex.Message}");
         }
+    }
+
+    private const string HostsModsStart = "# --- NETFIX HOSTS MODS START ---";
+    private const string HostsModsEnd = "# --- NETFIX HOSTS MODS END ---";
+
+    private static void RemoveHostsModBlocks(List<string> lines)
+    {
+        while (true)
+        {
+            int start = lines.FindIndex(l => l.Contains(HostsModsStart));
+            if (start < 0) break;
+            int end = lines.FindIndex(start, l => l.Contains(HostsModsEnd));
+            int stop = end >= 0 ? end : lines.Count - 1;
+            lines.RemoveRange(start, stop - start + 1);
+            while (start > 0 && start <= lines.Count && string.IsNullOrWhiteSpace(lines[start - 1])
+                   && (start == lines.Count || string.IsNullOrWhiteSpace(lines[start])))
+            {
+                lines.RemoveAt(start - 1);
+                start--;
+            }
+        }
+        lines.RemoveAll(l => l.Contains(HostsModsEnd));
     }
 }

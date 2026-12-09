@@ -14,11 +14,12 @@ public static class AutoSetupService
         Action<string, string> logCb,
         Action<double> progressCb,
         Action<bool, string> doneCb,
-        AppSettings settings)
+        AppSettings settings,
+        CancellationToken cancel = default)
     {
         Task.Run(async () =>
         {
-            try { await RunAsync(logCb, progressCb, doneCb, settings); }
+            try { await RunAsync(logCb, progressCb, doneCb, settings, cancel); }
             catch (Exception e) { logCb($"Неожиданная ошибка: {e.Message}", "error"); doneCb(false, "exception"); }
         });
     }
@@ -27,8 +28,17 @@ public static class AutoSetupService
         Action<string, string> log,
         Action<double> progress,
         Action<bool, string> done,
-        AppSettings settings)
+        AppSettings settings,
+        CancellationToken cancel)
     {
+        bool Cancelled()
+        {
+            if (!cancel.IsCancellationRequested) return false;
+            done(false, "cancelled");
+            return true;
+        }
+
+        if (Cancelled()) return;
         log("Проверяю подключение к интернету…", "info");
         progress(0.05);
         bool hasNet = await DiagnosticsEngine.CheckInternetAsync();
@@ -46,6 +56,7 @@ public static class AutoSetupService
         string zapretVer   = settings.EnableZapret ? await GetLatestGitHubRelease(ZapretRepo) : "";
         string tgWsVer     = settings.EnableTgWsProxy ? await GetLatestGitHubRelease(TgWsProxyRepo) : "";
         progress(0.20);
+        if (Cancelled()) return;
 
         if (settings.EnableZapret)
         {
@@ -58,10 +69,10 @@ public static class AutoSetupService
             else
             {
                 log($"Zapret найден: {settings.ZapretPath}", "ok");
-                if (!IsProcessRunning(["zapret", "nfqws", "winws"]))
-                    TryLaunch(settings.ZapretPath, log);
-                else
+                if (ZapretServiceController.IsWinwsRunning())
                     log("Zapret уже запущен", "ok");
+                else
+                    await StartZapretAsync(settings.ZapretPath, log);
             }
         }
         else
@@ -70,6 +81,7 @@ public static class AutoSetupService
         }
         progress(0.50);
         await Task.Delay(200);
+        if (Cancelled()) return;
 
         if (settings.EnableTgWsProxy)
         {
@@ -83,7 +95,10 @@ public static class AutoSetupService
             {
                 log($"tg-ws-proxy найден: {settings.TgWsProxyPath}", "ok");
                 if (!IsProcessRunning(["tg-ws-proxy", "tgwsproxy"]))
+                {
                     TryLaunch(settings.TgWsProxyPath, log);
+                    await UserLauncher.WaitForProcessAsync(Path.GetFileNameWithoutExtension(settings.TgWsProxyPath), TimeSpan.FromSeconds(3));
+                }
                 else
                     log("tg-ws-proxy уже запущен", "ok");
             }
@@ -98,10 +113,40 @@ public static class AutoSetupService
         log("", "spacer");
         progress(1.0);
         await Task.Delay(200);
+        if (Cancelled()) return;
 
         log("", "spacer");
+        List<string> notStarted = [];
+        if (settings.EnableZapret && !ZapretServiceController.IsWinwsRunning())
+            notStarted.Add("Zapret");
+        if (settings.EnableTgWsProxy && !IsProcessRunning(["tg-ws-proxy", "tgwsproxy"]))
+            notStarted.Add("TgWsProxy");
+
+        if (notStarted.Count > 0)
+        {
+            log($"Не запустилось: {string.Join(", ", notStarted)}", "error");
+            done(false, "not_started");
+            return;
+        }
+
         log("Готово! Telegram должен работать нормально.", "success");
         done(true, "ok");
+    }
+
+    private static async Task StartZapretAsync(string zapretPath, Action<string, string> log)
+    {
+        var cache = ZapretConfigService.LoadCache();
+        if (cache is null || string.IsNullOrEmpty(cache.CurrentConfig))
+        {
+            log("Стратегия не выбрана, выберите её в карточке «Стратегия»", "warn");
+            return;
+        }
+
+        log($"Запускаю Zapret ({cache.GetDisplayName(cache.CurrentConfig)})…", "info");
+        if (await ZapretConfigService.ApplyConfigAsync(zapretPath, cache.CurrentConfig))
+            log("Zapret запущен", "ok");
+        else
+            log(ZapretConfigService.LastApplyError ?? "Не удалось запустить Zapret", "error");
     }
 
     private static async Task<string> GetLatestGitHubRelease(string repo)
@@ -131,12 +176,7 @@ public static class AutoSetupService
     {
         try
         {
-            var psi = new ProcessStartInfo(path)
-            {
-                UseShellExecute = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
-            };
-            Process.Start(psi);
+            UserLauncher.Open(path);
             log($"Запускаю {Path.GetFileName(path)}…", "info");
         }
         catch (Exception e)

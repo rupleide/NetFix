@@ -102,20 +102,35 @@ public class AppSettings
     public string ZapretPath { get; set; } = "";
     public string TgWsProxyPath { get; set; } = "";
     public bool AutostartZapret { get; set; } = false;
+    public bool SkipZapretOnBoot { get; set; } = false;
     public bool AutostartTgWsProxy { get; set; } = false;
+    public bool TgWsProxySilentStart { get; set; } = false;
     public bool AutostartApp { get; set; } = false;
     public bool AutoUpdates { get; set; } = true;
-    public bool ShowLongCheckDialog { get; set; } = true;
-    public bool ShowGameOfferDialog { get; set; } = true;
+    public bool ShowLongCheckDialog { get; set; }
+    public bool ShowGameOfferDialog { get; set; } = false;
+    public bool ShowDnsBrowserHint { get; set; } = true;
+    public bool ShowHostsInfoDialog { get; set; } = true;
+    public string AcknowledgedConflicts { get; set; } = "";
+    public bool ShowConflictWarning { get; set; } = true;
+    public bool PerformanceMode { get; set; }
+    public bool MaxPerformance { get; set; }
     public bool DiscordRpcEnabled { get; set; } = true;
     public double GameVolume { get; set; } = 0.5;
+    public bool UiSoundsEnabled { get; set; } = true;
+    public double UiSoundsVolume { get; set; } = 0.1;
+    public string UiSoundPack { get; set; } = "SndSine";
+    public Dictionary<string, string> UiSoundChoices { get; set; } = [];
+    public bool UiPanelsSwoosh { get; set; } = false;
     public string FfmpegPath { get; set; } = "";
     public bool DisableComboEffect { get; set; } = false;
-    public FixMode Mode { get; set; } = FixMode.Full;
-    public string KeyLane0 { get; set; } = "A";
-    public string KeyLane1 { get; set; } = "S";
-    public string KeyLane2 { get; set; } = "W";
-    public string KeyLane3 { get; set; } = "D";
+    public bool ExtremeMode { get; set; } = false;
+    public FixMode Mode { get; set; } = FixMode.Fast;
+    public bool FullModeConfirmed { get; set; } = false;
+    public string KeyLane0 { get; set; } = "S";
+    public string KeyLane1 { get; set; } = "D";
+    public string KeyLane2 { get; set; } = "K";
+    public string KeyLane3 { get; set; } = "L";
     public List<GameTrackStats> TrackHistory { get; set; } = [];
     public string StatsSortMode { get; set; } = "LastPlayedDesc";
     public string UserSortMode { get; set; } = "DateAddedDesc";
@@ -124,10 +139,30 @@ public class AppSettings
     public bool StartMinimizedToTray { get; set; } = false;
     public bool EnableZapret { get; set; } = true;
     public bool EnableTgWsProxy { get; set; } = true;
+    public bool BigButtonMenuHintShown { get; set; } = false;
+    public List<PostStartAction> PostStartActions { get; set; } = [];
+    public List<PostStartAction> PostStopActions { get; set; } = [];
+    public List<PostStartAction> AutoStartPrograms { get; set; } = [];
+    public bool AutoRepair { get; set; } = false;
+    public bool EditorRandomMode { get; set; } = false;
+    public string Theme { get; set; } = NetFix.Services.ThemeService.FollowSystem;
+    public string HomeBackground { get; set; } = "Globe";
+    public bool MouseTrail { get; set; }
+    public bool NewYearAtmosphere { get; set; }
+    public int NewYearSeasonStarted { get; set; }
+    public int NewYearSeasonEnded { get; set; }
+    public int ZapretV2SuccessfulStarts { get; set; }
+    public bool YoutubeWsModeTouched { get; set; }
     public List<string> ActiveStrategyMods { get; set; } = [];
     public List<string> ActiveListMods { get; set; } = [];
     public List<string> ActiveHostsMods { get; set; } = [];
+    public bool RecommendedModsOffered { get; set; }
+    public bool Zapret2OfferShown { get; set; }
+    public bool AutostartTaskUpgraded { get; set; }
     public bool RememberWindowSize { get; set; } = false;
+    public bool ShowActivityFeed { get; set; } = true;
+    public string QuickLaunchTitle { get; set; } = "YouTube";
+    public string QuickLaunchTarget { get; set; } = "https://www.youtube.com";
     public bool ForceNetworkOk { get; set; } = false;
     public double WindowWidth { get; set; } = 880;
     public double WindowHeight { get; set; } = 680;
@@ -138,14 +173,35 @@ public class AppSettings
     public bool AutoEacBypass { get; set; } = false;
     public bool ShowAdvancedSettings { get; set; } = false;
     public bool AlwaysGrayscaleServiceIcons { get; set; } = false;
+    public string? PinnedZapretVersion { get; set; }
+    public int ZapretGeneration { get; set; } = 1;
     public bool QuickDnsInTray { get; set; } = false;
     public List<CustomDnsEntry> CustomDnsServers { get; set; } = [];
+    public DateTime DnsCatalogCheckedAtUtc { get; set; } = DateTime.MinValue;
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool EffectiveAlwaysGrayscaleIcons => ShowAdvancedSettings && AlwaysGrayscaleServiceIcons;
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool EffectiveQuickDnsInTray => ShowAdvancedSettings && QuickDnsInTray;
+    public bool EffectiveQuickDnsInTray => QuickDnsInTray;
+}
+
+public enum ScenarioStepKind
+{
+    OpenSite,
+    OpenProgram,
+    StartTgWsProxy,
+    StopTgWsProxy,
+    StopZapret,
+    CloseProcess,
+    WatchProcess
+}
+
+public class PostStartAction
+{
+    public ScenarioStepKind Kind { get; set; } = ScenarioStepKind.OpenSite;
+    public string Title { get; set; } = "";
+    public string Target { get; set; } = "";
 }
 
 public class CustomDnsEntry

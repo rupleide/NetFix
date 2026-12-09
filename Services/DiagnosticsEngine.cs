@@ -35,13 +35,14 @@ public static class DiagnosticsEngine
 
     private static readonly Dictionary<string, string[]> AppSignatures = new()
     {
-        ["telegram"]   = ["telegram", "tgram", "gram", "aygram"],
-        ["discord"]    = ["discord", "cord"],
-        ["zapret"]     = ["zapret", "nfqws", "windivert", "winws"],
-        ["goodbyedpi"] = ["goodbyedpi", "goodbye"],
-        ["warp"]       = ["warp-svc", "warp-cli", "cloudflare"],
+        ["telegram"]   = ["telegram", "ayugram", "aygram", "kotatogram", "64gram", "unigram"],
+        ["discord"]    = ["discord"],
+        ["goodbyedpi"] = ["goodbyedpi"],
+        ["warp"]       = ["warp-svc", "warp-cli", "cloudflare warp"],
         ["tgwsproxy"]  = ["tg-ws-proxy", "tgwsproxy", "tg_ws_proxy", "flowseal"],
     };
+
+    private static readonly HashSet<string> ZapretWorkerNames = ["winws", "winws2"];
 
 
     public static async Task<(bool ok, double latencyMs, string error)> TcpConnectAsync(
@@ -194,21 +195,96 @@ public static class DiagnosticsEngine
     }
 
 
-    public static async Task<bool> CheckInternetAsync()
+    private static readonly string[] InternetProbeUrls = ["https://1.1.1.1", "https://8.8.8.8"];
+
+    private static readonly HttpClient InternetProbe = new(new SocketsHttpHandler
     {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(4) };
-        foreach (var url in new[] { "https://1.1.1.1", "https://8.8.8.8" })
+        ConnectTimeout = TimeSpan.FromSeconds(3),
+        PooledConnectionLifetime = TimeSpan.FromMinutes(1)
+    })
+    {
+        Timeout = TimeSpan.FromSeconds(4)
+    };
+
+    public static Task<bool> CheckInternetAsync(CancellationToken cancel = default) => Task.Run(async () =>
+    {
+        using var rest = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        var probes = InternetProbeUrls.Select(url => ProbeInternetAsync(url, rest.Token)).ToList();
+        while (probes.Count > 0)
         {
-            try
+            var finished = await Task.WhenAny(probes);
+            if (await finished)
             {
-                var resp = await http.GetAsync(url);
-                if ((int)resp.StatusCode < 500) return true;
+                rest.Cancel();
+                return true;
             }
-            catch { }
+            probes.Remove(finished);
+        }
+        return false;
+    });
+
+    private static async Task<bool> ProbeInternetAsync(string url, CancellationToken cancel)
+    {
+        try
+        {
+            using var response = await InternetProbe.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancel);
+            return (int)response.StatusCode < 500;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Проверка интернета {url}: {ex.Message}");
+            return false;
+        }
+    }
+
+
+    [System.Runtime.InteropServices.DllImport("iphlpapi.dll", SetLastError = true)]
+    private static extern int GetBestInterface(uint destAddr, out uint bestIfIndex);
+
+    private static readonly string[] VpnAdapterKeywords =
+    [
+        "wireguard", "openvpn", "tap-windows", "wintun", "amnezia", "outline", "v2ray", "xray",
+        "sing-box", "hiddify", "nekoray", "clash", "proton", "nord", "mullvad", "expressvpn",
+        "cloudflare warp", "happ", "vpn"
+    ];
+
+    private static readonly string[] VirtualAdapterKeywords =
+    [
+        "hyper-v", "vethernet", "docker", "vmware", "virtualbox", "wsl", "loopback"
+    ];
+
+    public static bool DetectVpn(out string adapterName)
+    {
+        adapterName = "";
+        try
+        {
+            uint destination = BitConverter.ToUInt32(IPAddress.Parse("8.8.8.8").GetAddressBytes(), 0);
+            if (GetBestInterface(destination, out uint bestIndex) != 0) return false;
+
+            foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (adapter.OperationalStatus != OperationalStatus.Up) continue;
+
+                int index;
+                try { index = adapter.GetIPProperties().GetIPv4Properties()?.Index ?? -1; }
+                catch (NetworkInformationException) { continue; }
+                if (index != (int)bestIndex) continue;
+
+                string text = $"{adapter.Name} {adapter.Description}".ToLowerInvariant();
+                if (VirtualAdapterKeywords.Any(text.Contains)) return false;
+
+                bool isVpn = adapter.NetworkInterfaceType is NetworkInterfaceType.Ppp or NetworkInterfaceType.Tunnel
+                             || VpnAdapterKeywords.Any(text.Contains);
+                if (isVpn) adapterName = adapter.Name;
+                return isVpn;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"DetectVpn: {ex.Message}");
         }
         return false;
     }
-
 
     public static AppStatus CheckAppStatus()
     {
@@ -224,7 +300,8 @@ public static class DiagnosticsEngine
 
             var tg = Match("telegram"); if (tg != "") { status.TelegramRunning = true; status.TelegramProcName = tg; }
             var dc = Match("discord");  if (dc != "") { status.DiscordRunning = true;  status.DiscordProcName = dc; }
-            var zp = Match("zapret");   if (zp != "") { status.ZapretRunning = true;   status.ZapretProcName = zp; }
+            var zp = names.FirstOrDefault(n => ZapretWorkerNames.Contains(n)) ?? "";
+            if (zp != "") { status.ZapretRunning = true; status.ZapretProcName = zp; }
             var gd = Match("goodbyedpi"); if (gd != "") { status.GoodbyeDpiRunning = true; status.GoodbyeDpiProcName = gd; }
             var wp = Match("warp");     if (wp != "") { status.WarpRunning = true;     status.WarpProcName = wp; }
             var tw = Match("tgwsproxy"); if (tw != "") { status.TgWsProxyRunning = true; status.TgWsProxyProcName = tw; }
@@ -485,11 +562,11 @@ public static class DiagnosticsEngine
         bool bypass = app != null && (app.ZapretRunning || app.GoodbyeDpiRunning || app.WarpRunning);
 
         if (app?.TgWsProxyRunning == true)
-            return ("🟢", "tg-ws-proxy активен",
+            return ("🟢", "TgWsProxy включён",
                 "Telegram скорее всего работает нормально.\nПинг может быть высоким, это ожидаемо.", "green");
 
         if (!pingOk && dcOk == 0)
-            return ("🔴", "Интернета нет", "Ни один сервер не отвечает. Проверь Wi-Fi или кабель.", "red");
+            return ("🔴", "Интернета нет", "Ни один сервер не отвечает. Проверьте Wi-Fi или кабель.", "red");
 
         if (blocks.Contains(BlockType.SniBlock))
             return bypass
@@ -507,7 +584,7 @@ public static class DiagnosticsEngine
         if (dcOk >= Math.Max(dcTot / 2, 1))
             return ("🟢", "Telegram работает нормально", "Серверы отвечают быстро.", "green");
 
-        return ("🟡", "Ситуация неоднозначная", "Часть проверок прошла, часть, нет. Смотри детали.", "yellow");
+        return ("🟡", "Ситуация неоднозначная", "Часть проверок прошла, часть - нет. Смотрите детали ниже.", "yellow");
     }
 
     public static (string emoji, string title, string detail, string color) DiscordVerdict(DiagReport r)
@@ -517,7 +594,7 @@ public static class DiagnosticsEngine
         if (r.UdpResult?.Blocked == true)
             return bypass
                 ? ("🟢", "Discord работает (обходчик активен)", "UDP заблокирован, но обходчик работает.", "green")
-                : ("🔴", "Голосовые звонки могут лагать", "UDP-порты Discord заблокированы. Включи Zapret или VPN.", "red");
+                : ("🔴", "Голосовые звонки могут лагать", "UDP-порты Discord заблокированы. Включите Zapret или VPN.", "red");
         return ("🟢", "Discord работает нормально", "Все нужные порты доступны.", "green");
     }
 

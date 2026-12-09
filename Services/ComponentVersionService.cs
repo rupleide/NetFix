@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -10,7 +10,6 @@ namespace NetFix.Services;
 
 public static class ComponentVersionService
 {
-    private const string ZapretRepo = "Flowseal/zapret-discord-youtube";
     private const string TgWsProxyRepo = "Flowseal/tg-ws-proxy";
 
     public static async Task<(bool needsUpdate, string reason)> CheckIfUpdateNeededAsync(AppSettings settings)
@@ -31,9 +30,10 @@ public static class ComponentVersionService
             if (zapretCheck)
             {
                 var zapretVersion = GetInstalledZapretVersion(settings.ZapretPath);
-                var latestZapretVersion = await GetLatestGitHubVersionAsync(ZapretRepo);
+                var latestZapretVersion = await ZapretVersionService.GetLatestVersionAsync(ZapretPaths.Active);
 
-                if (!string.IsNullOrEmpty(latestZapretVersion) &&
+                if (!IsZapretPinned(settings, zapretVersion) &&
+                    !string.IsNullOrEmpty(latestZapretVersion) &&
                     !string.IsNullOrEmpty(zapretVersion) &&
                     IsNewerVersion(latestZapretVersion, zapretVersion))
                 {
@@ -44,7 +44,7 @@ public static class ComponentVersionService
             if (tgWsProxyCheck)
             {
                 var tgWsProxyVersion = GetInstalledTgWsProxyVersion(settings.TgWsProxyPath);
-                var latestTgWsProxyVersion = await GetLatestGitHubVersionAsync(TgWsProxyRepo);
+                var latestTgWsProxyVersion = await GetLatestTgWsProxyVersionAsync();
 
                 if (!string.IsNullOrEmpty(latestTgWsProxyVersion) &&
                     !string.IsNullOrEmpty(tgWsProxyVersion) &&
@@ -74,6 +74,10 @@ public static class ComponentVersionService
             return (false, "Не удалось проверить версии");
         }
     }
+
+    public static bool IsZapretPinned(AppSettings settings, string? installedVersion) =>
+        !string.IsNullOrEmpty(settings.PinnedZapretVersion)
+        && string.Equals(settings.PinnedZapretVersion, installedVersion, StringComparison.OrdinalIgnoreCase);
 
     public static string? GetInstalledZapretVersion(string serviceBatPath)
     {
@@ -144,7 +148,35 @@ public static class ComponentVersionService
         }
     }
 
-    private static async Task<string?> GetLatestGitHubVersionAsync(string repo)
+    public static async Task<string?> GetLatestTgWsProxyVersionAsync()
+    {
+        var tag = await GetLatestTagWithoutApiAsync(TgWsProxyRepo)
+            ?? await GetLatestTagFromApiAsync(TgWsProxyRepo);
+        return tag?.TrimStart('v');
+    }
+
+    public static async Task<string?> GetLatestTagWithoutApiAsync(string repo)
+    {
+        try
+        {
+            using var handler = new HttpClientHandler { AllowAutoRedirect = false };
+            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
+            using var response = await http.GetAsync($"https://github.com/{repo}/releases/latest");
+            var location = response.Headers.Location?.OriginalString;
+            int tagStart = location?.LastIndexOf("/tag/", StringComparison.OrdinalIgnoreCase) ?? -1;
+            if (tagStart < 0) return null;
+            var tag = location![(tagStart + "/tag/".Length)..].Trim().TrimEnd('/');
+            return tag.Length == 0 ? null : tag;
+        }
+        catch (Exception ex)
+        {
+            ServiceDebugLog.Write("components", $"Версия {repo} без API не получена: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static async Task<string?> GetLatestTagFromApiAsync(string repo)
     {
         try
         {
@@ -153,13 +185,11 @@ public static class ComponentVersionService
 
             var json = await http.GetStringAsync($"https://api.github.com/repos/{repo}/releases/latest");
             using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-
-            var version = root.GetProperty("tag_name").GetString() ?? "";
-            return version.TrimStart('v');
+            return doc.RootElement.GetProperty("tag_name").GetString();
         }
-        catch
+        catch (Exception ex)
         {
+            ServiceDebugLog.Write("components", $"Версия {repo} через API не получена: {ex.Message}");
             return null;
         }
     }

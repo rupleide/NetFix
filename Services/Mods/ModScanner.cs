@@ -62,7 +62,7 @@ public static class ModScanner
             {
                 var json = File.ReadAllText(metaPath);
                 var meta = JsonSerializer.Deserialize<ModMeta>(json, JsonOpts);
-                if (meta is null)
+                if (meta is null || string.IsNullOrWhiteSpace(meta.Name))
                     continue;
 
                 var dirName = Path.GetFileName(modDir);
@@ -90,6 +90,7 @@ public static class ModScanner
                     TargetFile: targetFile
                 )
                 {
+                    Icon = meta.Icon,
                     IsActive = activeNames.Contains(dirName),
                     SortOrder = 0,
                 };

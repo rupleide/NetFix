@@ -77,7 +77,7 @@ public class ConnectionDetailModel
         ? $"{RemoteAddress}:{RemotePort}"
         : $"{Dns.Domain} ({RemoteAddress}:{RemotePort})";
 
-    public string RttDisplay => "—";
+    public string RttDisplay => "-";
 
     public string PrimaryRoute => Routing.IsVpn ? "VPN" : (IsLoopback ? "Loopback" : "Прямой");
     public List<string> RouteModifiers
@@ -120,8 +120,10 @@ public class ConnectionDetailModel
     };
 
     public bool IsLoopback =>
-        RemoteAddress is "127.0.0.1" or "::1" or "localhost" or "0.0.0.0" or "*" ||
+        RemoteAddress is "127.0.0.1" or "::1" or "localhost" or "0.0.0.0" or "::" or "*" ||
         RemoteAddress.StartsWith("127.");
+
+    public bool IsExternal => !IsLoopback && State != "LISTENING";
 
     public bool IsPrivateIp
     {
@@ -152,6 +154,9 @@ public record ConnectionSummaryModel
     public int HostsCount { get; init; }
     public int ProxyCount { get; init; }
     public int ZapretCount { get; init; }
+    public int InternetCount { get; init; }
+    public int LocalCount { get; init; }
+    public Dictionary<string, int> StateCounts { get; init; } = [];
     public string SummaryText { get; init; } = "";
 }
 
@@ -162,6 +167,7 @@ public record NetworkAdapterInfo
     public string Description { get; init; } = "";
     public string Type { get; init; } = "";
     public bool IsVpn { get; init; }
+    public uint Ipv6Index { get; init; }
     public bool IsDefaultGateway { get; init; }
     public string IpAddresses { get; init; } = "";
     public string Gateways { get; init; } = "";
@@ -199,7 +205,7 @@ public class SystemProcessActivityModel
     public string WindowTitle { get; set; } = "";
     public System.Windows.Media.ImageSource? Icon { get; set; }
     public double? CpuPercent { get; set; }
-    public string CpuDisplay => CpuPercent.HasValue ? $"{CpuPercent.Value:F1}%" : "—";
+    public string CpuDisplay => CpuPercent.HasValue ? $"{CpuPercent.Value:F1}%" : "-";
     public long RamBytes { get; set; }
     public string RamDisplay => RamBytes switch
     {
@@ -207,7 +213,7 @@ public class SystemProcessActivityModel
         >= 1024L * 1024 => $"{RamBytes / (1024.0 * 1024):F0} МБ",
         >= 1024L => $"{RamBytes / 1024.0:F0} КБ",
         > 0 => $"{RamBytes} Б",
-        _ => "—"
+        _ => "-"
     };
     public double BytesPerSec { get; set; }
     public ulong TotalBytes { get; set; }

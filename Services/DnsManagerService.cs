@@ -8,29 +8,34 @@ using NetFix.Models;
 
 namespace NetFix.Services;
 
-public record DnsServerInfo(string Name, string Description, string Primary, string Secondary, string DohTemplate = "", bool IsCustom = false);
+public record DnsServerInfo(string Name, string Description, string Primary, string Secondary, string DohTemplate = "", bool IsCustom = false, IReadOnlyList<string>? Tags = null, string Primary6 = "", string Secondary6 = "");
 
 public static class DnsManagerService
 {
-    public static readonly IReadOnlyList<DnsServerInfo> PredefinedDnsServers = [
-        new DnsServerInfo("Системный (DHCP)", "Использовать DNS-серверы, полученные от роутера или провайдера", "dhcp", "", ""),
-        new DnsServerInfo("Xbox-DNS.ru", "Альтернативный DNS для восстановления доступа к сетевым службам Xbox Live в РФ", "111.88.96.50", "111.88.96.51", "https://xbox-dns.ru/dns-query"),
-        new DnsServerInfo("Cloudflare DNS", "Высокопроизводительный публичный DNS-сервер с упором на скорость и приватность", "1.1.1.1", "1.0.0.1", "https://cloudflare-dns.com/dns-query"),
-        new DnsServerInfo("Google Public DNS", "Надежный глобальный DNS-сервер с высокой стабильностью работы", "8.8.8.8", "8.8.4.4", "https://dns.google/dns-query"),
-        new DnsServerInfo("Yandex.DNS", "Быстрый публичный DNS-сервер от Яндекса с минимальной задержкой в РФ", "77.88.8.8", "77.88.8.1", ""),
-        new DnsServerInfo("AdGuard DNS", "Альтернативный DNS с функцией блокировки рекламы, трекеров и фишинга", "94.140.14.14", "94.140.15.15", "https://dns.adguard-dns.com/dns-query")
-    ];
+    public static readonly DnsServerInfo SystemDnsServer =
+        new("Системный (DHCP)", "DNS от роутера или провайдера", "dhcp", "", "");
+
+    public static IReadOnlyList<DnsServerInfo> PredefinedDnsServers
+    {
+        get
+        {
+            var result = new List<DnsServerInfo> { SystemDnsServer };
+            foreach (var preset in DnsCatalogService.Current.Presets)
+                result.Add(new DnsServerInfo(preset.Name, preset.Description, preset.Primary, preset.Secondary, preset.DohTemplate, false, preset.Tags, preset.Primary6, preset.Secondary6));
+            return result;
+        }
+    }
 
     public static List<DnsServerInfo> GetAllServers(AppSettings? settings = null)
     {
         var result = new List<DnsServerInfo>(PredefinedDnsServers);
-        if (settings?.EffectiveQuickDnsInTray == true && settings?.CustomDnsServers is { Count: > 0 } customList)
+        if (settings?.CustomDnsServers is { Count: > 0 } customList)
         {
             foreach (var c in customList)
             {
                 result.Add(new DnsServerInfo(
                     c.Name,
-                    string.IsNullOrWhiteSpace(c.Description) ? $"Пользовательский DNS ({c.Primary})" : c.Description,
+                    string.IsNullOrWhiteSpace(c.Description) ? $"Свой DNS ({c.Primary})" : c.Description,
                     c.Primary,
                     c.Secondary,
                     c.DohTemplate,
@@ -94,23 +99,8 @@ public static class DnsManagerService
             var activeInterface = GetActivePhysicalInterface();
             if (activeInterface is null) return (true, []);
 
-            string? nameServer = null;
-            try
-            {
-                using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
-                    $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{activeInterface.Id}");
-                nameServer = key?.GetValue("NameServer") as string;
-            }
-            catch { }
-
-            if (string.IsNullOrWhiteSpace(nameServer))
-            {
-                return (true, []);
-            }
-
-            var addresses = nameServer.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                                      .Where(ip => System.Net.IPAddress.TryParse(ip, out _))
-                                      .ToList();
+            var addresses = ReadNameServers("Tcpip", activeInterface.Id);
+            addresses.AddRange(ReadNameServers("Tcpip6", activeInterface.Id));
 
             if (addresses.Count == 0)
             {
@@ -122,6 +112,24 @@ public static class DnsManagerService
         catch
         {
             return (true, []);
+        }
+    }
+
+    private static List<string> ReadNameServers(string stack, string interfaceId)
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                $@"SYSTEM\CurrentControlSet\Services\{stack}\Parameters\Interfaces\{interfaceId}");
+            var nameServer = key?.GetValue("NameServer") as string;
+            if (string.IsNullOrWhiteSpace(nameServer)) return [];
+            return nameServer.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                             .Where(ip => System.Net.IPAddress.TryParse(ip, out _))
+                             .ToList();
+        }
+        catch
+        {
+            return [];
         }
     }
 
@@ -156,8 +164,15 @@ public static class DnsManagerService
         return DetectActiveDnsName(settings);
     }
 
-    public static async Task<bool> SetDnsServerAsync(string primary, string secondary, string dohTemplate = "")
+    public static Task<bool> SetDnsServerAsync(string primary, string secondary, string dohTemplate = "") =>
+        SetDnsServersAsync(primary == "dhcp" ? ["dhcp"] : new[] { primary, secondary }.Where(a => a.Length > 0).ToList(), dohTemplate);
+
+    public static async Task<bool> SetDnsServersAsync(IReadOnlyList<string> addressList, string dohTemplate = "")
     {
+        ArgumentNullException.ThrowIfNull(addressList);
+        if (addressList.Count == 0) return false;
+        string primary = addressList[0];
+        string secondary = addressList.Count > 1 ? addressList[1] : "";
         try
         {
             var activeInterface = GetActivePhysicalInterface();
@@ -166,8 +181,14 @@ public static class DnsManagerService
                 return false;
             }
 
-            string interfaceName = activeInterface.Name;
-            string interfaceId = activeInterface.Id;
+            // в одинарных кавычках PS апостроф экранируется удвоением
+            string Q(string v) => (v ?? "").Replace("'", "''");
+
+            string interfaceName = Q(activeInterface.Name);
+            string interfaceId = Q(activeInterface.Id);
+            string primaryQ = Q(primary);
+            string secondaryQ = Q(secondary);
+            string dohQ = Q(dohTemplate);
             string psCommand;
 
             if (primary == "dhcp")
@@ -179,32 +200,27 @@ public static class DnsManagerService
             }
             else
             {
-                string addresses = string.IsNullOrEmpty(secondary) ? $"'{primary}'" : $"'{primary}', '{secondary}'";
+                string addresses = string.Join(", ", addressList.Select(a => $"'{Q(a)}'"));
                 psCommand = $"Set-DnsClientServerAddress -InterfaceAlias '{interfaceName}' -ServerAddresses ({addresses})";
 
                 if (!string.IsNullOrEmpty(dohTemplate))
                 {
-                    psCommand += $"; if (Get-Command Add-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {{" +
-                                 $" Add-DnsClientDohServerAddress -ServerAddress '{primary}' -DohTemplate '{dohTemplate}' -AllowFallbackToUdp $False -AutoUpgrade $True -ErrorAction SilentlyContinue";
-                    if (!string.IsNullOrEmpty(secondary))
+                    string regPath = $"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\InterfaceSpecificParameters\\{interfaceId}";
+                    psCommand += $"; if (Get-Command Add-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {{";
+                    foreach (var address in addressList)
                     {
-                        psCommand += $"; Add-DnsClientDohServerAddress -ServerAddress '{secondary}' -DohTemplate '{dohTemplate}' -AllowFallbackToUdp $False -AutoUpgrade $True -ErrorAction SilentlyContinue";
+                        string addressQ = Q(address);
+                        psCommand += $" Add-DnsClientDohServerAddress -ServerAddress '{addressQ}' -DohTemplate '{dohQ}' -AllowFallbackToUdp $False -AutoUpgrade $True -ErrorAction SilentlyContinue;";
+                        psCommand += $" if (!(Test-Path '{regPath}\\DohInterfaceSettings\\Doh\\{addressQ}')) {{ New-Item -Path '{regPath}\\DohInterfaceSettings\\Doh\\{addressQ}' -Force | Out-Null }};";
+                        psCommand += $" New-ItemProperty -Path '{regPath}\\DohInterfaceSettings\\Doh\\{addressQ}' -Name 'DohFlags' -Value 1 -PropertyType QWord -Force | Out-Null;";
                     }
                     psCommand += " }";
-
-                    string regPath = $"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\InterfaceSpecificParameters\\{interfaceId}";
-                    psCommand += $"; if (!(Test-Path '{regPath}\\DohInterfaceSettings\\Doh\\{primary}')) {{ New-Item -Path '{regPath}\\DohInterfaceSettings\\Doh\\{primary}' -Force | Out-Null }}";
-                    psCommand += $"; New-ItemProperty -Path '{regPath}\\DohInterfaceSettings\\Doh\\{primary}' -Name 'DohFlags' -Value 1 -PropertyType QWord -Force | Out-Null";
-
-                    if (!string.IsNullOrEmpty(secondary))
-                    {
-                        psCommand += $"; if (!(Test-Path '{regPath}\\DohInterfaceSettings\\Doh\\{secondary}')) {{ New-Item -Path '{regPath}\\DohInterfaceSettings\\Doh\\{secondary}' -Force | Out-Null }}";
-                        psCommand += $"; New-ItemProperty -Path '{regPath}\\DohInterfaceSettings\\Doh\\{secondary}' -Name 'DohFlags' -Value 1 -PropertyType QWord -Force | Out-Null";
-                    }
                 }
 
                 psCommand += $"; Clear-DnsClientCache";
             }
+
+            psCommand = "$ErrorActionPreference = 'Stop'; " + psCommand;
 
             var psi = new ProcessStartInfo
             {
@@ -219,12 +235,95 @@ public static class DnsManagerService
             using var process = Process.Start(psi);
             if (process is not null)
             {
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
                 await process.WaitForExitAsync();
+                string errors = await stderr;
+                await stdout;
+                if (process.ExitCode != 0 && errors.Length > 0)
+                    Console.WriteLine($"Смена DNS: {errors.Trim()}");
                 return process.ExitCode == 0;
             }
             return false;
         }
         catch
+        {
+            return false;
+        }
+    }
+
+    private static readonly TimeSpan ResolveCheckTimeout = TimeSpan.FromSeconds(5);
+
+    public static async Task<DnsApplyResult> ApplyCheckedAsync(DnsServerInfo server, bool force = false, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        if (server.Primary == "dhcp")
+        {
+            bool reset = await SetDnsServerAsync("dhcp", "");
+            return reset
+                ? new DnsApplyResult(true, false, "Включён DNS от роутера или провайдера")
+                : new DnsApplyResult(false, false, "Не удалось сбросить DNS");
+        }
+
+        if (!DnsCatalogService.IsIpAddress(server.Primary) || (server.Secondary.Length > 0 && !DnsCatalogService.IsIpAddress(server.Secondary)))
+            return new DnsApplyResult(false, false, "Адрес DNS указан неверно");
+        if (server.Primary6.Length > 0 && !DnsCatalogService.IsIpv6Address(server.Primary6)
+            || server.Secondary6.Length > 0 && !DnsCatalogService.IsIpv6Address(server.Secondary6))
+            return new DnsApplyResult(false, false, "Адрес IPv6 указан неверно");
+        if (server.DohTemplate.Length > 0 && !DnsCatalogService.IsValidDohTemplate(server.DohTemplate))
+            return new DnsApplyResult(false, false, "Адрес DoH указан неверно");
+
+        var probe = await DnsProbeService.ProbeAsync(server.Primary, ct);
+        bool hasDoh = server.DohTemplate.Length > 0;
+        bool probeBad = probe.Verdict is DnsProbeVerdict.Spoofed or DnsProbeVerdict.NoAnswer;
+        if (probeBad && !hasDoh && !force)
+            return new DnsApplyResult(false, false, $"{probe.Detail}. Текущий DNS не менялся.", probe, CanForce: true);
+
+        var (wasDhcp, previous) = GetPhysicalDnsSettings();
+        var addressList = new[] { server.Primary, server.Secondary, server.Primary6, server.Secondary6 }.Where(a => a.Length > 0).ToList();
+        bool applied = await SetDnsServersAsync(addressList, server.DohTemplate);
+        if (!applied)
+        {
+            await RestoreAsync(wasDhcp, previous);
+            return new DnsApplyResult(false, false, "Windows не приняла настройку DNS. Прежний DNS возвращён.", probe);
+        }
+
+        bool resolves = await CanResolveAsync("www.youtube.com", ct) && await CanResolveAsync("ya.ru", ct);
+        if (!resolves)
+        {
+            await RestoreAsync(wasDhcp, previous);
+            return new DnsApplyResult(false, false, "С этим DNS сайты не открываются, поэтому оставлен прежний DNS.", probe);
+        }
+
+        if (probeBad && !hasDoh)
+            return new DnsApplyResult(true, true, $"Включён без проверки: {LowerFirst(probe.Detail)}. Если сайты перестанут открываться, верните DNS по умолчанию.", probe);
+
+        return probeBad
+            ? new DnsApplyResult(true, true, $"Применён по DoH. {probe.Detail} по обычному запросу, если DoH не сработает, сайты могут не открыться.", probe)
+            : new DnsApplyResult(true, false, "DNS применён. Перезапустите браузер.", probe);
+    }
+
+    private static string LowerFirst(string text) =>
+        text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
+
+    private static async Task RestoreAsync(bool wasDhcp, List<string> previous)
+    {
+        if (wasDhcp || previous.Count == 0)
+            await SetDnsServerAsync("dhcp", "");
+        else
+            await SetDnsServersAsync(previous);
+    }
+
+    private static async Task<bool> CanResolveAsync(string host, CancellationToken ct)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(ResolveCheckTimeout);
+            var addresses = await System.Net.Dns.GetHostAddressesAsync(host, timeout.Token);
+            return addresses.Length > 0;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or System.Net.Sockets.SocketException)
         {
             return false;
         }

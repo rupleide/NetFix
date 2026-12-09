@@ -1,66 +1,70 @@
-using System;
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Navigation;
+using System.Windows.Input;
 
-namespace NetFix.Views
+namespace NetFix.Views;
+
+public partial class HostsInfoWindow : Window
 {
-    public partial class HostsInfoWindow : Window
+    private const string FlushCommand = "ipconfig /flushdns";
+
+    public bool DontShowAgain { get; private set; }
+
+    public HostsInfoWindow()
     {
-        public HostsInfoWindow()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        NetFix.Controls.WindowEnter.Attach(this, WindowShell);
+        Loaded += OnLoaded;
+    }
 
-        private void Header_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
-                DragMove();
-        }
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Controls.CardGlow.Attach(WindowShell, this, Controls.CardGlow.SurfacePeak);
+        Controls.CardGlow.Attach(IntroCard, this);
+        Controls.CardGlow.Attach(ProblemsCard, this);
+        Controls.CardGlow.Attach(TipsCard, this);
+        Controls.CardGlow.Attach(LinksCard, this);
+    }
 
-        private void MinBtn_Click(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState.Minimized;
-        }
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+    }
 
-        private void CloseBtn_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
+    private void MinBtn_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
-        private void OkBtn_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
+    private void CloseBtn_Click(object sender, RoutedEventArgs e) => Close();
 
-        private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-        }
+    private void DontShowAgain_Click(object sender, RoutedEventArgs e)
+    {
+        DontShowAgain = true;
+        Close();
+    }
 
-        private void CodeBorder_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void FlushDns_Click(object sender, RoutedEventArgs e)
+    {
+        try
         {
-            try
+            System.Windows.Clipboard.SetText(FlushCommand);
+            Process.Start(new ProcessStartInfo("cmd.exe")
             {
-                System.Windows.Clipboard.SetText("ipconfig /flushdns");
-                var psi = new ProcessStartInfo("cmd.exe")
-                {
-                    Arguments = "/k \"ipconfig /flushdns\"",
-                    WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                    UseShellExecute = true
-                };
-                Process.Start(psi);
-                e.Handled = true;
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show("Не удалось открыть cmd: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+                Arguments = $"/k \"{FlushCommand}\"",
+                WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                UseShellExecute = true
+            });
+            FlushHint.Text = "Команда выполнена в cmd и скопирована";
         }
-
-        private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
+        catch (Exception ex)
         {
-            try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); } catch { }
-            e.Handled = true;
+            FlushHint.Text = $"Не удалось открыть cmd: {ex.Message}";
+            FlushHint.Foreground = (System.Windows.Media.Brush)FindResource("BrushDanger");
         }
+    }
+
+    private void Link_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string url }) return;
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) { Console.WriteLine($"Не удалось открыть {url}: {ex.Message}"); }
     }
 }

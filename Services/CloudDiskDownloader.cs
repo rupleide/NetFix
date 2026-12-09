@@ -1,0 +1,110 @@
+using System.IO;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace NetFix.Services;
+
+public static partial class CloudDiskDownloader
+{
+    private const int CopyBufferSize = 81920;
+    private const string YandexResolveEndpoint = "https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=";
+    private const string GoogleDownloadEndpoint = "https://drive.usercontent.google.com/download?export=download&confirm=t&id=";
+
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(30) };
+
+    public static async Task<T> DownloadFirstWorkingAsync<T>(
+        string yandexPublicUrl,
+        string googleDriveUrl,
+        long maxBytes,
+        IProgress<double> progress,
+        Func<string, T> install,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        ArgumentNullException.ThrowIfNull(install);
+        string temp = Path.Combine(Path.GetTempPath(), $"NetFix_Download_{Guid.NewGuid():N}.zip");
+        var failures = new List<string>();
+        try
+        {
+            foreach (var (name, resolve) in Sources(yandexPublicUrl, googleDriveUrl))
+            {
+                try
+                {
+                    progress.Report(0);
+                    string url = await resolve(cancellationToken);
+                    await DownloadAsync(url, temp, maxBytes, progress, cancellationToken);
+                    return await Task.Run(() => install(temp), cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    failures.Add($"{name}: {ex.Message}");
+                    Console.WriteLine($"Архив через {name} не скачался: {ex.Message}");
+                }
+            }
+            throw new InvalidOperationException(failures.Count == 0
+                ? "Ссылка на архив пока не указана"
+                : string.Join(" · ", failures));
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); }
+            catch (Exception ex) { Console.WriteLine($"Временный архив не удалён: {ex.Message}"); }
+        }
+    }
+
+    private static IEnumerable<(string Name, Func<CancellationToken, Task<string>> Resolve)> Sources(string yandexPublicUrl, string googleDriveUrl)
+    {
+        if (yandexPublicUrl.Length > 0) yield return ("Яндекс Диск", ct => ResolveYandexAsync(yandexPublicUrl, ct));
+        if (googleDriveUrl.Length > 0) yield return ("Google Диск", _ => Task.FromResult(ResolveGoogle(googleDriveUrl)));
+    }
+
+    private static async Task<string> ResolveYandexAsync(string publicUrl, CancellationToken cancellationToken)
+    {
+        string json = await Http.GetStringAsync(YandexResolveEndpoint + Uri.EscapeDataString(publicUrl), cancellationToken);
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.TryGetProperty("href", out var href) && href.GetString() is { Length: > 0 } link
+            ? link
+            : throw new InvalidOperationException("Яндекс Диск не выдал ссылку на файл");
+    }
+
+    private static string ResolveGoogle(string driveUrl)
+    {
+        var match = GoogleFileIdRegex().Match(driveUrl);
+        return match.Success
+            ? GoogleDownloadEndpoint + match.Groups[1].Value
+            : throw new InvalidOperationException("Не удалось найти id файла в ссылке Google Диска");
+    }
+
+    private static async Task DownloadAsync(string url, string target, long maxBytes, IProgress<double> progress, CancellationToken cancellationToken)
+    {
+        using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        if (response.Content.Headers.ContentType?.MediaType is "text/html")
+            throw new InvalidOperationException("вместо архива пришла веб-страница (возможно, превышен лимит скачиваний)");
+
+        long? total = response.Content.Headers.ContentLength;
+        if (total > maxBytes) throw new InvalidOperationException("архив слишком большой");
+
+        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var file = File.Create(target);
+        var buffer = new byte[CopyBufferSize];
+        long received = 0;
+        int read;
+        while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
+        {
+            await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            received += read;
+            if (received > maxBytes) throw new InvalidOperationException("архив слишком большой");
+            if (total > 0) progress.Report((double)received / total.Value);
+        }
+        if (total > 0 && received != total) throw new InvalidOperationException("архив скачался не полностью");
+    }
+
+    [GeneratedRegex(@"(?:/d/|[?&]id=)([\w-]{10,})")]
+    private static partial Regex GoogleFileIdRegex();
+}

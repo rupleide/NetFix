@@ -1,0 +1,1624 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:NetFix.Controls">
+
+    <FontFamily x:Key="FontDisplay">pack://application:,,,/Assets/Fonts/#Unbounded</FontFamily>
+    <FontFamily x:Key="FontText">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontAccent">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontMono">Segoe UI Variable Text, Segoe UI</FontFamily>
+
+    <Color x:Key="ColorBackground">#161616</Color>
+    <Color x:Key="ColorSurface">#D91E1E1E</Color>
+    <Color x:Key="ColorSurfaceHover">#E6262626</Color>
+    <Color x:Key="ColorSurfacePressed">#F02A2A2A</Color>
+    <Color x:Key="ColorBorder">#1AFFFFFF</Color>
+    <Color x:Key="ColorBorderHover">#33FFFFFF</Color>
+    <Color x:Key="ColorTextPrimary">#F4F4F5</Color>
+    <Color x:Key="ColorTextSecondary">#A1A1AA</Color>
+    <Color x:Key="ColorTextMuted">#555555</Color>
+    <Color x:Key="ColorSuccess">#22C55E</Color>
+    <Color x:Key="ColorWarning">#EAB308</Color>
+    <Color x:Key="ColorDanger">#EF4444</Color>
+    <Color x:Key="ColorBorderStrong">#1AFFFFFF</Color>
+    <Color x:Key="ColorOutlineHover">#12FFFFFF</Color>
+    <Color x:Key="ColorOutlinePress">#08FFFFFF</Color>
+    <Color x:Key="ColorSelectedCardFill">#10FFFFFF</Color>
+    <Color x:Key="ColorSelectedCardBorder">#4DFFFFFF</Color>
+    <Color x:Key="ColorPopupBorder">#1AFFFFFF</Color>
+    <Color x:Key="ColorSwitchTrack">#262626</Color>
+    <Color x:Key="ColorSwitchThumb">#A1A1AA</Color>
+    <Color x:Key="ColorSwitchThumbOn">#FFFFFF</Color>
+    <Color x:Key="ColorInputBackground">#0AFFFFFF</Color>
+    <Color x:Key="ColorFocusRing">#59FFFFFF</Color>
+    <Color x:Key="ColorCaret">#F4F4F5</Color>
+    <Color x:Key="ColorSelection">#71717A</Color>
+    <Color x:Key="ColorScrollThumb">#333333</Color>
+    <Color x:Key="ColorScrollThumbHover">#4A4A4A</Color>
+    <Color x:Key="ColorSliderThumb">#FFFFFF</Color>
+    <Color x:Key="ColorSliderFill">#E4E4E7</Color>
+    <Color x:Key="ColorPrimaryFill">#F4F4F5</Color>
+    <Color x:Key="ColorPrimaryRing">#1AFFFFFF</Color>
+    <Color x:Key="ColorOnPrimary">#161616</Color>
+    <Color x:Key="ColorToolTipBackground">#1E1E1E</Color>
+    <Color x:Key="ColorToolTipBorder">#1AFFFFFF</Color>
+    <Color x:Key="ColorToolTipTitle">#F4F4F5</Color>
+    <Color x:Key="ColorToolTipBody">#A1A1AA</Color>
+    <Color x:Key="ColorCaptionHover">#2E2E2E</Color>
+    <Color x:Key="ColorCloseHover">#EF4444</Color>
+    <Color x:Key="ColorCaptionGlyph">#FFFFFF</Color>
+    <Color x:Key="ColorScrim">#99000000</Color>
+    <Color x:Key="ColorPrimaryHover">#24000000</Color>
+    <Color x:Key="ColorPrimaryPress">#38000000</Color>
+    <Color x:Key="ColorCaptionPress">#38000000</Color>
+    <Color x:Key="ColorCaptionSoftPress">#24000000</Color>
+    <Color x:Key="ColorCardPress">#14000000</Color>
+
+    <SolidColorBrush x:Key="BrushBackground" Color="{DynamicResource ColorBackground}"/>
+    <SolidColorBrush x:Key="BrushSurface" Color="{DynamicResource ColorSurface}"/>
+    <SolidColorBrush x:Key="BrushSurfaceHover" Color="{DynamicResource ColorSurfaceHover}"/>
+    <SolidColorBrush x:Key="BrushSurfacePressed" Color="{DynamicResource ColorSurfacePressed}"/>
+    <SolidColorBrush x:Key="BrushBorder" Color="{DynamicResource ColorBorder}"/>
+    <SolidColorBrush x:Key="BrushBorderHover" Color="{DynamicResource ColorBorderHover}"/>
+    <SolidColorBrush x:Key="BrushTextPrimary" Color="{DynamicResource ColorTextPrimary}"/>
+    <SolidColorBrush x:Key="BrushTextSecondary" Color="{DynamicResource ColorTextSecondary}"/>
+    <SolidColorBrush x:Key="BrushTextMuted" Color="{DynamicResource ColorTextMuted}"/>
+    <SolidColorBrush x:Key="BrushSuccess" Color="{DynamicResource ColorSuccess}"/>
+    <SolidColorBrush x:Key="BrushWarning" Color="{DynamicResource ColorWarning}"/>
+    <SolidColorBrush x:Key="BrushDanger" Color="{DynamicResource ColorDanger}"/>
+    <SolidColorBrush x:Key="BrushBorderStrong" Color="{DynamicResource ColorBorderStrong}"/>
+    <SolidColorBrush x:Key="BrushOutlineHover" Color="{DynamicResource ColorOutlineHover}"/>
+    <SolidColorBrush x:Key="BrushOutlinePress" Color="{DynamicResource ColorOutlinePress}"/>
+    <SolidColorBrush x:Key="BrushSelectedCardFill" Color="{DynamicResource ColorSelectedCardFill}"/>
+    <SolidColorBrush x:Key="BrushSelectedCardBorder" Color="{DynamicResource ColorSelectedCardBorder}"/>
+    <SolidColorBrush x:Key="BrushPopupBorder" Color="{DynamicResource ColorPopupBorder}"/>
+    <SolidColorBrush x:Key="BrushSwitchTrack" Color="{DynamicResource ColorSwitchTrack}"/>
+    <SolidColorBrush x:Key="BrushSwitchThumb" Color="{DynamicResource ColorSwitchThumb}"/>
+    <SolidColorBrush x:Key="BrushSwitchThumbOn" Color="{DynamicResource ColorSwitchThumbOn}"/>
+    <SolidColorBrush x:Key="BrushInputBackground" Color="{DynamicResource ColorInputBackground}"/>
+    <SolidColorBrush x:Key="BrushFocusRing" Color="{DynamicResource ColorFocusRing}"/>
+    <SolidColorBrush x:Key="BrushCaret" Color="{DynamicResource ColorCaret}"/>
+    <SolidColorBrush x:Key="BrushSelection" Color="{DynamicResource ColorSelection}"/>
+    <SolidColorBrush x:Key="BrushScrollThumb" Color="{DynamicResource ColorScrollThumb}"/>
+    <SolidColorBrush x:Key="BrushScrollThumbHover" Color="{DynamicResource ColorScrollThumbHover}"/>
+    <SolidColorBrush x:Key="BrushSliderThumb" Color="{DynamicResource ColorSliderThumb}"/>
+    <SolidColorBrush x:Key="BrushSliderFill" Color="{DynamicResource ColorSliderFill}"/>
+    <SolidColorBrush x:Key="BrushPrimaryFill" Color="{DynamicResource ColorPrimaryFill}"/>
+    <SolidColorBrush x:Key="BrushPrimaryRing" Color="{DynamicResource ColorPrimaryRing}"/>
+    <SolidColorBrush x:Key="BrushOnPrimary" Color="{DynamicResource ColorOnPrimary}"/>
+    <SolidColorBrush x:Key="BrushToolTipBackground" Color="{DynamicResource ColorToolTipBackground}"/>
+    <SolidColorBrush x:Key="BrushToolTipBorder" Color="{DynamicResource ColorToolTipBorder}"/>
+    <SolidColorBrush x:Key="BrushToolTipTitle" Color="{DynamicResource ColorToolTipTitle}"/>
+    <SolidColorBrush x:Key="BrushToolTipBody" Color="{DynamicResource ColorToolTipBody}"/>
+    <SolidColorBrush x:Key="BrushCaptionHover" Color="{DynamicResource ColorCaptionHover}"/>
+    <SolidColorBrush x:Key="BrushCloseHover" Color="{DynamicResource ColorCloseHover}"/>
+    <SolidColorBrush x:Key="BrushCaptionGlyph" Color="{DynamicResource ColorCaptionGlyph}"/>
+    <SolidColorBrush x:Key="BrushScrim" Color="{DynamicResource ColorScrim}"/>
+    <SolidColorBrush x:Key="BrushPrimaryHover" Color="{DynamicResource ColorPrimaryHover}"/>
+    <SolidColorBrush x:Key="BrushPrimaryPress" Color="{DynamicResource ColorPrimaryPress}"/>
+    <SolidColorBrush x:Key="BrushCaptionPress" Color="{DynamicResource ColorCaptionPress}"/>
+    <SolidColorBrush x:Key="BrushCaptionSoftPress" Color="{DynamicResource ColorCaptionSoftPress}"/>
+    <SolidColorBrush x:Key="BrushCardPress" Color="{DynamicResource ColorCardPress}"/>
+
+    <CornerRadius x:Key="RadiusCard">20</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">22</CornerRadius>
+
+    <PathGeometry x:Key="IconPower">M7,7.2 A7.5,7.5 0 1,0 17,7.2 M12,3.5 L12,11</PathGeometry>
+    <PathGeometry x:Key="IconTelegram">M54.3,118.8c35-15.2,58.3-25.3,70-30.2 c33.3-13.9,40.3-16.3,44.8-16.4c1,0,3.2,0.2,4.7,1.4c1.2,1,1.5,2.3,1.7,3.3s0.4,3.1,0.2,4.7c-1.8,19-9.6,65.1-13.6,86.3 c-1.7,9-5,12-8.2,12.3c-7,0.6-12.3-4.6-19-9c-10.6-6.9-16.5-11.2-26.8-18c-11.9-7.8-4.2-12.1,2.6-19.1c1.8-1.8,32.5-29.8,33.1-32.3 c0.1-0.3,0.1-1.5-0.6-2.1c-0.7-0.6-1.7-0.4-2.5-0.2c-1.1,0.2-17.9,11.4-50.6,33.5c-4.8,3.3-9.1,4.9-13,4.8 c-4.3-0.1-12.5-2.4-18.7-4.4c-7.5-2.4-13.5-3.7-13-7.9C45.7,123.3,48.7,121.1,54.3,118.8z</PathGeometry>
+    <PathGeometry x:Key="IconYouTube">M941.3,296.1a112.3,112.3,0 0,0 -79.2,-79.3C792.2,198 512,198 512,198s-280.2,0 -350.1,18.7A112.12,112.12 0 0,0 82.7,296C64,366 64,512 64,512s0,146 18.7,215.9c10.3,38.6 40.7,69 79.2,79.3C231.8,826 512,826 512,826s280.2,0 350.1,-18.8c38.6,-10.3 68.9,-40.7 79.2,-79.3C960,658 960,512 960,512s0,-146 -18.7,-215.9zM423,646V378l232,133,-232,135z</PathGeometry>
+    <PathGeometry x:Key="IconOpenExternal">M19,19 L5,19 L5,5 L12,5 L12,3 L5,3 C3.89,3 3,3.9 3,5 L3,19 C3,20.1 3.89,21 5,21 L19,21 C20.1,21 21,20.1 21,19 L21,12 L19,12 Z M14,3 L14,5 L17.59,5 L7.76,14.83 L9.17,16.24 L19,6.41 L19,10 L21,10 L21,3 Z</PathGeometry>
+    <PathGeometry x:Key="IconChevronRight">M8.59,16.59 L13.17,12 L8.59,7.41 L10,6 L16,12 L10,18 Z</PathGeometry>
+    <PathGeometry x:Key="LucideShield">M 20 13 c 0 5 -3.5 7.5 -7.66 8.95 a 1 1 0 0 1 -0.67 -0.01 C 7.5 20.5 4 18 4 13 V 6 a 1 1 0 0 1 1 -1 c 2 0 4.5 -1.2 6.24 -2.72 a 1.17 1.17 0 0 1 1.52 0 C 14.51 3.81 17 5 19 5 a 1 1 0 0 1 1 1 z</PathGeometry>
+    <PathGeometry x:Key="LucideSend">M 14.536 21.686 a 0.5 0.5 0 0 0 0.937 -0.024 l 6.5 -19 a 0.496 0.496 0 0 0 -0.635 -0.635 l -19 6.5 a 0.5 0.5 0 0 0 -0.024 0.937 l 7.93 3.18 a 2 2 0 0 1 1.112 1.11 z M 21.854 2.147 l -10.94 10.939</PathGeometry>
+    <PathGeometry x:Key="LucideSnowflake">M 10 20 l -1.25 -2.5 L 6 18 M 10 4 L 8.75 6.5 L 6 6 M 14 20 l 1.25 -2.5 L 18 18 M 14 4 l 1.25 2.5 L 18 6 M 17 21 l -3 -6 h -4 M 17 3 l -3 6 l 1.5 3 M 2 12 h 6.5 L 10 9 M 20 10 l -1.5 2 l 1.5 2 M 22 12 h -6.5 L 14 15 M 4 10 l 1.5 2 L 4 14 M 7 21 l 3 -6 l -1.5 -3 M 7 3 l 3 6 h 4</PathGeometry>
+    <PathGeometry x:Key="LucideSun">M 8 12 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 M 12 2 v 2 M 12 20 v 2 M 4.93 4.93 l 1.41 1.41 M 17.66 17.66 l 1.41 1.41 M 2 12 h 2 M 20 12 h 2 M 6.34 17.66 l -1.41 1.41 M 19.07 4.93 l -1.41 1.41</PathGeometry>
+    <PathGeometry x:Key="LucideMoon">M 20.985 12.486 a 9 9 0 1 1 -9.473 -9.472 c 0.405 -0.022 0.617 0.46 0.402 0.803 a 6 6 0 0 0 8.268 8.268 c 0.344 -0.215 0.825 -0.004 0.803 0.401</PathGeometry>
+    <PathGeometry x:Key="LucidePalette">M 12 22 a 1 1 0 0 1 0 -20 a 10 9 0 0 1 10 9 a 5 5 0 0 1 -5 5 h -2.25 a 1.75 1.75 0 0 0 -1.4 2.8 l 0.3 0.4 a 1.75 1.75 0 0 1 -1.4 2.8 z M 13.0 6.5 a 0.5 0.5 0 1 0 1 0 a 0.5 0.5 0 1 0 -1 0 M 17.0 10.5 a 0.5 0.5 0 1 0 1 0 a 0.5 0.5 0 1 0 -1 0 M 6.0 12.5 a 0.5 0.5 0 1 0 1 0 a 0.5 0.5 0 1 0 -1 0 M 8.0 7.5 a 0.5 0.5 0 1 0 1 0 a 0.5 0.5 0 1 0 -1 0</PathGeometry>
+    <PathGeometry x:Key="LucideFlaskConical">M 14 2 v 6 a 2 2 0 0 0 0.245 0.96 l 5.51 10.08 A 2 2 0 0 1 18 22 H 6 a 2 2 0 0 1 -1.755 -2.96 l 5.51 -10.08 A 2 2 0 0 0 10 8 V 2 M 6.453 15 h 11.094 M 8.5 2 h 7</PathGeometry>
+    <PathGeometry x:Key="LucideSlidersHorizontal">M 10 5 H 3 M 12 19 H 3 M 14 3 v 4 M 16 17 v 4 M 21 12 h -9 M 21 19 h -5 M 21 5 h -7 M 8 10 v 4 M 8 12 H 3</PathGeometry>
+    <PathGeometry x:Key="LucideGlobe">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 12 2 a 14.5 14.5 0 0 0 0 20 a 14.5 14.5 0 0 0 0 -20 M 2 12 h 20</PathGeometry>
+    <PathGeometry x:Key="LucideHistory">M 3 12 a 9 9 0 1 0 9 -9 a 9.75 9.75 0 0 0 -6.74 2.74 L 3 8 M 3 3 v 5 h 5 M 12 7 v 5 l 4 2</PathGeometry>
+    <PathGeometry x:Key="LucideCircleCheck">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 9 12 l 2 2 4 -4</PathGeometry>
+    <PathGeometry x:Key="LucideCircleAlert">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 12 8 v 4 M 12 16 h 0.01</PathGeometry>
+    <PathGeometry x:Key="LucideCircleArrowDown">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 12 8 v 8 M 8 12 l 4 4 4 -4</PathGeometry>
+    <PathGeometry x:Key="LucideX">M 18 6 L 6 18 M 6 6 l 12 12</PathGeometry>
+    <PathGeometry x:Key="LucideChevronLeft">M 15 18 l -6 -6 6 -6</PathGeometry>
+    <PathGeometry x:Key="LucideChevronDown">M 6 9 l 6 6 6 -6</PathGeometry>
+    <PathGeometry x:Key="LucideChevronRight">M 9 18 l 6 -6 -6 -6</PathGeometry>
+    <PathGeometry x:Key="LucideList">M 3 12 h 0.01 M 3 18 h 0.01 M 3 6 h 0.01 M 8 12 h 13 M 8 18 h 13 M 8 6 h 13</PathGeometry>
+    <PathGeometry x:Key="LucideLayoutGrid">M 4 3 h 5 a 1 1 0 0 1 1 1 v 5 a 1 1 0 0 1 -1 1 h -5 a 1 1 0 0 1 -1 -1 v -5 a 1 1 0 0 1 1 -1 z M 15 3 h 5 a 1 1 0 0 1 1 1 v 5 a 1 1 0 0 1 -1 1 h -5 a 1 1 0 0 1 -1 -1 v -5 a 1 1 0 0 1 1 -1 z M 15 14 h 5 a 1 1 0 0 1 1 1 v 5 a 1 1 0 0 1 -1 1 h -5 a 1 1 0 0 1 -1 -1 v -5 a 1 1 0 0 1 1 -1 z M 4 14 h 5 a 1 1 0 0 1 1 1 v 5 a 1 1 0 0 1 -1 1 h -5 a 1 1 0 0 1 -1 -1 v -5 a 1 1 0 0 1 1 -1 z</PathGeometry>
+    <PathGeometry x:Key="LucideMousePointer2">M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z</PathGeometry>
+    <PathGeometry x:Key="LucideBox">M 21 8 a 2 2 0 0 0 -1 -1.73 l -7 -4 a 2 2 0 0 0 -2 0 l -7 4 A 2 2 0 0 0 3 8 v 8 a 2 2 0 0 0 1 1.73 l 7 4 a 2 2 0 0 0 2 0 l 7 -4 A 2 2 0 0 0 21 16 Z M 3.3 7 l 8.7 5 l 8.7 -5 M 12 22 V 12</PathGeometry>
+    <PathGeometry x:Key="LucideLayers">M 12.83 2.18 a 2 2 0 0 0 -1.66 0 L 2.6 6.08 a 1 1 0 0 0 0 1.83 l 8.58 3.91 a 2 2 0 0 0 1.66 0 l 8.58 -3.9 a 1 1 0 0 0 0 -1.83 z M 2 12 a 1 1 0 0 0 .58 .91 l 8.6 3.91 a 2 2 0 0 0 1.65 0 l 8.58 -3.9 A 1 1 0 0 0 22 12 M 2 17 a 1 1 0 0 0 .58 .91 l 8.6 3.91 a 2 2 0 0 0 1.65 0 l 8.58 -3.9 A 1 1 0 0 0 22 17</PathGeometry>
+    <PathGeometry x:Key="LucideClock">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 12 6 v 6 l 4 2</PathGeometry>
+    <PathGeometry x:Key="LucideFileText">M 6 22 a 2 2 0 0 1 -2 -2 V 4 a 2 2 0 0 1 2 -2 h 8 a 2.4 2.4 0 0 1 1.704 .706 l 3.588 3.588 A 2.4 2.4 0 0 1 20 8 v 12 a 2 2 0 0 1 -2 2 z M 14 2 v 5 a 1 1 0 0 0 1 1 h 5 M 10 9 H 8 M 16 13 H 8 M 16 17 H 8</PathGeometry>
+    <PathGeometry x:Key="LucideArrowDown">M 12 5 v 14 M 19 12 l -7 7 -7 -7</PathGeometry>
+    <PathGeometry x:Key="LucideArrowUp">M 5 12 l 7 -7 7 7 M 12 19 V 5</PathGeometry>
+    <PathGeometry x:Key="LucideGauge">M 12 14 l 4 -4 M 3.34 19 a 10 10 0 1 1 17.32 0</PathGeometry>
+    <PathGeometry x:Key="LucideRotateCw">M 21 12 a 9 9 0 1 1 -9 -9 c 2.52 0 4.93 1 6.74 2.74 L 21 8 M 21 3 v 5 h -5</PathGeometry>
+    <PathGeometry x:Key="LucideActivity">M 22 12 h -2.48 a 2 2 0 0 0 -1.93 1.46 l -2.35 8.36 a .25 .25 0 0 1 -.48 0 L 9.24 2.18 a .25 .25 0 0 0 -.48 0 l -2.35 8.36 A 2 2 0 0 1 4.49 12 H 2</PathGeometry>
+    <PathGeometry x:Key="LucideScanSearch">M 3 7 V 5 a 2 2 0 0 1 2 -2 h 2 M 17 3 h 2 a 2 2 0 0 1 2 2 v 2 M 21 17 v 2 a 2 2 0 0 1 -2 2 h -2 M 7 21 H 5 a 2 2 0 0 1 -2 -2 v -2 M 9 12 A 3 3 0 1 0 15 12 A 3 3 0 1 0 9 12 Z M 16 16 l -1.9 -1.9</PathGeometry>
+    <PathGeometry x:Key="LucideBookOpen">M 12 5 v 16 M 20.001 19 A 2 2 0 0 0 22 17 V 5 a 2 2 0 0 0 -1.999 -2 L 16 3.002 A 5 5 0 0 0 12 5 a 5 5 0 0 0 -4 -2 H 4 a 2 2 0 0 0 -2 2 v 12 a 2 2 0 0 0 1.999 2 H 8 a 5 5 0 0 1 4 2 5 5 0 0 1 4 -2 z</PathGeometry>
+    <PathGeometry x:Key="LucideSearch">M 21 21 l -4.34 -4.34 M 3 11 A 8 8 0 1 0 19 11 A 8 8 0 1 0 3 11 Z</PathGeometry>
+    <PathGeometry x:Key="LucideSmartphone">M 8 2 H 16 A 2 2 0 0 1 18 4 V 20 A 2 2 0 0 1 16 22 H 8 A 2 2 0 0 1 6 20 V 4 A 2 2 0 0 1 8 2 Z M 12 18 h .01</PathGeometry>
+    <PathGeometry x:Key="LucideMonitorPlay">M 15.033 9.44 a .647 .647 0 0 1 0 1.12 l -4.065 2.352 a .645 .645 0 0 1 -.968 -.56 V 7.648 a .645 .645 0 0 1 .967 -.56 z M 12 17 v 4 M 8 21 h 8 M 4 3 H 20 A 2 2 0 0 1 22 5 V 15 A 2 2 0 0 1 20 17 H 4 A 2 2 0 0 1 2 15 V 5 A 2 2 0 0 1 4 3 Z</PathGeometry>
+    <PathGeometry x:Key="LucideCircleQuestionMark">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 9 9.5 a 3 2.5 0 0 1 6 0 c 0 2 -2 2 -3 3.5 M 12 17 h .01</PathGeometry>
+    <PathGeometry x:Key="GitHubMarkIcon">M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z</PathGeometry>
+    <PathGeometry x:Key="LucideArrowDownToLine">M 12 17 V 3 M 6 11 l 6 6 6 -6 M 19 21 H 5</PathGeometry>
+    <PathGeometry x:Key="LucideBell">M 10.268 21 a 2 2 0 0 0 3.464 0 M 3.262 15.326 A 1 1 0 0 0 4 17 h 16 a 1 1 0 0 0 .74 -1.673 C 19.41 13.956 18 12.499 18 8 A 6 6 0 0 0 6 8 c 0 4.499 -1.411 5.956 -2.738 7.326</PathGeometry>
+    <PathGeometry x:Key="LucideDownload">M 12 15 V 3 M 21 15 v 4 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 v -4 M 7 10 l 5 5 5 -5</PathGeometry>
+    <PathGeometry x:Key="LucideExternalLink">M 15 3 h 6 v 6 M 10 14 L 21 3 M 18 13 v 6 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 V 8 a 2 2 0 0 1 2 -2 h 6</PathGeometry>
+    <PathGeometry x:Key="LucideGamepad2">M 6 11 L 10 11 M 8 9 L 8 13 M 15 12 L 15.01 12 M 18 10 L 18.01 10 M 17.32 5 H 6.68 a 4 4 0 0 0 -3.978 3.59 c -.006 .052 -.01 .101 -.017 .152 C 2.604 9.416 2 14.456 2 16 a 3 3 0 0 0 3 3 c 1 0 1.5 -.5 2 -1 l 1.414 -1.414 A 2 2 0 0 1 9.828 16 h 4.344 a 2 2 0 0 1 1.414 .586 L 17 18 c .5 .5 1 1 2 1 a 3 3 0 0 0 3 -3 c 0 -1.545 -.604 -6.584 -.685 -7.258 -.007 -.05 -.011 -.1 -.017 -.151 A 4 4 0 0 0 17.32 5 z</PathGeometry>
+    <PathGeometry x:Key="LucideHeart">M 2 9.5 a 5.5 5.5 0 0 1 9.591 -3.676 .56 .56 0 0 0 .818 0 A 5.49 5.49 0 0 1 22 9.5 c 0 2.29 -1.5 4 -3 5.5 l -5.492 5.313 a 2 2 0 0 1 -3 .019 L 5 15 c -1.5 -1.5 -3 -3.2 -3 -5.5</PathGeometry>
+    <PathGeometry x:Key="LucideRefreshCw">M 3 12 A 9 9 0 0 1 12 3 A 9.75 9.75 0 0 1 18.74 5.74 L 21 8 M 21 3 v 5 h -5 M 21 12 A 9 9 0 0 1 12 21 A 9.75 9.75 0 0 1 5.26 18.26 L 3 16 M 8 16 H 3 v 5</PathGeometry>
+    <PathGeometry x:Key="LucideInfo">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 12 16 v -4 M 12 8 h .01</PathGeometry>
+    <PathGeometry x:Key="LucideLogOut">M 16 17 l 5 -5 -5 -5 M 21 12 H 9 M 9 21 H 5 a 2 2 0 0 1 -2 -2 V 5 a 2 2 0 0 1 2 -2 h 4</PathGeometry>
+    <PathGeometry x:Key="LucidePower">M 12 2 v 10 M 18.4 6.6 a 9 9 0 1 1 -12.77 .04</PathGeometry>
+    <PathGeometry x:Key="LucideMaximize2">M 15 3 h 6 v 6 M 21 3 l -7 7 M 3 21 l 7 -7 M 9 21 H 3 v -6</PathGeometry>
+    <PathGeometry x:Key="LucideRotateCcw">M 3 12 a 9 9 0 1 0 9 -9 9.75 9.75 0 0 0 -6.74 2.74 L 3 8 M 3 3 v 5 h 5</PathGeometry>
+    <PathGeometry x:Key="LucideUpload">M 12 3 v 12 M 17 8 l -5 -5 -5 5 M 21 15 v 4 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 v -4</PathGeometry>
+    <PathGeometry x:Key="LucideArrowUpDown">M21,16 l-4,4 l-4,-4 M17,20 V4 M3,8 l4,-4 l4,4 M7,4 v16</PathGeometry>
+    <PathGeometry x:Key="LucideWifi">M 12 20 h .01 M 2 8.82 a 15 15 0 0 1 20 0 M 5 12.859 a 10 10 0 0 1 14 0 M 8.5 16.429 a 5 5 0 0 1 7 0</PathGeometry>
+    <PathGeometry x:Key="LucideZap">M 15.914 4 a 1.5 1.5 0 0 0 -2.474 -1.561 l -9 9 A 1.5 1.5 0 0 0 5.5 14 h 4.002 a 0.5 0.5 0 0 1 0.471 0.666 L 8.086 20 a 1.5 1.5 0 0 0 2.475 1.56 l 9 -9 A 1.5 1.5 0 0 0 18.5 10 h -3.997 a 0.5 0.5 0 0 1 -0.472 -0.667 z</PathGeometry>
+    <PathGeometry x:Key="LucideTrash">M 10 11 v 6 M 14 11 v 6 M 19 6 v 14 a 2 2 0 0 1 -2 2 H 7 a 2 2 0 0 1 -2 -2 V 6 M 3 6 h 18 M 8 6 V 4 a 2 2 0 0 1 2 -2 h 4 a 2 2 0 0 1 2 2 v 2</PathGeometry>
+    <PathGeometry x:Key="LucideEllipsis">M 11 12 A 1 1 0 1 0 13 12 A 1 1 0 1 0 11 12 Z M 18 12 A 1 1 0 1 0 20 12 A 1 1 0 1 0 18 12 Z M 4 12 A 1 1 0 1 0 6 12 A 1 1 0 1 0 4 12 Z</PathGeometry>
+    <PathGeometry x:Key="LucideImage">M 5 3 H 19 A 2 2 0 0 1 21 5 V 19 A 2 2 0 0 1 19 21 H 5 A 2 2 0 0 1 3 19 V 5 A 2 2 0 0 1 5 3 Z M 7 9 A 2 2 0 1 0 11 9 A 2 2 0 1 0 7 9 Z M 21 15 l -3.086 -3.086 a 2 2 0 0 0 -2.828 0 L 6 21</PathGeometry>
+    <PathGeometry x:Key="LucideAudioLines">M 2 10 v 3 M 6 6 v 11 M 10 3 v 18 M 14 8 v 7 M 18 5 v 13 M 22 10 v 3</PathGeometry>
+    <PathGeometry x:Key="LucideChartNoAxesColumn">M 5 21 v -6 M 12 21 V 3 M 19 21 V 9</PathGeometry>
+    <PathGeometry x:Key="LucideCrosshair">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 22 12 L 18 12 M 6 12 L 2 12 M 12 6 L 12 2 M 12 22 L 12 18</PathGeometry>
+    <PathGeometry x:Key="LucideDisc3">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 6 12 c 0 -1.7 .7 -3.2 1.8 -4.2 M 10 12 A 2 2 0 1 0 14 12 A 2 2 0 1 0 10 12 Z M 18 12 c 0 1.7 -.7 3.2 -1.8 4.2</PathGeometry>
+    <PathGeometry x:Key="LucideKeyboard">M 10 8 h .01 M 12 12 h .01 M 14 8 h .01 M 16 12 h .01 M 18 8 h .01 M 6 8 h .01 M 7 16 h 10 M 8 12 h .01 M 4 4 H 20 A 2 2 0 0 1 22 6 V 18 A 2 2 0 0 1 20 20 H 4 A 2 2 0 0 1 2 18 V 6 A 2 2 0 0 1 4 4 Z</PathGeometry>
+    <PathGeometry x:Key="LucideWorkflow">M 5 3 H 9 A 2 2 0 0 1 11 5 V 9 A 2 2 0 0 1 9 11 H 5 A 2 2 0 0 1 3 9 V 5 A 2 2 0 0 1 5 3 Z M 7 11 v 4 a 2 2 0 0 0 2 2 h 4 M 15 13 H 19 A 2 2 0 0 1 21 15 V 19 A 2 2 0 0 1 19 21 H 15 A 2 2 0 0 1 13 19 V 15 A 2 2 0 0 1 15 13 Z</PathGeometry>
+    <PathGeometry x:Key="LucideArrowRight">M 5 12 h 14 M 12 5 l 7 7 l -7 7</PathGeometry>
+    <PathGeometry x:Key="LucideShuffle">M 18 14 l 4 4 l -4 4 M 18 2 l 4 4 l -4 4 M 2 18 h 1.973 a 4 4 0 0 0 3.3 -1.7 l 5.454 -8.6 a 4 4 0 0 1 3.3 -1.7 H 22 M 2 6 h 1.972 a 4 4 0 0 1 3.6 2.2 M 22 18 h -6.041 a 4 4 0 0 1 -3.3 -1.8 l -.359 -.45</PathGeometry>
+    <PathGeometry x:Key="LucideMouse">M 12 2 H 12 A 7 7 0 0 1 19 9 V 15 A 7 7 0 0 1 12 22 H 12 A 7 7 0 0 1 5 15 V 9 A 7 7 0 0 1 12 2 Z M 12 6 v 4</PathGeometry>
+    <PathGeometry x:Key="LucidePencil">M 21.174 6.812 a 1 1 0 0 0 -3.986 -3.987 L 3.842 16.174 a 2 2 0 0 0 -.5 .83 l -1.321 4.352 a .5 .5 0 0 0 .623 .622 l 4.353 -1.32 a 2 2 0 0 0 .83 -.497 z M 15 5 l 4 4</PathGeometry>
+    <PathGeometry x:Key="LucidePercent">M 19 5 L 5 19 M 4 6.5 A 2.5 2.5 0 1 0 9 6.5 A 2.5 2.5 0 1 0 4 6.5 Z M 15 17.5 A 2.5 2.5 0 1 0 20 17.5 A 2.5 2.5 0 1 0 15 17.5 Z</PathGeometry>
+    <PathGeometry x:Key="LucidePlay">M 5 5 a 2 2 0 0 1 3.008 -1.728 l 11.997 6.998 a 2 2 0 0 1 .003 3.458 l -12 7 A 2 2 0 0 1 5 19 z</PathGeometry>
+    <PathGeometry x:Key="LucideSquare">M 5 3 H 19 A 2 2 0 0 1 21 5 V 19 A 2 2 0 0 1 19 21 H 5 A 2 2 0 0 1 3 19 V 5 A 2 2 0 0 1 5 3 Z</PathGeometry>
+    <PathGeometry x:Key="LucideTag">M 12.586 2.586 A 2 2 0 0 0 11.172 2 H 4 a 2 2 0 0 0 -2 2 v 7.172 a 2 2 0 0 0 .586 1.414 l 8.704 8.704 a 2.426 2.426 0 0 0 3.42 0 l 6.58 -6.58 a 2.426 2.426 0 0 0 0 -3.42 z M 7 7.5 A 0.5 0.5 0 1 0 8 7.5 A 0.5 0.5 0 1 0 7 7.5 Z</PathGeometry>
+    <PathGeometry x:Key="LucideTarget">M 2 12 A 10 10 0 1 0 22 12 A 10 10 0 1 0 2 12 Z M 6 12 A 6 6 0 1 0 18 12 A 6 6 0 1 0 6 12 Z M 10 12 A 2 2 0 1 0 14 12 A 2 2 0 1 0 10 12 Z</PathGeometry>
+    <PathGeometry x:Key="LucideTrophy">M 10 14.66 V 17 a 1 1 0 0 1 -1 1 2 2 0 0 0 -2 2 v 2 M 14 14.66 V 17 a 1 1 0 0 0 1 1 2 2 0 0 1 2 2 v 2 M 17.916 10 H 19.5 A 2.5 2.5 0 0 0 22 7.5 V 5 a 1 1 0 0 0 -1 -1 h -3 M 4 22 h 16 M 6 9 a 6 6 0 0 0 12 0 V 3 a 1 1 0 0 0 -1 -1 H 7 a 1 1 0 0 0 -1 1 z M 6.084 10 H 4.5 A 2.5 2.5 0 0 1 2 7.5 V 5 a 1 1 0 0 1 1 -1 h 3</PathGeometry>
+    <PathGeometry x:Key="LucideFolderOpen">M 6 14 l 1.5 -2.9 A 2 2 0 0 1 9.24 10 H 20 a 2 2 0 0 1 1.94 2.5 l -1.54 6 a 2 2 0 0 1 -1.95 1.5 H 4 a 2 2 0 0 1 -2 -2 V 5 a 2 2 0 0 1 2 -2 h 3.9 a 2 2 0 0 1 1.69 .9 l .81 1.2 a 2 2 0 0 0 1.67 .9 H 18 a 2 2 0 0 1 2 2 v 2</PathGeometry>
+    <PathGeometry x:Key="LucideMinus">M 5 12 h 14</PathGeometry>
+    <PathGeometry x:Key="LucidePlus">M 5 12 h 14 M 12 5 v 14</PathGeometry>
+    <PathGeometry x:Key="LucideVolume2">M 11 4.702 a .705 .705 0 0 0 -1.203 -.498 L 6.413 7.587 A 1.4 1.4 0 0 1 5.416 8 H 3 a 1 1 0 0 0 -1 1 v 6 a 1 1 0 0 0 1 1 h 2.416 a 1.4 1.4 0 0 1 .997 .413 l 3.383 3.384 A .705 .705 0 0 0 11 19.298 z M 16 9 a 5 5 0 0 1 0 6 M 19.364 18.364 a 9 9 0 0 0 0 -12.728</PathGeometry>
+    <PathGeometry x:Key="LucideAtSign">M 8 12 A 4 4 0 1 0 16 12 A 4 4 0 1 0 8 12 Z M 16 8 v 5 a 3 3 0 0 0 6 0 v -1 a 10 10 0 1 0 -4 8</PathGeometry>
+    <PathGeometry x:Key="LucideAudioWaveform">M 2 13 a 2 2 0 0 0 2 -2 V 7 a 2 2 0 0 1 4 0 v 13 a 2 2 0 0 0 4 0 V 4 a 2 2 0 0 1 4 0 v 13 a 2 2 0 0 0 4 0 v -4 a 2 2 0 0 1 2 -2</PathGeometry>
+    <PathGeometry x:Key="LucideBot">M 12 8 V 4 H 8 M 6 8 H 18 A 2 2 0 0 1 20 10 V 18 A 2 2 0 0 1 18 20 H 6 A 2 2 0 0 1 4 18 V 10 A 2 2 0 0 1 6 8 Z M 2 14 h 2 M 20 14 h 2 M 15 13 v 2 M 9 13 v 2</PathGeometry>
+    <PathGeometry x:Key="LucideCloud">M 17.5 19 H 9 a 7 7 0 1 1 6.71 -9 h 1.79 a 4.5 4.5 0 1 1 0 9 Z</PathGeometry>
+    <PathGeometry x:Key="LucideFeather">M 14.086 18.412 A 2 2 0 0 1 12.67 19 H 5 v -7.672 a 2 2 0 0 1 .586 -1.414 L 11.75 3.75 a 6 6 0 1 1 8.49 8.49 z M 16 8 L 2 22 M 17.488 15 H 9</PathGeometry>
+    <PathGeometry x:Key="LucideMapPin">M 20 10 c 0 4.993 -5.539 10.193 -7.399 11.799 a 1 1 0 0 1 -1.202 0 C 9.539 20.193 4 14.993 4 10 a 8 8 0 0 1 16 0 M 9 10 A 3 3 0 1 0 15 10 A 3 3 0 1 0 9 10 Z</PathGeometry>
+    <PathGeometry x:Key="LucideServer">M 4 2 H 20 A 2 2 0 0 1 22 4 V 8 A 2 2 0 0 1 20 10 H 4 A 2 2 0 0 1 2 8 V 4 A 2 2 0 0 1 4 2 Z M 4 14 H 20 A 2 2 0 0 1 22 16 V 20 A 2 2 0 0 1 20 22 H 4 A 2 2 0 0 1 2 20 V 16 A 2 2 0 0 1 4 14 Z M 6 6 L 6.01 6 M 6 18 L 6.01 18</PathGeometry>
+    <PathGeometry x:Key="LucideSwords">M 13 19 l 6 -6 M 14.5 17.5 L 3.586 6.586 A 2 2 0 0 1 3 5.172 V 3 h 2.172 a 2 2 0 0 1 1.414 .586 L 17.5 14.5 M 14.828 6.172 l 2.586 -2.586 A 2 2 0 0 1 18.828 3 H 21 v 2.172 a 2 2 0 0 1 -.586 1.414 l -2.586 2.586 M 16 16 l 4 4 M 19 21 l 2 -2 M 5 14 l 4 4 M 5 21 l -2 -2 M 7.5 16.5 L 4 20</PathGeometry>
+    <PathGeometry x:Key="LucideSunMoon">M 12 2 v 2 M 14.837 16.385 a 6 6 0 1 1 -7.223 -7.222 c 0.624 -0.147 0.97 0.66 0.715 1.248 a 4 4 0 0 0 5.26 5.259 c 0.589 -0.255 1.396 0.09 1.248 0.715 M 16 12 a 4 4 0 0 0 -4 -4 M 19 5 l -1.256 1.256 M 20 12 h 2</PathGeometry>
+    <PathGeometry x:Key="LucideEye">M 2.062 12.348 a 1 1 0 0 1 0 -0.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 0.696 10.75 10.75 0 0 1 -19.876 0 M 15 12 a 3 3 0 1 0 -6 0 a 3 3 0 1 0 6 0</PathGeometry>
+    <PathGeometry x:Key="LucideCheck">M 20 6 L 9 17 l -5 -5</PathGeometry>
+    <PathGeometry x:Key="LucideTriangleAlert">M 21.73 18 l -8 -14 a 2 2 0 0 0 -3.48 0 l -8 14 A 2 2 0 0 0 4 21 h 16 a 2 2 0 0 0 1.73 -3 M 12 9 v 4 M 12 17 h .01</PathGeometry>
+    <PathGeometry x:Key="LucideGem">M 10.5 3 L 8 9 l 4 13 l 4 -13 l -2.5 -6 M 17 3 a 2 2 0 0 1 1.6 .8 l 3 4 a 2 2 0 0 1 .013 2.382 l -7.99 10.986 a 2 2 0 0 1 -3.247 0 l -7.99 -10.986 A 2 2 0 0 1 2.4 7.8 l 2.998 -3.997 A 2 2 0 0 1 7 3 Z M 2 9 h 20</PathGeometry>
+    <PathGeometry x:Key="LucideStar">M 11.525 2.295 a .53 .53 0 0 1 .95 0 l 2.31 4.679 a 2.12 2.12 0 0 0 1.595 1.16 l 5.166 .756 a .53 .53 0 0 1 .294 .904 l -3.736 3.638 a 2.12 2.12 0 0 0 -.611 1.878 l .882 5.14 a .53 .53 0 0 1 -.771 .56 l -4.618 -2.428 a 2.12 2.12 0 0 0 -1.973 0 L 6.396 21.01 a .53 .53 0 0 1 -.77 -.56 l .881 -5.139 a 2.12 2.12 0 0 0 -.611 -1.879 L 2.16 9.795 a .53 .53 0 0 1 .294 -.906 l 5.165 -.755 a 2.12 2.12 0 0 0 1.597 -1.16 Z</PathGeometry>
+    <PathGeometry x:Key="LucideTerminal">M12,19 h8 M4,17 l6,-6 -6,-6</PathGeometry>
+    <PathGeometry x:Key="LucideCopy">M 10 8 H 20 A 2 2 0 0 1 22 10 V 20 A 2 2 0 0 1 20 22 H 10 A 2 2 0 0 1 8 20 V 10 A 2 2 0 0 1 10 8 Z M 4 16 c -1.1 0 -2 -.9 -2 -2 V 4 c 0 -1.1 .9 -2 2 -2 h 10 c 1.1 0 2 .9 2 2</PathGeometry>
+    <PathGeometry x:Key="LucideLandmark">M 10 18 v -7 M 11.119 2.205 a 2 2 0 0 1 1.762 0 l 7.84 3.846 A .5 .5 0 0 1 20.5 7 h -17 a .5 .5 0 0 1 -.22 -.949 Z M 14 18 v -7 M 18 18 v -7 M 3 22 h 18 M 6 18 v -7</PathGeometry>
+    <PathGeometry x:Key="IconArrowDown">M12,5 L12,19 M6,13 L12,19 L18,13</PathGeometry>
+    <PathGeometry x:Key="IconArrowUp">M12,19 L12,5 M6,11 L12,5 L18,11</PathGeometry>
+    <PathGeometry x:Key="IconRefresh">M17.65,6.35 C16.2,4.9 14.21,4 12,4 C7.58,4 4.01,7.58 4.01,12 C4.01,16.42 7.58,20 12,20 C15.73,20 18.84,17.45 19.73,14 L17.65,14 C16.83,16.33 14.61,18 12,18 C8.69,18 6,15.31 6,12 C6,8.69 8.69,6 12,6 C13.66,6 15.14,6.69 16.22,7.78 L13,11 L20,11 L20,4 Z</PathGeometry>
+
+    <Visibility x:Key="NfSnowCapVisibility">Collapsed</Visibility>
+
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BrushSurface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}"/>
+        <Setter Property="Padding" Value="18,10"/>
+    </Style>
+
+    <Style x:Key="LogBarButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1" CornerRadius="21"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" BorderBrush="{DynamicResource Nb_1CFFFFFF}"
+                                BorderThickness="1" CornerRadius="21"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="21"/>
+                        <ContentPresenter Margin="0"/>
+                        <Border x:Name="TileGlow" CornerRadius="21" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stretch="None" AlignmentX="Left" AlignmentY="Bottom" TileMode="None"/>
+                            </Border.Background>
+                        </Border>
+                        <controls:SnowCap VerticalAlignment="Top" Height="40" CornerRadius="21" Margin="0,-12,0,0" Visibility="{DynamicResource NfSnowCapVisibility}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CardCaption" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+    </Style>
+
+    <Style x:Key="CardValue" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style x:Key="CardMonoValue" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+    </Style>
+
+    <Style x:Key="CardNote" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+    </Style>
+
+    <Style x:Key="BranchCardButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="16"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" CornerRadius="16"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="16"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CardButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1" CornerRadius="{StaticResource RadiusCard}"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" BorderBrush="{DynamicResource Nb_1CFFFFFF}"
+                                BorderThickness="1" CornerRadius="{StaticResource RadiusCard}"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="{StaticResource RadiusCard}"/>
+                        <ContentPresenter Margin="19,11"/>
+                        <Border x:Name="TileGlow" CornerRadius="{StaticResource RadiusCard}" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stretch="None" AlignmentX="Left" AlignmentY="Bottom" TileMode="None"/>
+                            </Border.Background>
+                        </Border>
+                        <controls:SnowCap VerticalAlignment="Top" Height="40" Margin="0,-12,0,0" Visibility="{DynamicResource NfSnowCapVisibility}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="IconButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0FFFFFFF}" CornerRadius="8"/>
+                        <ContentPresenter x:Name="Content" Opacity="0.7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                        <DoubleAnimation Storyboard.TargetName="Content" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="Content" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CloseIconButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{StaticResource BrushCloseHover}" CornerRadius="8"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{StaticResource BrushCaptionPress}" CornerRadius="8"/>
+                        <ContentPresenter x:Name="Content" Opacity="0.65" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                        <DoubleAnimation Storyboard.TargetName="Content" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="Content" Storyboard.TargetProperty="Opacity" To="0.65" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="18.62"/>
+        <Setter Property="Foreground" Value="{DynamicResource Nb_FF888888}"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Tag" Value="{StaticResource BrushCaptionHover}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="HoverLayer" Opacity="0" CornerRadius="8"
+                                Background="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <Border x:Name="PressLayer" Opacity="0" CornerRadius="8" Background="{StaticResource BrushCaptionSoftPress}"/>
+                        <ContentPresenter x:Name="Content" Opacity="0.55" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                        <DoubleAnimation Storyboard.TargetName="Content" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="Content" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CaptionCloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="Tag" Value="{StaticResource BrushCloseHover}"/>
+    </Style>
+
+    <PathGeometry x:Key="TelegramLogoIcon">M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.693c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z</PathGeometry>
+    <PathGeometry x:Key="DiscordLogoIcon">M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z</PathGeometry>
+    <PathGeometry x:Key="CaptionCloseIcon">M6,6 L18,18 M18,6 L6,18</PathGeometry>
+    <PathGeometry x:Key="CaptionMinimizeIcon">M0,6 L12,6</PathGeometry>
+
+    <Style x:Key="TextLinkButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <ContentPresenter VerticalAlignment="Center" Opacity="0.62"/>
+                            <ContentPresenter x:Name="HoverText" VerticalAlignment="Center" Opacity="0"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverText" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverText" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ActionMenuItem" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid Margin="2,1">
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0DFFFFFF}" CornerRadius="10"/>
+                        <ContentPresenter Margin="14,9" ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}" RecognizesAccessKey="False"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.35"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ActionMenu" TargetType="ContextMenu">
+        <Setter Property="HasDropShadow" Value="False"/>
+        <Setter Property="MinWidth" Value="230"/>
+        <Setter Property="Placement" Value="Right"/>
+        <Setter Property="HorizontalOffset" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border x:Name="MenuRoot" Background="{DynamicResource Nb_F81E1E1E}" BorderBrush="{StaticResource BrushPopupBorder}"
+                            BorderThickness="1" CornerRadius="16" Padding="6" MinWidth="{TemplateBinding MinWidth}"
+                            SnapsToDevicePixels="True" UseLayoutRounding="True" Opacity="0">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="MenuShift" Y="4"/>
+                        </Border.RenderTransform>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="320">
+                            <StackPanel IsItemsHost="True"/>
+                        </ScrollViewer>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="MenuRoot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                    <DoubleAnimation Storyboard.TargetName="MenuShift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.14">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut"/>
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ActionMenuBelow" TargetType="ContextMenu" BasedOn="{StaticResource ActionMenu}">
+        <Setter Property="Placement" Value="Bottom"/>
+        <Setter Property="HorizontalOffset" Value="0"/>
+        <Setter Property="VerticalOffset" Value="6"/>
+        <Setter Property="MinWidth" Value="220"/>
+    </Style>
+
+    <Style x:Key="ActionMenuSeparator" TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="10,4"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ServiceSwitch" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Tag" Value="Off"/>
+        <Setter Property="Width" Value="44"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Track" CornerRadius="13" Background="{StaticResource BrushSwitchTrack}" BorderBrush="{StaticResource BrushBorderStrong}" BorderThickness="1"/>
+                        <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nb_FF21C155}" Opacity="0"/>
+                        <Border x:Name="HoverLayer" CornerRadius="13" Background="{DynamicResource Nb_14FFFFFF}" Opacity="0"/>
+                        <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{StaticResource BrushSwitchThumb}" HorizontalAlignment="Left" Margin="3,0,0,0"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="ThumbScale" ScaleX="0.92" ScaleY="0.92"/>
+                                    <TranslateTransform x:Name="ThumbShift" X="0"/>
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="On">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbShift" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleX" To="0.92" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleY" To="0.92" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource BrushSwitchThumbOn}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SettingsSwitchRow" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="MinHeight" Value="46"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" CornerRadius="16"/>
+                        <Grid Margin="10,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Grid Grid.Column="1" Width="44" Height="26" VerticalAlignment="Center">
+                                <Border CornerRadius="13" Background="{StaticResource BrushSwitchTrack}" BorderBrush="{StaticResource BrushBorderStrong}" BorderThickness="1"/>
+                                <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nb_FF21C155}" Opacity="0"/>
+                                <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{StaticResource BrushSwitchThumb}" HorizontalAlignment="Left" Margin="3,0,0,0"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="ThumbScale" ScaleX="0.92" ScaleY="0.92"/>
+                                            <TranslateTransform x:Name="ThumbShift" X="0"/>
+                                        </TransformGroup>
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbShift" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleX" To="0.92" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbScale" Storyboard.TargetProperty="ScaleY" To="0.92" Duration="0:0:0.22"/>
+                                        <DoubleAnimation Storyboard.TargetName="ThumbShift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                            <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource BrushSwitchThumbOn}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ServiceRowButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="Height" Value="46"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" CornerRadius="16"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="16"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FaqTileButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="20"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="20"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GameTileButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="20"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="20"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        <Border x:Name="TileGlow" CornerRadius="20" IsHitTestVisible="False" SnapsToDevicePixels="True">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stretch="None" AlignmentX="Left" AlignmentY="Bottom" TileMode="None"/>
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FaqRowButton" TargetType="Button" BasedOn="{StaticResource ServiceRowButton}">
+        <Setter Property="Height" Value="Auto"/>
+        <Setter Property="MinHeight" Value="46"/>
+        <Setter Property="Padding" Value="10,9"/>
+    </Style>
+
+
+    <Style x:Key="PillButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnPrimary}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Padding" Value="14,0,14,1"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border BorderBrush="{StaticResource BrushPrimaryRing}" BorderThickness="1" CornerRadius="14"/>
+                        <Border Margin="1" Background="{DynamicResource BrushPrimaryFill}" CornerRadius="13"/>
+                        <Border x:Name="HoverLayer" Margin="1" Opacity="0" Background="{StaticResource BrushPrimaryHover}" CornerRadius="13"/>
+                        <Border x:Name="PressLayer" Margin="1" Opacity="0" Background="{StaticResource BrushPrimaryPress}" CornerRadius="13"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="RowChevron" TargetType="Viewbox">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="6,0,0,0"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="3" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.22">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="BackChevron" TargetType="Viewbox">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="-3" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.22">
+                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="OutlinePillButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource Nb_FFF4F4F5}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Padding" Value="14,0,14,1"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="Transparent" BorderBrush="{StaticResource BrushBorderStrong}" BorderThickness="1" CornerRadius="14"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{StaticResource BrushOutlineHover}" CornerRadius="14"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{StaticResource BrushOutlinePress}" CornerRadius="14"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="SegmentOption" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Nb_FFA1A1AA}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_12FFFFFF}" CornerRadius="16"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="SettingsSliderFill" TargetType="RepeatButton">
+        <Grid Background="Transparent">
+            <Border Height="4" CornerRadius="2" Background="{DynamicResource BrushSliderFill}" VerticalAlignment="Center"/>
+        </Grid>
+    </ControlTemplate>
+    <ControlTemplate x:Key="SettingsSliderRest" TargetType="RepeatButton">
+        <Grid Background="Transparent">
+            <Border Height="4" CornerRadius="2" Background="{DynamicResource Nb_2EFFFFFF}" VerticalAlignment="Center"/>
+        </Grid>
+    </ControlTemplate>
+    <Style x:Key="SettingsSlider" TargetType="Slider">
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="Transparent">
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Template="{StaticResource SettingsSliderFill}"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Template="{StaticResource SettingsSliderRest}"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid Width="24" Height="24" Background="Transparent">
+                                                <Ellipse x:Name="HoverLayer" Width="24" Height="24" Fill="{DynamicResource Nb_24FFFFFF}" Opacity="0"/>
+                                                <Ellipse Width="14" Height="14" Fill="{StaticResource BrushSliderThumb}"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Trigger.EnterActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </Trigger.EnterActions>
+                                                    <Trigger.ExitActions>
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </Trigger.ExitActions>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <controls:MinThumbViewportConverter x:Key="MinThumbViewport"/>
+    <Style x:Key="ThinScrollBar" TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Width" Value="10"/>
+        <Setter Property="Height" Value="Auto"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.ViewportSize>
+                                <MultiBinding Converter="{StaticResource MinThumbViewport}" ConverterParameter="28">
+                                    <Binding Path="ViewportSize" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    <Binding Path="Minimum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    <Binding Path="ActualHeight" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                </MultiBinding>
+                            </Track.ViewportSize>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid Background="Transparent">
+                                                <Border Background="{StaticResource BrushScrollThumb}" CornerRadius="2.5" Width="5" HorizontalAlignment="Right" Margin="0,4,2,4"/>
+                                                <Border x:Name="HoverLayer" Background="{StaticResource BrushScrollThumbHover}" CornerRadius="2.5" Width="5" HorizontalAlignment="Right" Margin="0,4,2,4" Opacity="0"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                    <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="HoverLayer" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto"/>
+                <Setter Property="Height" Value="10"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Grid Background="{TemplateBinding Background}">
+                                <Track x:Name="PART_Track" Orientation="Horizontal">
+                            <Track.ViewportSize>
+                                <MultiBinding Converter="{StaticResource MinThumbViewport}" ConverterParameter="28">
+                                    <Binding Path="ViewportSize" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    <Binding Path="Minimum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    <Binding Path="Maximum" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                    <Binding Path="ActualWidth" RelativeSource="{RelativeSource TemplatedParent}"/>
+                                </MultiBinding>
+                            </Track.ViewportSize>
+                                    <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid Background="Transparent">
+                                                <Border Background="{StaticResource BrushScrollThumb}" CornerRadius="2.5" Height="5" VerticalAlignment="Bottom" Margin="4,0,4,2"/>
+                                                <Border x:Name="HoverLayer" Background="{StaticResource BrushScrollThumbHover}" CornerRadius="2.5" Height="5" VerticalAlignment="Bottom" Margin="4,0,4,2" Opacity="0"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                    <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="HoverLayer" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="OnboardChoiceCard" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Padding" Value="18,16"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid>
+                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="20"/>
+                        <Border x:Name="SelectedLayer" Opacity="0" Background="{StaticResource BrushSelectedCardFill}" BorderBrush="{StaticResource BrushSelectedCardBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{StaticResource BrushCardPress}" CornerRadius="20"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        <Border x:Name="CheckBadge" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource BrushPrimaryFill}" Opacity="0"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" IsHitTestVisible="False">
+                            <Viewbox Width="12" Height="12">
+                                <Path Data="{StaticResource LucideCheck}" Width="24" Height="24" Stroke="{DynamicResource BrushOnPrimary}" StrokeThickness="3"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            </Viewbox>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseIn"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseIn"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="OnboardPrimaryButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushOnPrimary}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="28,0,28,2"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border BorderBrush="{StaticResource BrushPrimaryRing}" BorderThickness="1" CornerRadius="20"/>
+                        <Border Margin="1" Background="{DynamicResource BrushPrimaryFill}" CornerRadius="19"/>
+                        <Border x:Name="HoverLayer" Margin="1" Opacity="0" Background="{StaticResource BrushPrimaryHover}" CornerRadius="19"/>
+                        <Border x:Name="PressLayer" Margin="1" Opacity="0" Background="{StaticResource BrushPrimaryPress}" CornerRadius="19"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NfTextBox" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource Nb_FFF4F4F5}"/>
+        <Setter Property="Background" Value="{StaticResource BrushInputBackground}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BrushBorderStrong}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CaretBrush" Value="{StaticResource BrushCaret}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource BrushSelection}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="12,7"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid Background="Transparent">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="16"/>
+                        <Border x:Name="FocusRing" Opacity="0" BorderBrush="{StaticResource BrushFocusRing}" BorderThickness="1" CornerRadius="16"/>
+                        <Border Padding="{TemplateBinding Padding}" IsHitTestVisible="False">
+                            <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Visibility="Collapsed" Foreground="{DynamicResource Nb_FF71717A}"
+                                       Margin="2,0,0,0" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.075"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FocusRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="FocusRing" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GutterScrollViewer" TargetType="ScrollViewer">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="0,0,10,0"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Margin="0,4,0,4" Cursor="Arrow"
+                                   Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}" Minimum="0"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NfCard" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BrushSurface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+
+    <Style x:Key="NfIconTile" TargetType="Border">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Background" Value="{DynamicResource Nb_14FFFFFF}"/>
+    </Style>
+
+    <Style x:Key="NfIconPath" TargetType="Path">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Stroke" Value="{DynamicResource Nb_FFA1A1AA}"/>
+        <Setter Property="StrokeThickness" Value="2"/>
+        <Setter Property="StrokeStartLineCap" Value="Round"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+        <Setter Property="StrokeLineJoin" Value="Round"/>
+    </Style>
+
+    <Style x:Key="NfCardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+    </Style>
+
+    <Style x:Key="NfCaption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="NfFieldLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+    </Style>
+
+    <Style x:Key="NfFieldCounter" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Foreground" Value="{DynamicResource Nb_FF71717A}"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
+</ResourceDictionary>

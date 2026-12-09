@@ -12,8 +12,14 @@ public class ZapretConfig
     public int SuccessCount { get; set; }
     public int ErrorCount { get; set; }
     public int AveragePing { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int PingSortKey => AveragePing > 0 ? AveragePing : int.MaxValue;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string PingText => AveragePing > 0 ? $"{AveragePing} мс" : "- мс";
     public bool IsValid { get; set; }
     public bool IsPartiallyUsable => !IsValid && SuccessCount > 0;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int TotalTests => Tests.Count > 0 ? Tests.Count : SuccessCount + ErrorCount;
     public bool IsFromMod { get; set; } = false;
     public string? ModName { get; set; } = null;
 }
@@ -56,8 +62,8 @@ public class ZapretConfigCache
     public List<ZapretConfig> GetSelectableConfigs()
     {
         var list = new List<ZapretConfig>();
-        list.AddRange(ValidConfigs.OrderBy(c => c.AveragePing));
-        list.AddRange(PartialConfigs.OrderByDescending(c => c.SuccessCount).ThenBy(c => c.AveragePing));
+        list.AddRange(ValidConfigs.OrderBy(c => c.PingSortKey));
+        list.AddRange(PartialConfigs.OrderByDescending(c => c.SuccessCount).ThenBy(c => c.PingSortKey));
 
         if (FavoriteConfigs is { Count: > 0 })
         {

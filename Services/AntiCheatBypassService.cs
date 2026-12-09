@@ -23,7 +23,12 @@ public static class AntiCheatBypassService
         "squadgame",
         "unturned",
         "beservice",
-        "battleye"
+        "battleye",
+        "cod",
+        "modernwarfare",
+        "blackopscoldwar",
+        "blackops6",
+        "vanguard"
     ];
 
     private static CancellationTokenSource? _watcherCts;
@@ -31,18 +36,7 @@ public static class AntiCheatBypassService
 
     public static async Task StopZapretAndWinDivertAsync()
     {
-        await RunCommandAsync("sc", "stop zapret");
-        await Task.Delay(200);
-
-        foreach (var proc in Process.GetProcessesByName("winws"))
-            try { proc.Kill(); } catch { }
-
-        foreach (var proc in Process.GetProcessesByName("winws.exe"))
-            try { proc.Kill(); } catch { }
-
-        await RunCommandAsync("sc", "stop windivert");
-        await RunCommandAsync("sc", "stop windivert14");
-        await Task.Delay(500);
+        await ZapretServiceController.StopAsync(unloadDriver: true, keepAutostart: true);
     }
 
     public static async Task<bool> StartZapretAsync(string? zapretPath = null)

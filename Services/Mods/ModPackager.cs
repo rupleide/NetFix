@@ -22,6 +22,15 @@ public static class ModPackager
         var zipName = SanitizeFileName(mod.Name) + ".netfix-mod";
         var zipPath = Path.Combine(outputDir, zipName);
 
+        var payloadName = mod.Type switch
+        {
+            ModType.Strategy => "strategy.bat",
+            ModType.List or ModType.Hosts => "list.txt",
+            _ => null,
+        };
+        if (payloadName is not null && !File.Exists(Path.Combine(mod.FolderPath, payloadName)))
+            throw new FileNotFoundException($"В папке мода нет файла {payloadName}, экспортировать нечего.");
+
         using var stream = File.Create(zipPath);
         using var archive = new ZipArchive(stream, ZipArchiveMode.Create);
 
@@ -33,7 +42,8 @@ public static class ModPackager
             Type: mod.Type.ToString().ToLowerInvariant(),
             RequiredBuild: mod.RequiredBuild ?? "",
             SourceFileName: mod.SourceFileName,
-            TargetFile: mod.TargetFile
+            TargetFile: mod.TargetFile,
+            Icon: mod.Icon
         );
 
         var metaJson = JsonSerializer.Serialize(meta, JsonOpts);
@@ -41,18 +51,8 @@ public static class ModPackager
         using (var writer = new StreamWriter(metaEntry.Open()))
             await writer.WriteAsync(metaJson);
 
-        if (mod.Type == ModType.Strategy)
-        {
-            var batPath = Path.Combine(mod.FolderPath, "strategy.bat");
-            if (File.Exists(batPath))
-                archive.CreateEntryFromFile(batPath, "strategy.bat");
-        }
-        else if (mod.Type == ModType.List || mod.Type == ModType.Hosts)
-        {
-            var listPath = Path.Combine(mod.FolderPath, "list.txt");
-            if (File.Exists(listPath))
-                archive.CreateEntryFromFile(listPath, "list.txt");
-        }
+        if (payloadName is not null)
+            archive.CreateEntryFromFile(Path.Combine(mod.FolderPath, payloadName), payloadName);
 
         return zipPath;
     }
@@ -111,12 +111,11 @@ public static class ModPackager
         var modDir = Path.Combine(targetDir, dirName);
 
         if (Directory.Exists(modDir))
-            return (null, $"Мод '{meta.Name}' уже установлен");
-
-        Directory.CreateDirectory(modDir);
+            return (null, $"Мод «{meta.Name}» уже установлен");
 
         try
         {
+            Directory.CreateDirectory(modDir);
             using var stream = File.OpenRead(zipPath);
             using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
 
@@ -131,7 +130,7 @@ public static class ModPackager
         }
         catch (Exception ex)
         {
-            try { Directory.Delete(modDir, true); } catch { }
+            DeletePartialMod(modDir);
             return (null, $"Ошибка распаковки: {ex.Message}");
         }
 
@@ -155,6 +154,7 @@ public static class ModPackager
             TargetFile: meta.TargetFile
         )
         {
+            Icon = meta.Icon,
             IsActive = activeNames.Contains(dirName),
         };
 
@@ -165,7 +165,7 @@ public static class ModPackager
         string name, string author, string version, string description, ModType type,
         string? batSourcePath, string? listSourcePath, string? listContent,
         List<string> activeStrategyMods, List<string> activeListMods, List<string> activeHostsMods,
-        string? targetFile = null)
+        string? targetFile = null, string? icon = null)
     {
         var dirName = SanitizeFileName(name);
         var targetDir = type switch
@@ -177,7 +177,11 @@ public static class ModPackager
         };
 
         var modDir = Path.Combine(targetDir, dirName);
-        Directory.CreateDirectory(modDir);
+        if (Directory.Exists(modDir))
+            throw new InvalidOperationException($"Мод «{name}» уже есть. Задайте другое название.");
+
+        if (type == ModType.Strategy && !File.Exists(batSourcePath))
+            throw new FileNotFoundException("Выбранный .bat файл не найден. Выберите его заново.");
 
         var sourceFileName = type switch
         {
@@ -195,19 +199,26 @@ public static class ModPackager
             Type: type.ToString().ToLowerInvariant(),
             RequiredBuild: "",
             SourceFileName: sourceFileName,
-            TargetFile: targetFile
+            TargetFile: targetFile,
+            Icon: icon
         );
 
         var metaJson = JsonSerializer.Serialize(meta, JsonOpts);
-        File.WriteAllText(Path.Combine(modDir, "mod.json"), metaJson);
-
-        if (type == ModType.Strategy && batSourcePath is not null && File.Exists(batSourcePath))
-            File.Copy(batSourcePath, Path.Combine(modDir, "strategy.bat"), overwrite: true);
-
-        if ((type == ModType.List || type == ModType.Hosts) && !string.IsNullOrEmpty(listContent))
+        try
         {
-            var listFile = Path.Combine(modDir, "list.txt");
-            File.WriteAllText(listFile, listContent);
+            Directory.CreateDirectory(modDir);
+            File.WriteAllText(Path.Combine(modDir, "mod.json"), metaJson);
+
+            if (type == ModType.Strategy && batSourcePath is not null)
+                File.Copy(batSourcePath, Path.Combine(modDir, "strategy.bat"), overwrite: true);
+
+            if ((type == ModType.List || type == ModType.Hosts) && !string.IsNullOrEmpty(listContent))
+                File.WriteAllText(Path.Combine(modDir, "list.txt"), listContent);
+        }
+        catch
+        {
+            DeletePartialMod(modDir);
+            throw;
         }
 
         var activeNames = type switch
@@ -230,11 +241,24 @@ public static class ModPackager
             TargetFile: targetFile
         )
         {
+            Icon = icon,
             IsActive = activeNames.Contains(dirName),
         };
     }
 
-    private static string SanitizeFileName(string name)
+    private static void DeletePartialMod(string modDir)
+    {
+        try
+        {
+            if (Directory.Exists(modDir)) Directory.Delete(modDir, true);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Не удалось убрать недописанный мод {modDir}: {ex.Message}");
+        }
+    }
+
+    public static string SanitizeFileName(string name)
     {
         var invalid = Path.GetInvalidFileNameChars();
         var sanitized = new string(name.Where(c => !invalid.Contains(c)).ToArray());

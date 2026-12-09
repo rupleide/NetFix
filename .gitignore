@@ -369,4 +369,15 @@ NetFix_Setup*.iss
 описание релизов.md
 # NetFix Fallback Binaries
 Assets/Fallback/zapret-fallback.zip
+Assets/Fallback/zapret2-fallback.zip
 Assets/Fallback/tgwsproxy-fallback.exe
+
+#cursor copied rules
+.cursor/
+
+/Задачи/
+/Аудит/
+/ПЛАН 1.2.1.md
+/KNOWN_BUGS.md
+/opencode.json
+/Tools/

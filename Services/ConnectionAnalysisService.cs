@@ -20,11 +20,29 @@ public static class ConnectionAnalysisService
     private static readonly ConcurrentDictionary<string, HostsEntryModel> HostsCache = new(StringComparer.OrdinalIgnoreCase);
     private static DateTime _lastHostsRead = DateTime.MinValue;
 
-    private static readonly HashSet<string> VpnKeywords = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly string[] VpnKeywords =
+    [
+        "wireguard", "wintun", "tap-windows", "tap adapter", "openvpn", "tailscale", "cloudflare warp", "warp",
+        "zerotier", "vpn", "pptp", "l2tp", "sstp", "softether", "ipsec", "amnezia", "outline", "sing-box", "v2ray", "xray", "clash", "hiddify"
+    ];
+
+    private static readonly System.Text.RegularExpressions.Regex TunNameRegex =
+        new(@"(^|[^a-z])u?tun([^a-z]|\d|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static readonly string[] NotVpnKeywords = ["teredo", "isatap", "6to4", "ip-https", "kernel debug"];
+
+    private static readonly System.Text.RegularExpressions.Regex FilterPseudoAdapterRegex =
+        new(@"-(QoS|WFP|Native WiFi|Virtual WiFi)|Packet Scheduler|LightWeight Filter|Filter Driver|-\d{4}$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static bool IsFilterPseudoAdapter(string name) => FilterPseudoAdapterRegex.IsMatch(name);
+
+    private static bool LooksLikeVpn(string name, string description)
     {
-        "wireguard", "wintun", "tap", "tun", "openvpn", "tailscale",
-        "cloudflare", "warp", "zerotier", "vpn", "pptp", "l2tp", "sstp", "softether", "ipsec", "amnezia"
-    };
+        if (NotVpnKeywords.Any(k => description.Contains(k, StringComparison.OrdinalIgnoreCase) || name.Contains(k, StringComparison.OrdinalIgnoreCase)))
+            return false;
+        return VpnKeywords.Any(k => description.Contains(k, StringComparison.OrdinalIgnoreCase) || name.Contains(k, StringComparison.OrdinalIgnoreCase))
+            || TunNameRegex.IsMatch(name);
+    }
 
     private static readonly HashSet<string> VirtualKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -438,32 +456,29 @@ public static class ConnectionAnalysisService
             }
 
             var routingInfo = ResolveRoutingForEndpoint(socket.RemoteAddress, adapters);
-            if (routingInfo.IsVpn)
+            bool external = !IsLocalAddress(socket.RemoteAddress) && socket.State != "LISTENING";
+            if (external)
             {
-                vpnCount++;
-            }
-            else
-            {
-                directCount++;
+                if (routingInfo.IsVpn) vpnCount++;
+                else directCount++;
             }
 
             bool zapretActive = false;
-            string matchedRule = "Не перехватывается";
-            string packetDetails = "WinDivert не перехватывает этот порт";
+            string matchedRule = "Zapret не запущен";
+            string packetDetails = "Zapret не запущен";
 
-            if (isZapretRunning)
+            if (isZapretRunning && external && !isProxy)
             {
-                if (socket.RemotePort is 80 or 443 or 5222 || (socket.RemotePort >= 50000 && socket.RemotePort <= 50010))
-                {
-                    zapretActive = true;
-                    matchedRule = $"Порт {socket.RemotePort} (TCP/UDP)";
-                    packetDetails = $"WinDivert активен. Трафик защищён Zapret (конфиг: {zapretConfigName})";
-                    zapretCount++;
-                }
-                else
-                {
-                    packetDetails = $"Порт {socket.RemotePort} не входит в список фильтрации Zapret";
-                }
+                var match = ZapretTrafficMatcher.Match(socket.Protocol, socket.RemoteAddress, socket.RemotePort, domain, ZapretDirectory, zapretConfigName);
+                zapretActive = match.Handled;
+                matchedRule = match.Reason;
+                packetDetails = match.Reason;
+                if (zapretActive) zapretCount++;
+            }
+            else if (isZapretRunning)
+            {
+                matchedRule = "локальное соединение";
+                packetDetails = "Локальное соединение, Zapret его не касается";
             }
 
             string connKey = $"{socket.Protocol}_{socket.LocalAddress}:{socket.LocalPort}->{socket.RemoteAddress}:{socket.RemotePort}";
@@ -580,14 +595,21 @@ public static class ConnectionAnalysisService
 
         RankAndSortConnections(details);
 
+        int internetCount = details.Count(d => d.IsExternal);
         string summaryText = details.Count == 0
             ? "Нет активных соединений"
-            : $"Активно: {details.Count} | {vpnCount} через VPN, {directCount} напрямую" +
-              (hostsCount > 0 ? $", {hostsCount} через hosts" : "") +
-              (proxyCount > 0 ? $", {proxyCount} через TgWsProxy" : "");
+            : $"В интернет: {internetCount} · {vpnCount} через VPN, {directCount} напрямую";
+
+        var stateCounts = details
+            .Where(d => d.Protocol.StartsWith("TCP", StringComparison.OrdinalIgnoreCase) && d.State != "LISTENING")
+            .GroupBy(d => d.State)
+            .ToDictionary(g => g.Key, g => g.Count());
 
         var summary = new ConnectionSummaryModel
         {
+            InternetCount = internetCount,
+            LocalCount = details.Count - internetCount,
+            StateCounts = stateCounts,
             TotalCount = details.Count,
             VpnCount = vpnCount,
             DirectCount = directCount,
@@ -650,9 +672,33 @@ public static class ConnectionAnalysisService
         return score;
     }
 
+    public static string ZapretDirectory { get; set; } = @"C:\Zapret";
+
+    private static bool IsLocalAddress(string ip) =>
+        ip is "127.0.0.1" or "::1" or "0.0.0.0" or "::" or "*" or "" || ip.StartsWith("127.", StringComparison.Ordinal);
+
+    private static uint? BestInterfaceFor(IPAddress ip)
+    {
+        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+        if (ip.AddressFamily == AddressFamily.InterNetwork)
+        {
+            uint destAddr = BitConverter.ToUInt32(ip.GetAddressBytes(), 0);
+            return GetBestInterface(destAddr, out uint index) == 0 ? index : null;
+        }
+        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+        {
+            var sockaddr = new byte[28];
+            sockaddr[0] = 23;
+            Array.Copy(ip.GetAddressBytes(), 0, sockaddr, 8, 16);
+            BitConverter.GetBytes((uint)ip.ScopeId).CopyTo(sockaddr, 24);
+            return GetBestInterfaceEx(sockaddr, out uint index) == 0 ? index : null;
+        }
+        return null;
+    }
+
     private static LayerRoutingInfo ResolveRoutingForEndpoint(string remoteIp, List<NetworkAdapterInfo> adapters)
     {
-        if (remoteIp is "127.0.0.1" or "::1" or "0.0.0.0")
+        if (IsLocalAddress(remoteIp))
         {
             return new LayerRoutingInfo
             {
@@ -668,14 +714,10 @@ public static class ConnectionAnalysisService
 
         try
         {
-            if (IPAddress.TryParse(remoteIp, out var ip) && ip.AddressFamily == AddressFamily.InterNetwork)
+            if (IPAddress.TryParse(remoteIp, out var ip) && BestInterfaceFor(ip) is uint ifIndex)
             {
-                byte[] bytes = ip.GetAddressBytes();
-                uint destAddr = BitConverter.ToUInt32(bytes, 0);
-
-                if (GetBestInterface(destAddr, out uint ifIndex) == 0)
                 {
-                    var matched = adapters.FirstOrDefault(a => a.Index == ifIndex);
+                    var matched = adapters.FirstOrDefault(a => a.Index == ifIndex || a.Ipv6Index == ifIndex);
                     if (matched is not null)
                     {
                         return new LayerRoutingInfo
@@ -692,7 +734,10 @@ public static class ConnectionAnalysisService
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Routing for {remoteIp} failed: {ex.Message}");
+        }
 
         var defaultAdapter = adapters.FirstOrDefault(a => a.IsDefaultGateway) ?? adapters.FirstOrDefault();
         return new LayerRoutingInfo
@@ -728,10 +773,10 @@ public static class ConnectionAnalysisService
         var hosts = GetHostsEntries();
 
         bool winDivertLoaded = IsWinDivertLoaded();
-        string zapretStatus = winDivertLoaded ? "Активен (WinDivert загружен)" : "Остановлен";
+        string zapretStatus = winDivertLoaded ? "Работает" : "Выключен";
 
         bool tgWsRunning = Process.GetProcessesByName("TgWsProxy").Length > 0;
-        int tgWsConns = CountConnectionsToPort(tgWsProxyPort);
+        int tgWsConns = CountClientsOfPort(tgWsProxyPort);
 
         var allDns = adapters
             .SelectMany(a => a.DnsServers.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -739,7 +784,7 @@ public static class ConnectionAnalysisService
             .Distinct()
             .ToList();
 
-        var activeProcesses = GetActiveProcessesActivity(adapters, hosts, winDivertLoaded, tgWsProxyPort);
+        var activeProcesses = GetActiveProcessesActivity(adapters, hosts, ZapretServiceController.IsWinwsRunning(), tgWsProxyPort, zapretConfigName);
 
         return new SystemOverviewModel
         {
@@ -757,7 +802,7 @@ public static class ConnectionAnalysisService
         };
     }
 
-    private static List<SystemProcessActivityModel> GetActiveProcessesActivity(List<NetworkAdapterInfo> adapters, Dictionary<string, HostsEntryModel> hosts, bool isZapretRunning, int tgWsPort)
+    private static List<SystemProcessActivityModel> GetActiveProcessesActivity(List<NetworkAdapterInfo> adapters, Dictionary<string, HostsEntryModel> hosts, bool isZapretRunning, int tgWsPort, string zapretConfigName)
     {
         var result = new List<SystemProcessActivityModel>();
         var allSockets = GetRawSocketsForPid(0);
@@ -766,15 +811,8 @@ public static class ConnectionAnalysisService
         DateTime now = DateTime.UtcNow;
         int cpuCores = Math.Max(1, Environment.ProcessorCount);
 
-        var vpnAdapterIps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var ad in adapters.Where(a => a.IsVpn))
-        {
-            foreach (var ip in ad.IpAddresses.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            {
-                vpnAdapterIps.Add(ip);
-            }
-        }
 
+        var routeCache = new Dictionary<string, bool>(StringComparer.Ordinal);
         var activePidKeys = new HashSet<(int Pid, long StartTicks)>();
         var activePids = new HashSet<int>();
 
@@ -853,6 +891,7 @@ public static class ConnectionAnalysisService
             if (string.IsNullOrEmpty(procName)) continue;
 
             bool hasVpn = false;
+            bool hasDirect = false;
             bool hasZapret = false;
             bool hasProxy = false;
             bool hasHosts = false;
@@ -861,17 +900,25 @@ public static class ConnectionAnalysisService
 
             foreach (var s in sockets)
             {
-                if (vpnAdapterIps.Contains(s.LocalAddress))
+                bool external = !IsLocalAddress(s.RemoteAddress) && s.State != "LISTENING";
+                if (external)
                 {
-                    hasVpn = true;
+                    if (!routeCache.TryGetValue(s.RemoteAddress, out bool viaVpn))
+                    {
+                        viaVpn = ResolveRoutingForEndpoint(s.RemoteAddress, adapters).IsVpn;
+                        routeCache[s.RemoteAddress] = viaVpn;
+                    }
+                    if (viaVpn) hasVpn = true;
+                    else hasDirect = true;
                 }
 
-                if (s.RemotePort == tgWsPort || s.LocalPort == tgWsPort)
+                if (IsLocalAddress(s.RemoteAddress) && s.RemotePort == tgWsPort)
                 {
                     hasProxy = true;
                 }
 
-                if (isZapretRunning && (s.RemotePort == 80 || s.RemotePort == 443 || (s.RemotePort >= 50000 && s.RemotePort <= 50010)))
+                if (isZapretRunning && external && !hasZapret &&
+                    ZapretTrafficMatcher.Match(s.Protocol, s.RemoteAddress, s.RemotePort, "", ZapretDirectory, zapretConfigName).Handled)
                 {
                     hasZapret = true;
                 }
@@ -917,7 +964,7 @@ public static class ConnectionAnalysisService
             var modifiers = new List<string>();
             if (hasZapret) modifiers.Add("Zapret");
             if (hasProxy) modifiers.Add("TgWsProxy");
-            if (hasHosts) modifiers.Add("Hosts");
+            if (hasHosts) modifiers.Add("hosts");
 
             result.Add(new SystemProcessActivityModel
             {
@@ -930,7 +977,7 @@ public static class ConnectionAnalysisService
                 BytesPerSec = procBytesPerSec,
                 TotalBytes = procTotalBytes,
                 SocketsCount = sockets.Count,
-                PrimaryRoute = hasVpn ? "VPN" : "Прямой",
+                PrimaryRoute = hasVpn && hasDirect ? "VPN и напрямую" : hasVpn ? "VPN" : hasDirect ? "Напрямую" : "Локально",
                 RouteModifiers = modifiers
             });
         }
@@ -964,7 +1011,7 @@ public static class ConnectionAnalysisService
     {
         try
         {
-            if (Process.GetProcessesByName("winws").Length > 0) return true;
+            if (ZapretServiceController.GetWinwsProcesses().Length > 0) return true;
             if (Process.GetProcessesByName("windivert").Length > 0) return true;
             if (Process.GetProcessesByName("nfqws").Length > 0) return true;
         }
@@ -973,12 +1020,12 @@ public static class ConnectionAnalysisService
         return false;
     }
 
-    private static int CountConnectionsToPort(int port)
+    private static int CountClientsOfPort(int port)
     {
         try
         {
             var tcpConnections = GetRawSocketsForPid(0);
-            return tcpConnections.Count(c => c.LocalPort == port || c.RemotePort == port);
+            return tcpConnections.Count(c => c.RemotePort == port && IsLocalAddress(c.RemoteAddress) && c.State == "ESTABLISHED");
         }
         catch
         {
@@ -1001,22 +1048,25 @@ public static class ConnectionAnalysisService
 
             foreach (var nic in interfaces)
             {
-                if (nic.OperationalStatus != OperationalStatus.Up &&
-                    nic.NetworkInterfaceType != NetworkInterfaceType.Wireless80211 &&
-                    nic.NetworkInterfaceType != NetworkInterfaceType.Ethernet)
-                {
+                if (nic.OperationalStatus != OperationalStatus.Up || nic.NetworkInterfaceType == NetworkInterfaceType.Loopback)
                     continue;
-                }
 
                 var ipProps = nic.GetIPProperties();
-                var ipv4Props = ipProps.GetIPv4Properties();
-                uint ifIndex = (uint)(ipv4Props?.Index ?? 0);
+                uint ifIndex = 0;
+                uint ipv6Index = 0;
+                try { ifIndex = (uint)(ipProps.GetIPv4Properties()?.Index ?? 0); }
+                catch (NetworkInformationException) { }
+                try { ipv6Index = (uint)(ipProps.GetIPv6Properties()?.Index ?? 0); }
+                catch (NetworkInformationException) { }
 
                 string desc = nic.Description;
                 string name = nic.Name;
+                if (NotVpnKeywords.Any(k => desc.Contains(k, StringComparison.OrdinalIgnoreCase) || name.Contains(k, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                if (IsFilterPseudoAdapter(name) || !ipProps.UnicastAddresses.Any())
+                    continue;
 
-                bool isVpn = VpnKeywords.Any(k => desc.Contains(k, StringComparison.OrdinalIgnoreCase) ||
-                                                  name.Contains(k, StringComparison.OrdinalIgnoreCase));
+                bool isVpn = LooksLikeVpn(name, desc);
 
                 bool isVirtual = !isVpn && VirtualKeywords.Any(k => desc.Contains(k, StringComparison.OrdinalIgnoreCase) ||
                                                                    name.Contains(k, StringComparison.OrdinalIgnoreCase));
@@ -1050,25 +1100,28 @@ public static class ConnectionAnalysisService
                 var dns = string.Join(", ", ipProps.DnsAddresses
                     .Select(d => d.ToString()));
 
-                bool isDefault = (ifIndex == defaultIfIndex && defaultIfIndex > 0) ||
-                                 (!string.IsNullOrEmpty(gateways) && !isVirtual);
+                bool isDefault = defaultIfIndex > 0 && (ifIndex == defaultIfIndex || ipv6Index == defaultIfIndex);
 
                 result.Add(new NetworkAdapterInfo
                 {
                     Index = ifIndex,
+                    Ipv6Index = ipv6Index,
                     Name = name,
                     Description = desc,
                     Type = type,
                     IsVpn = isVpn,
                     IsDefaultGateway = isDefault,
                     IpAddresses = string.IsNullOrEmpty(unicast) ? "Нет IPv4" : unicast,
-                    Gateways = string.IsNullOrEmpty(gateways) ? "—" : gateways,
-                    DnsServers = string.IsNullOrEmpty(dns) ? "—" : dns,
+                    Gateways = string.IsNullOrEmpty(gateways) ? "-" : gateways,
+                    DnsServers = string.IsNullOrEmpty(dns) ? "-" : dns,
                     Status = nic.OperationalStatus == OperationalStatus.Up ? "Подключено" : "Отключено"
                 });
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Adapters list failed: {ex.Message}");
+        }
 
         return result
             .OrderByDescending(a => a.IsDefaultGateway)
@@ -1166,8 +1219,15 @@ public static class ConnectionAnalysisService
         }
     }
 
+    private const ulong MaxPlausibleConnectionBytes = 100UL * 1024 * 1024 * 1024;
+
+    private static readonly bool CanReadTcpStats =
+        new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
+            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+
     private static (ulong BytesIn, ulong BytesOut) QueryTcpStats(ref MIB_TCPROW_OWNER_PID ownerRow)
     {
+        if (!CanReadTcpStats) return (0, 0);
         var row = new MIB_TCPROW
         {
             dwState = ownerRow.dwState,
@@ -1209,7 +1269,7 @@ public static class ConnectionAnalysisService
             if (status == 0)
             {
                 var rod = Marshal.PtrToStructure<TCP_ESTATS_DATA_ROD_v0>(rodPtr);
-                if (rod.DataBytesIn < 1_000_000_000_000UL && rod.DataBytesOut < 1_000_000_000_000UL)
+                if (rod.DataBytesIn < MaxPlausibleConnectionBytes && rod.DataBytesOut < MaxPlausibleConnectionBytes)
                 {
                     return (rod.DataBytesIn, rod.DataBytesOut);
                 }
@@ -1226,6 +1286,7 @@ public static class ConnectionAnalysisService
 
     private static (ulong BytesIn, ulong BytesOut) QueryTcp6Stats(ref MIB_TCP6ROW_OWNER_PID ownerRow)
     {
+        if (!CanReadTcpStats) return (0, 0);
         var row = new MIB_TCP6ROW
         {
             LocalAddr = new IN6_ADDR { uc = ownerRow.ucLocalAddr },
@@ -1269,7 +1330,7 @@ public static class ConnectionAnalysisService
             if (status == 0)
             {
                 var rod = Marshal.PtrToStructure<TCP_ESTATS_DATA_ROD_v0>(rodPtr);
-                if (rod.DataBytesIn < 1_000_000_000_000UL && rod.DataBytesOut < 1_000_000_000_000UL)
+                if (rod.DataBytesIn < MaxPlausibleConnectionBytes && rod.DataBytesOut < MaxPlausibleConnectionBytes)
                 {
                     return (rod.DataBytesIn, rod.DataBytesOut);
                 }
@@ -1501,6 +1562,9 @@ public static class ConnectionAnalysisService
 
     [DllImport("iphlpapi.dll", SetLastError = true)]
     private static extern uint GetBestInterface(uint dwDestAddr, out uint pdwBestIfIndex);
+
+    [DllImport("iphlpapi.dll", SetLastError = true)]
+    private static extern uint GetBestInterfaceEx(byte[] pDestAddr, out uint pdwBestIfIndex);
 
     [DllImport("iphlpapi.dll", SetLastError = true)]
     private static extern uint GetPerTcpConnectionEStats(

@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using NetFix.Models;
 
@@ -21,11 +22,7 @@ public class UpdateService
 
         try
         {
-            using var handler = new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-            };
-            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
 
             var json = await http.GetStringAsync(ApiUrl);
@@ -71,8 +68,7 @@ public class UpdateService
         {
             using var handler = new HttpClientHandler
             {
-                AllowAutoRedirect = false,
-                ServerCertificateCustomValidationCallback = (_, _, _, _) => true
+                AllowAutoRedirect = false
             };
             using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
@@ -142,35 +138,52 @@ public class UpdateService
         }
     }
 
-    public static async Task DownloadAndInstallAsync(string downloadUrl, Action<int>? onProgress = null)
+    private const int ByteReportIntervalMs = 200;
+
+    public static async Task DownloadAndInstallAsync(string downloadUrl, Action<int>? onProgress = null, CancellationToken cancellationToken = default, Action<long, long>? onBytes = null)
     {
         string tempPath = Path.Combine(Path.GetTempPath(), "NetFix_Setup.exe");
 
-        using var handler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-        };
-        using var http = new HttpClient(handler);
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
 
-        using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead);
+        using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        response.EnsureSuccessStatusCode();
         var totalBytes = response.Content.Headers.ContentLength ?? 0;
-        using var stream = await response.Content.ReadAsStreamAsync();
+        using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var fileStream = File.Create(tempPath);
 
-        var buffer = new byte[8192];
+        var buffer = new byte[81920];
         long downloaded = 0;
         int read;
+        int lastPercent = -1;
+        long lastReportTicks = 0;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        onBytes?.Invoke(0, totalBytes);
 
-        while ((read = await stream.ReadAsync(buffer)) > 0)
+        while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
         {
-            await fileStream.WriteAsync(buffer.AsMemory(0, read));
+            await fileStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
             downloaded += read;
             if (totalBytes > 0)
-                onProgress?.Invoke((int)(downloaded * 100 / totalBytes));
+            {
+                int percent = (int)(downloaded * 100 / totalBytes);
+                if (percent != lastPercent)
+                {
+                    lastPercent = percent;
+                    onProgress?.Invoke(percent);
+                }
+            }
+            if (clock.ElapsedMilliseconds - lastReportTicks >= ByteReportIntervalMs)
+            {
+                lastReportTicks = clock.ElapsedMilliseconds;
+                onBytes?.Invoke(downloaded, totalBytes);
+            }
         }
+        onBytes?.Invoke(downloaded, totalBytes);
 
         fileStream.Close();
+        cancellationToken.ThrowIfCancellationRequested();
 
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
         {
@@ -178,6 +191,7 @@ public class UpdateService
             UseShellExecute = true
         });
 
-        System.Windows.Application.Current.Shutdown();
+        if (System.Windows.Application.Current.MainWindow is MainWindow main) main.ForceExit();
+        else System.Windows.Application.Current.Shutdown();
     }
 }

@@ -4,7 +4,6 @@ using System.Windows.Media;
 using NetFix.Models;
 using Color = System.Windows.Media.Color;
 using Orientation = System.Windows.Controls.Orientation;
-using FontFamily = System.Windows.Media.FontFamily;
 
 namespace NetFix.Views;
 
@@ -16,101 +15,54 @@ public partial class ImportModWindow : Window
     {
         _meta = meta;
         InitializeComponent();
+        NetFix.Controls.WindowEnter.Attach(this, WindowShell);
         Loaded += OnLoaded;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        ContentPanel.Children.Add(new TextBlock
-        {
-            Text = _meta.Name,
-            FontFamily = new FontFamily("Segoe UI"), FontSize = 18,
-            FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xf0, 0xf0, 0xf0)),
-            Margin = new Thickness(0, 0, 0, 2),
-        });
+        Controls.CardGlow.Attach(WindowShell, this, Controls.CardGlow.SurfacePeak);
+        Controls.CardGlow.Attach(ModCard, this);
+        Controls.CardGlow.Attach(ContentsCard, this);
 
-        ContentPanel.Children.Add(new TextBlock
-        {
-            Text = $"v{_meta.Version} от {_meta.Author}",
-            FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x88, 0x88, 0x88)),
-            Margin = new Thickness(0, 0, 0, 10),
-        });
+        TypeIcon.Data = Icon(_meta.Type switch { "list" => "LucideList", "hosts" => "LucideGlobe", _ => "LucideLayers" });
+        ModName.Text = _meta.Name;
+        var version = _meta.Version.StartsWith('v') ? _meta.Version : "v" + _meta.Version;
+        ModMetaText.Text = $"{version} · {_meta.Author}";
+        ModDescription.Text = _meta.Description;
+        ModDescription.Visibility = string.IsNullOrWhiteSpace(_meta.Description) ? Visibility.Collapsed : Visibility.Visible;
 
-        ContentPanel.Children.Add(new TextBlock
-        {
-            Text = $"\"{_meta.Description}\"",
-            FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xaa, 0xaa, 0xaa)),
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, 14),
-        });
+        AddContentRow(_meta.Type == "strategy", "Стратегия запуска (.bat)");
+        AddContentRow(_meta.Type == "list", "Список доменов");
+        AddContentRow(_meta.Type == "hosts", "Список hosts");
+        AddContentRow(false, "Бинарные файлы");
 
-        var hasBat = _meta.Type == "strategy";
-        var hasList = _meta.Type == "list";
-        var hasHosts = _meta.Type == "hosts";
-
-        var okColor = new SolidColorBrush(Color.FromRgb(0x22, 0xc5, 0x5e));
-        var dimColor = new SolidColorBrush(Color.FromRgb(0x66, 0x66, 0x66));
-
-        ContentPanel.Children.Add(new TextBlock
-        {
-            Text = "Содержит:",
-            FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x88, 0x88, 0x88)),
-            Margin = new Thickness(0, 0, 0, 4),
-        });
-
-        var items = new[]
-        {
-            (hasBat, "Стратегия запуска (.bat)"),
-            (hasList, "Список доменов"),
-            (hasHosts, "Список Hosts"),
-            (false, "Бинарник"),
-        };
-
-        foreach (var (present, label) in items)
-        {
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };
-            row.Children.Add(new TextBlock
-            {
-                Text = present ? "✓" : "✗",
-                Foreground = present ? okColor : dimColor,
-                FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
-                Margin = new Thickness(0, 0, 6, 0),
-            });
-            row.Children.Add(new TextBlock
-            {
-                Text = label,
-                FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
-                Foreground = present ? new SolidColorBrush(Color.FromRgb(0xcc, 0xcc, 0xcc)) : dimColor,
-            });
-            ContentPanel.Children.Add(row);
-        }
-
-        var warningColor = hasBat ? Color.FromRgb(0xf9, 0x7a, 0x2e) : Color.FromRgb(0xea, 0xb3, 0x08);
-        var warningText = hasBat
-            ? "Содержит .bat файл. Активируйте только если доверяете автору."
-            : "Файл не из официального каталога. Будьте осторожны.";
-
-        ContentPanel.Children.Add(new Border
-        {
-            Background = new SolidColorBrush(Color.FromArgb(16, warningColor.R, warningColor.G, warningColor.B)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(50, warningColor.R, warningColor.G, warningColor.B)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(12, 8, 12, 8),
-            Margin = new Thickness(0, 14, 0, 0),
-            Child = new TextBlock
-            {
-                Text = warningText,
-                FontFamily = new FontFamily("Segoe UI"), FontSize = 11,
-                Foreground = new SolidColorBrush(warningColor),
-                TextWrapping = TextWrapping.Wrap,
-            }
-        });
+        bool hasBat = _meta.Type == "strategy";
+        var tint = hasBat ? NetFix.Services.ThemeService.Rgb(0xFB, 0x92, 0x3C) : NetFix.Services.ThemeService.Rgb(0xEA, 0xB3, 0x08);
+        WarningCard.Background = new SolidColorBrush(Color.FromArgb(0x12, tint.R, tint.G, tint.B));
+        WarningCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x33, tint.R, tint.G, tint.B));
+        WarningIcon.Stroke = new SolidColorBrush(tint);
+        WarningText.Text = hasBat
+            ? "Внутри есть .bat-файл. Включайте мод, только если доверяете автору."
+            : "Файл не из официального каталога. Проверьте, откуда он.";
     }
+
+    private void AddContentRow(bool present, string label)
+    {
+        var brush = (System.Windows.Media.Brush)FindResource(present ? "BrushSuccess" : "BrushTextMuted");
+        var icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("NfIconPath"), Data = Icon(present ? "LucideCheck" : "LucideX"), Stroke = brush };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
+        row.Children.Add(new Viewbox { Width = 14, Height = 14, Margin = new Thickness(0, 0, 10, 0), Child = icon });
+        row.Children.Add(new TextBlock
+        {
+            Text = label,
+            FontSize = 13,
+            Foreground = (System.Windows.Media.Brush)FindResource(present ? "BrushTextPrimary" : "BrushTextMuted")
+        });
+        ContentsList.Children.Add(row);
+    }
+
+    private Geometry Icon(string key) => (Geometry)FindResource(key);
 
     private void ImportBtn_Click(object sender, RoutedEventArgs e) { DialogResult = true; Close(); }
     private void CancelBtn_Click(object sender, RoutedEventArgs e) { DialogResult = false; Close(); }

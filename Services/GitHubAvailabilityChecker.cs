@@ -28,7 +28,7 @@ public static class GitHubAvailabilityChecker
         var apiResult = results[0];
         var mainResult = results[1];
 
-        if (apiResult == GitHubAvailabilityResult.Available)
+        if (apiResult == GitHubAvailabilityResult.Available || mainResult == GitHubAvailabilityResult.Available)
         {
             return GitHubAvailabilityResult.Available;
         }

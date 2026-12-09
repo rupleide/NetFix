@@ -286,6 +286,12 @@ git clone https://github.com/rupleide/NetFix.git
 
 **Всё. Никаких дополнительных шагов.**
 
+Для сборки Release без встроенного резерва Zapret и TgWsProxy (его файлов нет в репозитории) добавьте `-p:SkipFallbackCheck=true`:
+
+```bash
+dotnet build NetFix.csproj -c Release -p:Platform=x64 -p:SkipFallbackCheck=true
+```
+
 > [!NOTE]
 > Сторонние компоненты (Zapret, TgWsProxy) в репозитории отсутствуют - это намеренно. Пользователь устанавливает их сам через встроенную автоматическую или ручную установку, которая скачивает их напрямую с официальных репозиториев авторa:
 > - [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube)

@@ -17,6 +17,7 @@ public record ModEntry(
     string? TargetFile = null
 )
 {
+    public string? Icon { get; set; }
     public bool IsActive { get; set; } = false;
     public int SortOrder { get; set; } = 0;
     [JsonIgnore] public bool HasSourceFileName => !string.IsNullOrEmpty(SourceFileName);
@@ -26,14 +27,14 @@ public record ModEntry(
 
     private static readonly Color[] _palette =
     [
-        Color.FromRgb(59, 130, 246),
-        Color.FromRgb(139, 92, 246),
-        Color.FromRgb(236, 72, 153),
-        Color.FromRgb(245, 158, 11),
-        Color.FromRgb(16, 185, 129),
-        Color.FromRgb(6, 182, 212),
-        Color.FromRgb(249, 115, 22),
-        Color.FromRgb(168, 85, 247),
+        NetFix.Services.ThemeService.Rgb(59, 130, 246),
+        NetFix.Services.ThemeService.Rgb(139, 92, 246),
+        NetFix.Services.ThemeService.Rgb(236, 72, 153),
+        NetFix.Services.ThemeService.Rgb(245, 158, 11),
+        NetFix.Services.ThemeService.Rgb(16, 185, 129),
+        NetFix.Services.ThemeService.Rgb(6, 182, 212),
+        NetFix.Services.ThemeService.Rgb(249, 115, 22),
+        NetFix.Services.ThemeService.Rgb(168, 85, 247),
     ];
 
     private static Color GetAccentColor(string name)
@@ -54,5 +55,6 @@ public record ModMeta(
     string Type,
     string RequiredBuild,
     string? SourceFileName = null,
-    string? TargetFile = null
+    string? TargetFile = null,
+    string? Icon = null
 );

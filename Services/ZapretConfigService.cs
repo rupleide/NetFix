@@ -13,17 +13,69 @@ namespace NetFix.Services;
 
 public class ZapretConfigService
 {
-    private static readonly string CacheFile = Path.Combine(
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Process> RunningTestProcesses = new();
+
+    public static void StopRunningTests()
+    {
+        foreach (var (pid, proc) in RunningTestProcesses)
+        {
+            try
+            {
+                if (!proc.HasExited)
+                    proc.Kill(entireProcessTree: true);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"StopRunningTests {pid}: {ex.Message}");
+            }
+            RunningTestProcesses.TryRemove(pid, out _);
+        }
+    }
+
+    private static string CacheFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "NetFix", "zapret_configs.json");
+        "NetFix", ZapretPaths.ConfigCacheFileName(ZapretPaths.Active));
 
     private static readonly Regex ConfigRegex = new Regex(@"\[(\d+)/(\d+)\]\s+(.+\.bat)", RegexOptions.Compiled);
     private static readonly Regex TestLineRegex = new Regex(
-        @"^\s*(\w+)\s+HTTP:(\w+)\s+TLS1\.2:(\w+)\s+TLS1\.3:(\w+)\s+\|\s+Ping:\s*(\d+)\s*ms",
+        @"^\s*(\w+)\s+HTTP:(\w+)\s+TLS1\.2:(\w+)\s+TLS1\.3:(\w+)\s+\|\s+Ping:\s*(?:(\d+)\s*ms|Timeout|n/a)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex PingOnlyRegex = new Regex(
-        @"^\s*(\w+)\s+Ping:\s*(\d+)\s*ms",
+        @"^\s*(\w+)\s+Ping:\s*(?:(\d+)\s*ms|Timeout)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private const string CurrentDirectoryLookupVariable = "NoDefaultCurrentDirectoryInExePath";
+    private const string FailedToStartMarker = "Strategy failed to start";
+    private const string YoutubeWsTestNote =
+        "Включён режим YouTube WS: проверка YouTubeVideoRedirect не учитывается, загрузку видео проверьте в самом YouTube.";
+
+    private static bool IsDistortedByYoutubeWs(string serviceName) =>
+        serviceName.Equals("YouTubeVideoRedirect", StringComparison.OrdinalIgnoreCase);
+
+    public static ZapretConfig? LastSingleTestResult { get; private set; }
+
+    public static void StoreTestResult(ZapretConfigCache cache, ZapretConfig result)
+    {
+        ArgumentNullException.ThrowIfNull(cache);
+        ArgumentNullException.ThrowIfNull(result);
+        cache.ValidConfigs ??= [];
+        cache.PartialConfigs ??= [];
+
+        var previous = cache.ValidConfigs.FirstOrDefault(c => c.Name == result.Name)
+                    ?? cache.PartialConfigs.FirstOrDefault(c => c.Name == result.Name);
+        if (previous is not null)
+        {
+            result.IsFromMod = previous.IsFromMod;
+            result.ModName = previous.ModName;
+        }
+
+        cache.ValidConfigs.RemoveAll(c => c.Name == result.Name);
+        cache.PartialConfigs.RemoveAll(c => c.Name == result.Name);
+        if (result.IsValid) cache.ValidConfigs.Add(result);
+        else if (result.IsPartiallyUsable) cache.PartialConfigs.Add(result);
+
+        SaveCache(cache);
+    }
 
     public static ZapretConfigCache? LoadCache()
     {
@@ -76,6 +128,8 @@ public class ZapretConfigService
         }
 
         onProgress?.Invoke("🚀 Начинаем полное тестирование конфигов...");
+        bool youtubeWsActive = ZapretYoutubeWs.IsActive(zapretDir);
+        if (youtubeWsActive) onProgress?.Invoke(YoutubeWsTestNote);
 
         var psi = new ProcessStartInfo
         {
@@ -89,6 +143,7 @@ public class ZapretConfigService
             CreateNoWindow = true,
             StandardOutputEncoding = System.Text.Encoding.UTF8
         };
+        psi.Environment.Remove(CurrentDirectoryLookupVariable);
 
         process = new Process { StartInfo = psi };
 
@@ -153,9 +208,17 @@ public class ZapretConfigService
                 return;
             }
 
+            if (currentConfig != null && line.Contains(FailedToStartMarker, StringComparison.Ordinal))
+            {
+                onProgress?.Invoke("   ❌ Конфиг не запустился");
+                return;
+            }
+
             var testMatch = TestLineRegex.Match(line);
             if (testMatch.Success && currentConfig != null)
             {
+                if (youtubeWsActive && IsDistortedByYoutubeWs(testMatch.Groups[1].Value)) return;
+
                 var serviceName = testMatch.Groups[1].Value;
                 var httpStatus = testMatch.Groups[2].Value;
                 var tls12Status = testMatch.Groups[3].Value;
@@ -192,7 +255,7 @@ public class ZapretConfigService
                     currentConfig.ErrorCount++;
 
                 if (currentConfig.Tests.Count > 0)
-                    currentConfig.AveragePing = (int)currentConfig.Tests.Values.Average(t => t.Ping);
+                    currentConfig.AveragePing = AverageAnsweredPing(currentConfig);
 
                 return;
             }
@@ -207,7 +270,7 @@ public class ZapretConfigService
                 var testResult = new ServiceTestResult
                 {
                     ServiceName = serviceName,
-                    HttpStatus = "OK",
+                    HttpStatus = ping > 0 ? "OK" : "ERROR",
                     Tls12Status = "N/A",
                     Tls13Status = "N/A",
                     Ping = ping
@@ -219,11 +282,13 @@ public class ZapretConfigService
                     currentConfig.SuccessCount++;
 
                 if (currentConfig.Tests.Count > 0)
-                    currentConfig.AveragePing = (int)currentConfig.Tests.Values.Average(t => t.Ping);
+                    currentConfig.AveragePing = AverageAnsweredPing(currentConfig);
             }
         };
 
+        using var watchdog = new ConfigTestWatchdog(process, ConfigRegex);
         process.Start();
+        RunningTestProcesses[process.Id] = process;
         process.BeginOutputReadLine();
 
         try
@@ -238,7 +303,14 @@ public class ZapretConfigService
         {
         }
 
-        await process.WaitForExitAsync();
+        try
+        {
+            await watchdog.WaitForExitAsync();
+        }
+        finally
+        {
+            RunningTestProcesses.TryRemove(process.Id, out _);
+        }
 
         if (currentConfig != null)
         {
@@ -284,6 +356,8 @@ public class ZapretConfigService
         }
 
         onProgress?.Invoke("🚀 Начинаем тестирование конфига...");
+        bool youtubeWsActive = ZapretYoutubeWs.IsActive(zapretDir);
+        if (youtubeWsActive) onProgress?.Invoke(YoutubeWsTestNote);
 
         var psi = new ProcessStartInfo
         {
@@ -297,12 +371,14 @@ public class ZapretConfigService
             CreateNoWindow = true,
             StandardOutputEncoding = System.Text.Encoding.UTF8
         };
+        psi.Environment.Remove(CurrentDirectoryLookupVariable);
 
         var process = new Process { StartInfo = psi };
 
         ZapretConfig? currentConfig = null;
         bool foundTargetConfig = false;
         bool configTestComplete = false;
+        LastSingleTestResult = null;
 
         process.OutputDataReceived += (sender, e) =>
         {
@@ -337,9 +413,17 @@ public class ZapretConfigService
 
             if (foundTargetConfig && !configTestComplete && currentConfig != null)
             {
+                if (line.Contains(FailedToStartMarker, StringComparison.Ordinal))
+                {
+                    onProgress?.Invoke("   ❌ Конфиг не запустился");
+                    return;
+                }
+
                 var testMatch = TestLineRegex.Match(line);
                 if (testMatch.Success)
                 {
+                    if (youtubeWsActive && IsDistortedByYoutubeWs(testMatch.Groups[1].Value)) return;
+
                     var serviceName = testMatch.Groups[1].Value;
                     var httpStatus = testMatch.Groups[2].Value;
                     var tls12Status = testMatch.Groups[3].Value;
@@ -373,7 +457,7 @@ public class ZapretConfigService
                         currentConfig.ErrorCount++;
 
                     if (currentConfig.Tests.Count > 0)
-                        currentConfig.AveragePing = (int)currentConfig.Tests.Values.Average(t => t.Ping);
+                        currentConfig.AveragePing = AverageAnsweredPing(currentConfig);
                     return;
                 }
 
@@ -387,7 +471,7 @@ public class ZapretConfigService
                     var testResult = new ServiceTestResult
                     {
                         ServiceName = serviceName,
-                        HttpStatus = "OK",
+                        HttpStatus = ping > 0 ? "OK" : "ERROR",
                         Tls12Status = "N/A",
                         Tls13Status = "N/A",
                         Ping = ping
@@ -399,80 +483,97 @@ public class ZapretConfigService
                         currentConfig.SuccessCount++;
 
                     if (currentConfig.Tests.Count > 0)
-                        currentConfig.AveragePing = (int)currentConfig.Tests.Values.Average(t => t.Ping);
+                        currentConfig.AveragePing = AverageAnsweredPing(currentConfig);
                 }
             }
         };
 
+        using var watchdog = new ConfigTestWatchdog(process, ConfigRegex);
         process.Start();
+        RunningTestProcesses[process.Id] = process;
         process.BeginOutputReadLine();
 
         try
         {
-            await Task.Delay(2000);
-            await process.StandardInput.WriteLineAsync("1");
-            await Task.Delay(1000);
-            await process.StandardInput.WriteLineAsync("2");
-            await Task.Delay(1000);
-
-            var configFiles = Directory.GetFiles(zapretDir, "*.bat")
-                .Where(f => !Path.GetFileName(f).StartsWith("service", StringComparison.OrdinalIgnoreCase))
-                .Select(Path.GetFileName)
-                .OrderBy(f => f, new NaturalStringComparer())
-                .ToList();
-
-            int configIndex = configFiles.IndexOf(configName) + 1;
-
-            for (int i = 0; i < configFiles.Count; i++)
+            try
             {
-            }
-
-            if (configIndex > 0)
-            {
-                await process.StandardInput.WriteLineAsync(configIndex.ToString());
+                await Task.Delay(2000);
+                await process.StandardInput.WriteLineAsync("1");
                 await Task.Delay(1000);
-            }
-            else
-            {
-                onProgress?.Invoke($"❌ Ошибка: не удалось найти конфиг {configName} в списке");
+                await process.StandardInput.WriteLineAsync("2");
+                await Task.Delay(1000);
+
+                var configFiles = Directory.GetFiles(zapretDir, "*.bat")
+                    .Where(f => !Path.GetFileName(f).StartsWith("service", StringComparison.OrdinalIgnoreCase))
+                    .Select(Path.GetFileName)
+                    .OrderBy(f => f, new NaturalStringComparer())
+                    .ToList();
+
+                int configIndex = configFiles.IndexOf(configName) + 1;
+
+                for (int i = 0; i < configFiles.Count; i++)
+                {
+                }
+
+                if (configIndex > 0)
+                {
+                    await process.StandardInput.WriteLineAsync(configIndex.ToString());
+                    await Task.Delay(1000);
+                }
+                else
+                {
+                    onProgress?.Invoke($"❌ Ошибка: не удалось найти конфиг {configName} в списке");
+                    // иначе powershell остаётся висеть и держит файлы
+                    try { process.StandardInput.Close(); } catch { }
+                    return (false, $"Не удалось найти конфиг {configName} в списке");
+                }
+
                 process.StandardInput.Close();
-                return (false, $"Не удалось найти конфиг {configName} в списке");
+            }
+            catch (IOException)
+            {
             }
 
-            process.StandardInput.Close();
-        }
-        catch (IOException)
-        {
-        }
+            await watchdog.WaitForExitAsync();
 
-        await process.WaitForExitAsync();
-
-        if (currentConfig != null && foundTargetConfig)
-        {
-            currentConfig.IsValid = currentConfig.ErrorCount == 0 && currentConfig.SuccessCount == currentConfig.Tests.Count && currentConfig.Tests.Count > 0;
-
-            var successCount = currentConfig.SuccessCount;
-            var totalCount = currentConfig.Tests.Count;
-            var failedTests = totalCount - successCount;
-
-            if (currentConfig.IsValid)
+            if (currentConfig != null && foundTargetConfig)
             {
-                onProgress?.Invoke($"[HEADER]✅ {currentConfig.Name} - РАБОЧИЙ[/HEADER]");
-                onProgress?.Invoke($"   🔹 Протестировано: {successCount}/{totalCount}, Пинг: {currentConfig.AveragePing}мс");
-                return (true, $"Конфиг работает! Пройдено {successCount}/{totalCount} тестов");
+                currentConfig.IsValid = currentConfig.ErrorCount == 0 && currentConfig.SuccessCount == currentConfig.Tests.Count && currentConfig.Tests.Count > 0;
+                LastSingleTestResult = currentConfig;
+
+                var successCount = currentConfig.SuccessCount;
+                var totalCount = currentConfig.Tests.Count;
+                var failedTests = totalCount - successCount;
+
+                if (currentConfig.IsValid)
+                {
+                    onProgress?.Invoke($"[HEADER]✅ {currentConfig.Name} - РАБОЧИЙ[/HEADER]");
+                    onProgress?.Invoke($"   🔹 Протестировано: {successCount}/{totalCount}, Пинг: {currentConfig.AveragePing}мс");
+                    return (true, $"Конфиг работает! Пройдено {successCount}/{totalCount} тестов");
+                }
+                else
+                {
+                    onProgress?.Invoke($"[HEADER]❌ {currentConfig.Name} - НЕРАБОЧИЙ[/HEADER]");
+                    onProgress?.Invoke($"   🔹 Протестировано: {successCount}/{totalCount}, Не работает: {failedTests} сайтов");
+                    return (false, $"Конфиг не проходит все тесты. Пройдено {successCount}/{totalCount}");
+                }
             }
             else
             {
-                onProgress?.Invoke($"[HEADER]❌ {currentConfig.Name} - НЕРАБОЧИЙ[/HEADER]");
-                onProgress?.Invoke($"   🔹 Протестировано: {successCount}/{totalCount}, Не работает: {failedTests} сайтов");
-                return (false, $"Конфиг не проходит все тесты. Пройдено {successCount}/{totalCount}");
+                onProgress?.Invoke($"❌ Ошибка: конфиг {configName} не был протестирован");
+                string advice = DiagnosticsEngine.DetectVpn(out string vpnAdapter)
+                    ? $"Сейчас трафик идёт через VPN-адаптер «{vpnAdapter}». Выключите VPN и проверьте ещё раз."
+                    : "VPN не обнаружен. Проверьте ещё раз; если повторится, перезагрузите компьютер и посмотрите, не блокирует ли антивирус Zapret.";
+                onProgress?.Invoke($"⚠️ {advice}");
+                return (false, $"Конфиг {configName} не был протестирован. {advice}");
             }
         }
-        else
+        finally
         {
-            onProgress?.Invoke($"❌ Ошибка: конфиг {configName} не был протестирован");
-            onProgress?.Invoke($"⚠️ ВОЗМОЖНО У ВАС ЗАПУЩЕН VPN! Закройте VPN и попробуйте ещё раз!");
-            return (false, $"Конфиг {configName} не был протестирован. Возможно, у вас запущен VPN - закройте его и попробуйте снова.");
+            // на любом выходе — не оставляем orphan powershell
+            try { if (!process.HasExited) process.Kill(true); } catch { }
+            try { RunningTestProcesses.TryRemove(process.Id, out _); } catch (InvalidOperationException) { }
+            process.Dispose();
         }
     }
 
@@ -520,53 +621,146 @@ public class ZapretConfigService
         return $"{httpEmoji} {http} | {tls12Emoji} {tls12} | {tls13Emoji} {tls13}";
     }
 
+    private static int AverageAnsweredPing(ZapretConfig config) =>
+        (int)config.Tests.Values.Where(t => t.Ping > 0).Select(t => t.Ping).DefaultIfEmpty(0).Average();
+
+    public static string? LastApplyError { get; private set; }
+
     public static async Task<bool> ApplyConfigAsync(string zapretPath, string configName)
     {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        ServiceDebugLog.Write("apply", $"ApplyConfigAsync: начало, путь «{zapretPath}», конфиг «{configName}»");
+        bool ok = await ApplyConfigCoreAsync(zapretPath, configName);
+        ServiceDebugLog.Write("apply", $"ApplyConfigAsync: итог {(ok ? "УСПЕХ" : "ОШИБКА")} за {sw.ElapsedMilliseconds} мс{(LastApplyError is null ? "" : $", причина: {LastApplyError}")}");
+        return ok;
+    }
+
+    private static async Task<bool> ApplyConfigCoreAsync(string zapretPath, string configName)
+    {
+        LastApplyError = null;
         try
         {
             var zapretDir = Path.GetDirectoryName(zapretPath);
             if (string.IsNullOrEmpty(zapretDir))
             {
+                LastApplyError = "Не задан путь к Zapret.";
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(configName))
+            {
+                LastApplyError = "Стратегия Zapret не выбрана. Выберите её: «Сервисы» → «Стратегия».";
                 return false;
             }
 
             var configPath = Path.Combine(zapretDir, configName);
             if (!File.Exists(configPath))
             {
+                LastApplyError = $"Конфиг {configName} не найден в {zapretDir}. Возможно, после обновления он переименован, выберите конфиг заново.";
                 return false;
             }
 
             var binPath = Path.Combine(zapretDir, "bin");
-            var winwsExe = Path.Combine(binPath, "winws.exe");
+            int generation = ZapretPaths.DetectGeneration(zapretPath);
+            var winwsExe = Path.Combine(binPath, ZapretPaths.BinaryNameFor(generation));
             if (!File.Exists(winwsExe))
             {
+                LastApplyError = $"Не найден {winwsExe}. Переустановите компоненты или проверьте антивирус.";
                 return false;
             }
 
-            var args = await ParseConfigArgsAsync(configPath, zapretDir, binPath);
+            var args = generation == ZapretPaths.GenerationV2
+                ? await ParseConfigArgsV2Async(configPath, zapretDir)
+                : await ParseConfigArgsAsync(configPath, zapretDir, binPath);
             if (string.IsNullOrEmpty(args))
             {
+                LastApplyError = $"Не удалось разобрать параметры из {configName}.";
                 return false;
             }
+            ServiceDebugLog.Write("apply", $"Аргументы winws ({args.Length} симв.): {ServiceDebugLog.Compact(args, 500)}");
 
-            await StopAndRemoveServiceAsync("zapret");
+            if (!await ZapretServiceController.RemoveServiceAsync())
+            {
+                LastApplyError = ZapretServiceController.LastError;
+                return false;
+            }
 
             EnableTcpTimestamps();
 
-            var success = await CreateServiceAsync("zapret", winwsExe, args, configName);
-
-            if (success)
+            if (!await CreateServiceAsync("zapret", winwsExe, args, configName))
             {
-                await StartServiceAsync("zapret");
+                LastApplyError ??= "Не удалось создать службу zapret.";
+                return false;
             }
 
-            return success;
+            if (!await ZapretServiceController.StartAsync())
+            {
+                LastApplyError = ZapretServiceController.LastError;
+                return false;
+            }
+
+            return true;
         }
-        catch
+        catch (Exception ex)
         {
+            LastApplyError = $"Ошибка запуска Zapret: {ex.Message}";
             return false;
         }
     }
+
+    private static async Task<string> ParseConfigArgsV2Async(string configPath, string zapretDir)
+    {
+        try
+        {
+            var lines = await File.ReadAllLinesAsync(configPath);
+            var (gameTcp, gameUdp) = ZapretOptionsService.GetGameFilterPorts(zapretDir);
+            var (wsOptions, wsProfile) = ZapretYoutubeWs.BuildArguments(zapretDir);
+            var args = new System.Text.StringBuilder("--chdir");
+            int state = 0;
+
+            foreach (var raw in lines)
+            {
+                var line = raw.Trim();
+                if (state == 0)
+                {
+                    if (!line.StartsWith("start ", StringComparison.OrdinalIgnoreCase)) continue;
+                    int idx = line.IndexOf("winws2.exe\"", StringComparison.OrdinalIgnoreCase);
+                    if (idx < 0) continue;
+                    line = line[(idx + "winws2.exe\"".Length)..];
+                    state = 1;
+                }
+
+                if (state != 1) break;
+                if (line.Length == 0) continue;
+
+                if (line.EndsWith('^')) line = line[..^1];
+                else state = 2;
+                line = line.Trim();
+
+                line = line.Replace("%BIN%", ".\\")
+                    .Replace("%LISTS%", @"..\lists\")
+                    .Replace("%LUA%", @"..\lua\")
+                    .Replace("%GameFilterTCP%", gameTcp)
+                    .Replace("%GameFilterUDP%", gameUdp)
+                    .Replace("%GameFilter%", gameTcp)
+                    .Replace("%YoutubeWSOptions%", wsOptions)
+                    .Replace("%YoutubeWSProfile%", wsProfile);
+                args.Append(' ').Append(line);
+            }
+
+            if (state != 2) return "";
+            var result = System.Text.RegularExpressions.Regex.Replace(args.ToString(), "\"([^\"]*)\"", m => QuoteForServiceCommandLine(m.Groups[1].Value));
+            return System.Text.RegularExpressions.Regex.Replace(result, @"\s+", " ").Trim();
+        }
+        catch (Exception ex)
+        {
+            ServiceDebugLog.Write("apply", $"Разбор конфига Zapret 2 не удался: {ex.Message}");
+            return "";
+        }
+    }
+
+    private static string QuoteForServiceCommandLine(string value) =>
+        value.Contains(' ') ? $"\\\"{value}\\\"" : value;
 
     private static async Task<string> ParseConfigArgsAsync(string configPath, string zapretDir, string binPath)
     {
@@ -610,6 +804,7 @@ public class ZapretConfigService
             fullText = fullText.Replace("%GameFilterUDP%", gameUdp);
 
             fullText = fullText.Replace("\"", "");
+            fullText = fullText.Replace("^!", "!");
 
             fullText = System.Text.RegularExpressions.Regex.Replace(fullText, @"\s+", " ").Trim();
 
@@ -658,58 +853,6 @@ public class ZapretConfigService
         return result;
     }
 
-    private static async Task StopAndRemoveServiceAsync(string serviceName)
-    {
-        try
-        {
-            var stopPsi = new ProcessStartInfo
-            {
-                FileName = "net",
-                Arguments = $"stop {serviceName}",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-
-            using (var stopProc = Process.Start(stopPsi))
-            {
-                if (stopProc != null)
-                {
-                    await stopProc.WaitForExitAsync();
-                }
-            }
-
-            await Task.Delay(500);
-
-            var deletePsi = new ProcessStartInfo
-            {
-                FileName = "sc",
-                Arguments = $"delete {serviceName}",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-
-            using (var deleteProc = Process.Start(deletePsi))
-            {
-                if (deleteProc != null)
-                {
-                    await deleteProc.WaitForExitAsync();
-                }
-            }
-
-            await Task.Delay(500);
-
-            foreach (var proc in Process.GetProcessesByName("winws"))
-            {
-                try { proc.Kill(); proc.Dispose(); } catch { }
-            }
-        }
-        catch { }
-    }
-
     private static void EnableTcpTimestamps()
     {
         try
@@ -719,13 +862,12 @@ public class ZapretConfigService
                 FileName = "netsh",
                 Arguments = "interface tcp set global timestamps=enabled",
                 UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
+                CreateNoWindow = true
             };
 
             using var proc = Process.Start(psi);
-            proc?.WaitForExit();
+            if (proc is not null && !proc.WaitForExit(10000))
+                proc.Kill();
         }
         catch { }
     }
@@ -743,7 +885,9 @@ public class ZapretConfigService
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
-                RedirectStandardError = true
+                RedirectStandardError = true,
+                StandardOutputEncoding = System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage),
+                StandardErrorEncoding = System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage)
             };
 
             using (var createProc = Process.Start(createPsi))
@@ -753,8 +897,15 @@ public class ZapretConfigService
                     var output = await createProc.StandardOutput.ReadToEndAsync();
                     var error = await createProc.StandardError.ReadToEndAsync();
                     await createProc.WaitForExitAsync();
+                    ServiceDebugLog.Write("apply", $"sc create {serviceName} → код {createProc.ExitCode}: {ServiceDebugLog.Compact(output + error)}");
 
-                    if (createProc.ExitCode != 0) return false;
+                    if (createProc.ExitCode != 0)
+                    {
+                        LastApplyError = createProc.ExitCode == ZapretServiceController.ERROR_SERVICE_MARKED_FOR_DELETE
+                            ? "Служба zapret ещё удаляется Windows. Закройте окно «Службы» или перезагрузите ПК."
+                            : $"sc create завершился с кодом {createProc.ExitCode}. {(output + error).Trim()}";
+                        return false;
+                    }
                 }
             }
 
@@ -796,35 +947,12 @@ public class ZapretConfigService
 
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            LastApplyError = $"Ошибка создания службы: {ex.Message}";
+            ServiceDebugLog.Write("apply", $"CreateServiceAsync: исключение {ex.GetType().Name}: {ex.Message}");
             return false;
         }
-    }
-
-    private static async Task StartServiceAsync(string serviceName)
-    {
-        try
-        {
-            var startPsi = new ProcessStartInfo
-            {
-                FileName = "sc",
-                Arguments = $"start {serviceName}",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-
-            using var startProc = Process.Start(startPsi);
-            if (startProc != null)
-            {
-                var output = await startProc.StandardOutput.ReadToEndAsync();
-                var error = await startProc.StandardError.ReadToEndAsync();
-                await startProc.WaitForExitAsync();
-            }
-        }
-        catch { }
     }
 
     public static string GetModBatName(string modFolderName)
@@ -832,7 +960,7 @@ public class ZapretConfigService
 
     public static void InstallModBat(string zapretServicePath, string modFolderPath, string modFolderName)
     {
-        var zapretDir = Path.GetDirectoryName(zapretServicePath) ?? @"C:\Zapret";
+        var zapretDir = Path.GetDirectoryName(zapretServicePath) ?? ZapretPaths.ActiveRoot;
         var src = Path.Combine(modFolderPath, "strategy.bat");
         var dst = Path.Combine(zapretDir, GetModBatName(modFolderName));
         if (File.Exists(src))
@@ -841,7 +969,7 @@ public class ZapretConfigService
 
     public static void UninstallModBat(string zapretServicePath, string modFolderName)
     {
-        var zapretDir = Path.GetDirectoryName(zapretServicePath) ?? @"C:\Zapret";
+        var zapretDir = Path.GetDirectoryName(zapretServicePath) ?? ZapretPaths.ActiveRoot;
         var dst = Path.Combine(zapretDir, GetModBatName(modFolderName));
         if (File.Exists(dst))
             File.Delete(dst);

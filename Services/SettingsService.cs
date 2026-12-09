@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -51,16 +51,69 @@ public static class SettingsService
         if (!File.Exists(SettingsFile)) return new();
         try
         {
-            var json = File.ReadAllText(SettingsFile);
-            return JsonSerializer.Deserialize<AppSettings>(json, JsonOpts) ?? new();
+            var settings = ReadSettingsFile(SettingsFile) ?? RecoverFromBackup();
+            if (settings is { Mode: FixMode.Full, FullModeConfirmed: false }) settings.Mode = FixMode.Fast;
+            var notice = ZapretPaths.Reconcile(settings);
+            ZapretPaths.Active = settings.ZapretGeneration == ZapretPaths.GenerationV2 ? ZapretPaths.GenerationV2 : ZapretPaths.GenerationV1;
+            if (notice is not null) Save(settings);
+            return settings;
         }
-        catch { return new(); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Settings load failed: {ex.Message}");
+            return new();
+        }
     }
 
-    public static void Save(AppSettings s)
+    private static string BackupFile => SettingsFile + ".bak";
+
+    private static AppSettings? ReadSettingsFile(string path)
     {
-        try { File.WriteAllText(SettingsFile, JsonSerializer.Serialize(s, JsonOpts)); }
-        catch { }
+        try
+        {
+            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), JsonOpts);
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or NotSupportedException)
+        {
+            System.Diagnostics.Debug.WriteLine($"Settings file {path} unreadable: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static AppSettings RecoverFromBackup()
+    {
+        try
+        {
+            File.Copy(SettingsFile, Path.Combine(AppDir, $"settings.broken-{DateTime.Now:yyyyMMdd-HHmmss}.json"), overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Broken settings copy failed: {ex.Message}");
+        }
+        var restored = File.Exists(BackupFile) ? ReadSettingsFile(BackupFile) : null;
+        if (restored is not null) Save(restored);
+        return restored ?? new();
+    }
+
+    public static bool Save(AppSettings s)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppDir);
+            var temp = $"{SettingsFile}.{Guid.NewGuid():N}.tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(s, JsonOpts));
+            if (File.Exists(SettingsFile))
+                File.Replace(temp, SettingsFile, BackupFile, ignoreMetadataErrors: true);
+            else
+                File.Move(temp, SettingsFile);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // пустой catch прятал потерю настроек — хотя бы видно в Debug
+            System.Diagnostics.Debug.WriteLine($"Settings save failed: {ex.Message}");
+            return false;
+        }
     }
 
     public static bool IsOnboarded => File.Exists(OnboardFile);
@@ -104,8 +157,7 @@ public static class SettingsService
 
             if (settings == null) return false;
 
-            Save(settings);
-            return true;
+            return Save(settings);
         }
         catch
         {

@@ -2,267 +2,225 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Поддержать разработку"
-        Height="420" Width="420"
+        SizeToContent="Height" Width="420"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        ResizeMode="NoResize">
-    <Border Background="#1e1e1e" CornerRadius="14" BorderBrush="#2e2e2e" BorderThickness="1">
-        <Grid>
-            <Grid.Clip>
-                <RectangleGeometry RadiusX="14" RadiusY="14" Rect="0,0,420,420"/>
-            </Grid.Clip>
-            <Grid IsHitTestVisible="False" Panel.ZIndex="-1">
-                <Rectangle x:Name="Aurora1" Opacity="0.5">
-                    <Rectangle.Fill>
-                        <RadialGradientBrush ColorInterpolationMode="ScRgbLinearInterpolation"
-                                             Center="0.5,1.0" GradientOrigin="0.5,1.0"
-                                             RadiusX="0.55" RadiusY="0.45">
-                            <GradientStop Color="#506366f1" Offset="0.000"/>
-                            <GradientStop Color="#4D6366f1" Offset="0.053"/>
-                            <GradientStop Color="#476366f1" Offset="0.105"/>
-                            <GradientStop Color="#416366f1" Offset="0.158"/>
-                            <GradientStop Color="#3A6366f1" Offset="0.211"/>
-                            <GradientStop Color="#346366f1" Offset="0.263"/>
-                            <GradientStop Color="#2D6366f1" Offset="0.316"/>
-                            <GradientStop Color="#276366f1" Offset="0.368"/>
-                            <GradientStop Color="#216366f1" Offset="0.421"/>
-                            <GradientStop Color="#1B6366f1" Offset="0.474"/>
-                            <GradientStop Color="#166366f1" Offset="0.526"/>
-                            <GradientStop Color="#116366f1" Offset="0.579"/>
-                            <GradientStop Color="#0D6366f1" Offset="0.632"/>
-                            <GradientStop Color="#096366f1" Offset="0.684"/>
-                            <GradientStop Color="#066366f1" Offset="0.737"/>
-                            <GradientStop Color="#046366f1" Offset="0.789"/>
-                            <GradientStop Color="#026366f1" Offset="0.842"/>
-                            <GradientStop Color="#016366f1" Offset="0.895"/>
-                            <GradientStop Color="#006366f1" Offset="0.947"/>
-                            <GradientStop Color="#006366f1" Offset="1.000"/>
-                        </RadialGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle x:Name="Aurora2" Opacity="0.4">
-                    <Rectangle.Fill>
-                        <RadialGradientBrush ColorInterpolationMode="ScRgbLinearInterpolation"
-                                             Center="0.1,0.1" GradientOrigin="0.1,0.1"
-                                             RadiusX="0.35" RadiusY="0.30">
-                            <GradientStop Color="#308B5CF6" Offset="0.000"/>
-                            <GradientStop Color="#2E8B5CF6" Offset="0.053"/>
-                            <GradientStop Color="#298B5CF6" Offset="0.105"/>
-                            <GradientStop Color="#248B5CF6" Offset="0.158"/>
-                            <GradientStop Color="#1F8B5CF6" Offset="0.211"/>
-                            <GradientStop Color="#1A8B5CF6" Offset="0.263"/>
-                            <GradientStop Color="#168B5CF6" Offset="0.316"/>
-                            <GradientStop Color="#128B5CF6" Offset="0.368"/>
-                            <GradientStop Color="#0E8B5CF6" Offset="0.421"/>
-                            <GradientStop Color="#0B8B5CF6" Offset="0.474"/>
-                            <GradientStop Color="#088B5CF6" Offset="0.526"/>
-                            <GradientStop Color="#068B5CF6" Offset="0.579"/>
-                            <GradientStop Color="#048B5CF6" Offset="0.632"/>
-                            <GradientStop Color="#038B5CF6" Offset="0.684"/>
-                            <GradientStop Color="#028B5CF6" Offset="0.737"/>
-                            <GradientStop Color="#018B5CF6" Offset="0.789"/>
-                            <GradientStop Color="#018B5CF6" Offset="0.842"/>
-                            <GradientStop Color="#008B5CF6" Offset="0.895"/>
-                            <GradientStop Color="#008B5CF6" Offset="0.947"/>
-                            <GradientStop Color="#008B5CF6" Offset="1.000"/>
-                        </RadialGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle x:Name="Aurora3" Opacity="0.3">
-                    <Rectangle.Fill>
-                        <RadialGradientBrush ColorInterpolationMode="ScRgbLinearInterpolation"
-                                             Center="0.9,0.8" GradientOrigin="0.9,0.8"
-                                             RadiusX="0.30" RadiusY="0.25">
-                            <GradientStop Color="#284F46E5" Offset="0.000"/>
-                            <GradientStop Color="#264F46E5" Offset="0.053"/>
-                            <GradientStop Color="#234F46E5" Offset="0.105"/>
-                            <GradientStop Color="#1F4F46E5" Offset="0.158"/>
-                            <GradientStop Color="#1C4F46E5" Offset="0.211"/>
-                            <GradientStop Color="#184F46E5" Offset="0.263"/>
-                            <GradientStop Color="#154F46E5" Offset="0.316"/>
-                            <GradientStop Color="#124F46E5" Offset="0.368"/>
-                            <GradientStop Color="#0F4F46E5" Offset="0.421"/>
-                            <GradientStop Color="#0C4F46E5" Offset="0.474"/>
-                            <GradientStop Color="#094F46E5" Offset="0.526"/>
-                            <GradientStop Color="#074F46E5" Offset="0.579"/>
-                            <GradientStop Color="#054F46E5" Offset="0.632"/>
-                            <GradientStop Color="#044F46E5" Offset="0.684"/>
-                            <GradientStop Color="#034F46E5" Offset="0.737"/>
-                            <GradientStop Color="#024F46E5" Offset="0.789"/>
-                            <GradientStop Color="#014F46E5" Offset="0.842"/>
-                            <GradientStop Color="#014F46E5" Offset="0.895"/>
-                            <GradientStop Color="#004F46E5" Offset="0.947"/>
-                            <GradientStop Color="#004F46E5" Offset="1.000"/>
-                        </RadialGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle IsHitTestVisible="False" Opacity="0.03"
-                           RenderOptions.BitmapScalingMode="NearestNeighbor">
-                    <Rectangle.Fill>
-                        <ImageBrush ImageSource="pack://application:,,,/Assets/noise.png"
-                                    TileMode="Tile" ViewportUnits="Absolute"
-                                    Viewport="0,0,512,512" Stretch="None"/>
-                    </Rectangle.Fill>
-                </Rectangle>
-            </Grid>
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        FontFamily="{StaticResource FontText}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        KeyDown="Window_KeyDown"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Window.Resources>
+        <Style x:Key="DonateIconTile" TargetType="Border">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{DynamicResource Nb_14FFFFFF}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DonateIcon" TargetType="Path">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Stroke" Value="{DynamicResource Nb_FFF4F4F5}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+        </Style>
+        <Style x:Key="DonateRowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        </Style>
+        <Style x:Key="DonateRowNote" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+        </Style>
+        <Style x:Key="DonateGroup" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Nb_08FFFFFF}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+    </Window.Resources>
 
-            <Grid Margin="28,28,28,20">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+    <Border x:Name="DonateCard" Background="{DynamicResource Nb_FF1E1E1E}" CornerRadius="20" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
+        <Grid x:Name="CardGrid">
+            <Grid Margin="24,20,24,20">
+            <StackPanel x:Name="ChoicePanel">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource DonateIconTile}" Background="{DynamicResource Nb_1FA1A1AA}" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <Viewbox Width="20" Height="20">
+                            <Path Data="{StaticResource LucideHeart}" Style="{StaticResource DonateIcon}" Stroke="{DynamicResource Nb_FFA1A1AA}"/>
+                        </Viewbox>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Поддержать разработку" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushTextPrimary}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ChoiceHint" Margin="0,6,0,0" FontSize="13" Foreground="{StaticResource BrushTextSecondary}"
+                                   TextWrapping="Wrap" LineHeight="19"
+                                   Text="Все пожертвования идут напрямую российскому разработчику из Перми. Выберите удобный способ."/>
+                    </StackPanel>
+                </Grid>
 
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-                    <Path Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"
-                          VerticalAlignment="Center" Fill="#e05c5c"
-                          Data="M12,21 L10.55,19.7 C5.4,15.0 2,12.0 2,8.5 C2,5.4 4.42,3 7.5,3 C9.24,3 10.91,3.81 12,5.09 C13.09,3.81 14.76,3 16.5,3 C19.58,3 22,5.4 22,8.5 C22,12.0 18.6,15.0 13.45,19.7 Z"/>
-                    <TextBlock Text="Поддержать разработку" FontSize="16" FontWeight="SemiBold"
-                               Foreground="#f0f0f0" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource DonateGroup}" Margin="0,20,0,0">
+                    <StackPanel>
+                        <Button x:Name="SbpBtn" Style="{StaticResource FaqRowButton}" Click="SbpBtn_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource DonateIconTile}" Margin="0,0,12,0">
+                                    <Viewbox Width="18" Height="18">
+                                        <Path Data="{StaticResource LucideSmartphone}" Style="{StaticResource DonateIcon}"/>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="СБП" Style="{StaticResource DonateRowTitle}"/>
+                                    <TextBlock Text="Перевод по номеру телефона из любого банка" Style="{StaticResource DonateRowNote}"/>
+                                </StackPanel>
+                                <Viewbox Grid.Column="2" Style="{StaticResource RowChevron}">
+                                    <Viewbox.RenderTransform><TranslateTransform/></Viewbox.RenderTransform>
+                                    <Path Data="{StaticResource LucideChevronRight}" Style="{StaticResource DonateIcon}" Stroke="{DynamicResource Nb_FFA1A1AA}"/>
+                                </Viewbox>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="TonBtn" Style="{StaticResource FaqRowButton}" Click="TonBtn_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource DonateIconTile}" Margin="0,0,12,0">
+                                    <Viewbox Width="18" Height="18">
+                                        <Path Data="{StaticResource LucideGem}" Style="{StaticResource DonateIcon}"/>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="TON" Style="{StaticResource DonateRowTitle}"/>
+                                    <TextBlock Text="Криптовалюта, откроется Tonkeeper" Style="{StaticResource DonateRowNote}"/>
+                                </StackPanel>
+                                <Viewbox Grid.Column="2" Width="14" Height="14" Margin="6,0,2,0" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource LucideExternalLink}" Style="{StaticResource DonateIcon}" Stroke="{DynamicResource Nb_FFA1A1AA}"/>
+                                </Viewbox>
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="CloseBtn" Margin="0,16,0,0" HorizontalAlignment="Right"
+                        Style="{StaticResource OutlinePillButton}" Click="CloseBtn_Click">
+                    <TextBlock Text="Закрыть"/>
+                </Button>
+            </StackPanel>
+
+            <StackPanel x:Name="SbpPanel" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource DonateIconTile}" Background="{DynamicResource Nb_1FA1A1AA}" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <Viewbox Width="20" Height="20">
+                            <Path Data="{StaticResource LucideSmartphone}" Style="{StaticResource DonateIcon}" Stroke="{DynamicResource Nb_FFA1A1AA}"/>
+                        </Viewbox>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Перевод по СБП" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushTextPrimary}"/>
+                        <TextBlock x:Name="SbpHint" Margin="0,6,0,0" FontSize="13" Foreground="{StaticResource BrushTextSecondary}"
+                                   TextWrapping="Wrap" LineHeight="19"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="SbpDetails" Style="{StaticResource DonateGroup}" Margin="0,20,0,0">
+                    <StackPanel>
+                        <Grid Margin="10,8,6,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource DonateIconTile}" Margin="0,0,12,0">
+                                <Viewbox Width="18" Height="18">
+                                    <Path Data="{StaticResource LucideSmartphone}" Style="{StaticResource DonateIcon}"/>
+                                </Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Номер телефона" Style="{StaticResource DonateRowNote}" Margin="0"/>
+                                <TextBlock x:Name="SbpPhoneText" FontSize="15" FontWeight="SemiBold" Margin="0,1,0,0"
+                                           FontFamily="{StaticResource FontMono}" Foreground="{StaticResource BrushTextPrimary}"/>
+                            </StackPanel>
+                            <Button x:Name="CopyPhoneBtn" Grid.Column="2" Style="{StaticResource IconButton}"
+                                    Width="28" Height="28" ToolTip="Скопировать номер" Click="CopyPhoneBtn_Click">
+                                <Viewbox Width="15" Height="15">
+                                    <Path x:Name="CopyPhoneIcon" Data="{StaticResource LucideCopy}" Style="{StaticResource DonateIcon}"/>
+                                </Viewbox>
+                            </Button>
+                        </Grid>
+                        <Border Height="1" Background="{StaticResource BrushBorder}" Margin="10,0"/>
+                        <Grid Margin="10,8,6,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource DonateIconTile}" Margin="0,0,12,0">
+                                <Viewbox Width="18" Height="18">
+                                    <Path Data="{StaticResource LucideLandmark}" Style="{StaticResource DonateIcon}"/>
+                                </Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Банк получателя" Style="{StaticResource DonateRowNote}" Margin="0"/>
+                                <TextBlock x:Name="SbpBankText" FontSize="15" FontWeight="SemiBold" Margin="0,1,0,0"
+                                           Foreground="{StaticResource BrushTextPrimary}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+
+                <Grid x:Name="SbpQrBlock" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="112" Height="112" CornerRadius="16" Background="White" Padding="8">
+                        <Viewbox>
+                            <Path Width="33" Height="33" Fill="Black" RenderOptions.EdgeMode="Aliased"
+                                  Data="M0,0h7v1h-7zM9,0h4v1h-4zM14,0h1v1h-1zM17,0h1v1h-1zM19,0h1v1h-1zM21,0h3v1h-3zM26,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h1v1h-1zM13,1h1v1h-1zM15,1h2v1h-2zM19,1h1v1h-1zM23,1h1v1h-1zM26,1h1v1h-1zM32,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h4v1h-4zM14,2h1v1h-1zM19,2h2v1h-2zM26,2h1v1h-1zM28,2h3v1h-3zM32,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM9,3h3v1h-3zM13,3h1v1h-1zM15,3h1v1h-1zM18,3h2v1h-2zM21,3h3v1h-3zM26,3h1v1h-1zM28,3h3v1h-3zM32,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM8,4h1v1h-1zM11,4h2v1h-2zM14,4h1v1h-1zM16,4h1v1h-1zM18,4h1v1h-1zM21,4h1v1h-1zM23,4h1v1h-1zM26,4h1v1h-1zM28,4h3v1h-3zM32,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM9,5h3v1h-3zM13,5h9v1h-9zM23,5h1v1h-1zM26,5h1v1h-1zM32,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h7v1h-7zM9,7h2v1h-2zM12,7h3v1h-3zM17,7h2v1h-2zM20,7h3v1h-3zM0,8h1v1h-1zM2,8h1v1h-1zM4,8h1v1h-1zM6,8h1v1h-1zM9,8h1v1h-1zM11,8h1v1h-1zM16,8h3v1h-3zM21,8h1v1h-1zM28,8h1v1h-1zM31,8h1v1h-1zM1,9h1v1h-1zM3,9h2v1h-2zM7,9h4v1h-4zM16,9h1v1h-1zM20,9h2v1h-2zM24,9h4v1h-4zM31,9h2v1h-2zM0,10h2v1h-2zM6,10h1v1h-1zM8,10h2v1h-2zM13,10h1v1h-1zM17,10h2v1h-2zM20,10h2v1h-2zM24,10h2v1h-2zM27,10h1v1h-1zM30,10h3v1h-3zM2,11h2v1h-2zM5,11h1v1h-1zM7,11h1v1h-1zM9,11h2v1h-2zM16,11h3v1h-3zM20,11h2v1h-2zM24,11h3v1h-3zM28,11h1v1h-1zM31,11h1v1h-1zM0,12h1v1h-1zM4,12h1v1h-1zM6,12h2v1h-2zM9,12h1v1h-1zM11,12h1v1h-1zM15,12h1v1h-1zM19,12h2v1h-2zM23,12h1v1h-1zM25,12h2v1h-2zM29,12h1v1h-1zM31,12h2v1h-2zM0,13h1v1h-1zM7,13h2v1h-2zM10,13h2v1h-2zM13,13h1v1h-1zM20,13h1v1h-1zM23,13h2v1h-2zM27,13h1v1h-1zM30,13h1v1h-1zM32,13h1v1h-1zM0,14h1v1h-1zM3,14h1v1h-1zM6,14h2v1h-2zM10,14h2v1h-2zM13,14h2v1h-2zM17,14h1v1h-1zM20,14h2v1h-2zM25,14h1v1h-1zM27,14h1v1h-1zM29,14h4v1h-4zM0,15h2v1h-2zM4,15h2v1h-2zM8,15h1v1h-1zM11,15h2v1h-2zM15,15h1v1h-1zM17,15h2v1h-2zM21,15h1v1h-1zM24,15h1v1h-1zM26,15h2v1h-2zM31,15h1v1h-1zM0,16h1v1h-1zM2,16h1v1h-1zM5,16h3v1h-3zM12,16h1v1h-1zM14,16h2v1h-2zM17,16h1v1h-1zM20,16h2v1h-2zM24,16h3v1h-3zM29,16h1v1h-1zM0,17h3v1h-3zM7,17h3v1h-3zM13,17h6v1h-6zM26,17h2v1h-2zM31,17h1v1h-1zM0,18h1v1h-1zM4,18h8v1h-8zM14,18h1v1h-1zM16,18h1v1h-1zM20,18h3v1h-3zM26,18h1v1h-1zM30,18h3v1h-3zM2,19h3v1h-3zM11,19h2v1h-2zM14,19h1v1h-1zM17,19h1v1h-1zM20,19h2v1h-2zM24,19h1v1h-1zM26,19h3v1h-3zM31,19h1v1h-1zM0,20h2v1h-2zM4,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h1v1h-1zM17,20h2v1h-2zM20,20h1v1h-1zM25,20h2v1h-2zM29,20h1v1h-1zM32,20h1v1h-1zM1,21h1v1h-1zM3,21h1v1h-1zM5,21h1v1h-1zM8,21h1v1h-1zM11,21h1v1h-1zM14,21h1v1h-1zM17,21h2v1h-2zM20,21h1v1h-1zM23,21h3v1h-3zM31,21h2v1h-2zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM10,22h1v1h-1zM12,22h2v1h-2zM16,22h3v1h-3zM21,22h2v1h-2zM25,22h2v1h-2zM29,22h4v1h-4zM1,23h2v1h-2zM4,23h2v1h-2zM10,23h1v1h-1zM13,23h5v1h-5zM20,23h4v1h-4zM26,23h1v1h-1zM31,23h1v1h-1zM0,24h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM6,24h1v1h-1zM9,24h2v1h-2zM12,24h2v1h-2zM17,24h1v1h-1zM19,24h3v1h-3zM23,24h7v1h-7zM31,24h1v1h-1zM8,25h4v1h-4zM13,25h2v1h-2zM16,25h2v1h-2zM20,25h1v1h-1zM24,25h1v1h-1zM28,25h2v1h-2zM32,25h1v1h-1zM0,26h7v1h-7zM10,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM17,26h2v1h-2zM20,26h2v1h-2zM23,26h2v1h-2zM26,26h1v1h-1zM28,26h1v1h-1zM30,26h3v1h-3zM0,27h1v1h-1zM6,27h1v1h-1zM10,27h2v1h-2zM13,27h2v1h-2zM16,27h3v1h-3zM20,27h3v1h-3zM24,27h1v1h-1zM28,27h1v1h-1zM31,27h1v1h-1zM0,28h1v1h-1zM2,28h3v1h-3zM6,28h1v1h-1zM8,28h1v1h-1zM11,28h3v1h-3zM15,28h1v1h-1zM17,28h2v1h-2zM20,28h1v1h-1zM24,28h6v1h-6zM31,28h1v1h-1zM0,29h1v1h-1zM2,29h3v1h-3zM6,29h1v1h-1zM10,29h2v1h-2zM18,29h1v1h-1zM24,29h1v1h-1zM28,29h2v1h-2zM32,29h1v1h-1zM0,30h1v1h-1zM2,30h3v1h-3zM6,30h1v1h-1zM8,30h7v1h-7zM16,30h1v1h-1zM20,30h2v1h-2zM23,30h3v1h-3zM28,30h1v1h-1zM30,30h1v1h-1zM32,30h1v1h-1zM0,31h1v1h-1zM6,31h1v1h-1zM9,31h2v1h-2zM12,31h1v1h-1zM15,31h1v1h-1zM17,31h2v1h-2zM20,31h6v1h-6zM28,31h1v1h-1zM31,31h1v1h-1zM0,32h7v1h-7zM8,32h1v1h-1zM10,32h1v1h-1zM12,32h2v1h-2zM16,32h6v1h-6zM23,32h3v1h-3zM28,32h2v1h-2zM31,32h2v1h-2z"/>
+                        </Viewbox>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="QR-код Т-Банка" Style="{StaticResource DonateRowTitle}"/>
+                        <TextBlock Style="{StaticResource DonateRowNote}" LineHeight="18" Margin="0,4,0,0"
+                                   Text="Наведите камеру телефона: откроется страница перевода. Сумму, например 1000&#160;₽, впишите сами."/>
+                    </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0" HorizontalAlignment="Right">
+                    <Button x:Name="OpenTbankBtn" Style="{StaticResource PillButton}" MinWidth="112" Margin="0,0,8,0"
+                            Click="OpenTbankBtn_Click">
+                        <TextBlock Text="Открыть ссылку Т-Банка"/>
+                    </Button>
+                    <Button x:Name="BackBtn" Style="{StaticResource OutlinePillButton}" Click="BackBtn_Click">
+                        <TextBlock Text="Назад"/>
+                    </Button>
                 </StackPanel>
-
-                <TextBlock Grid.Row="1" TextWrapping="Wrap" FontSize="13" Foreground="#f0f0f0"
-                           LineHeight="22" Margin="0,0,0,24">
-                    <Run>Все пожертвования идут напрямую российскому разработчику из города Пермь.</Run>
-                    <Run>Авторизация и оплата происходят на официальном и безопасном сайте Т-Банка. Даже если у вас банк другого плательщика, вы всё равно сможете совершить перевод через СБП.</Run>
-                </TextBlock>
-
-                <Button Grid.Row="2" x:Name="TonBtn" Height="52" Margin="0,8,0,10"
-                        Background="#0088CC" BorderThickness="0" Cursor="Hand" Click="TonBtn_Click">
-                    <Button.Resources>
-                        <Storyboard x:Key="HoverIn">
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.12"/>
-                        </Storyboard>
-                        <Storyboard x:Key="HoverOut">
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.12"/>
-                        </Storyboard>
-                    </Button.Resources>
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
-                                            <Border.Effect>
-                                                <DropShadowEffect Color="#0088CC" BlurRadius="16" ShadowDepth="0" Opacity="0.3"/>
-                                            </Border.Effect>
-                                            <StackPanel Orientation="Horizontal"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Path Width="20" Height="20" Stretch="Uniform" Fill="White" Margin="0,0,10,0"
-                                                      Data="m20.661 7.22l-7.846 12.494a1.06 1.06 0 0 1-1.794-.006L3.328 7.214A2.2 2.2 0 0 1 3 6.05a2.29 2.29 0 0 1 2.324-2.255h13.362C19.963 3.794 21 4.8 21 6.044c0 .413-.116.82-.339 1.175M5.218 6.8l5.723 8.826V5.912H5.816c-.592 0-.857.392-.598.89m7.84 8.826L18.783 6.8c.265-.497-.006-.89-.599-.89H13.06z"/>
-                                                <TextBlock Text="Донат через TON" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#0077BB"/>
-                                            </Trigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard Storyboard="{StaticResource HoverIn}"/>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <BeginStoryboard Storyboard="{StaticResource HoverOut}"/>
-                                                </Trigger.ExitActions>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Grid.Row="3" x:Name="SbpBtn" Height="52" Margin="0,0,0,16"
-                        Background="#FF6B00" BorderThickness="0" Cursor="Hand" Click="SbpBtn_Click">
-                    <Button.Resources>
-                        <Storyboard x:Key="HoverIn">
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0.8" Duration="0:0:0.12"/>
-                        </Storyboard>
-                        <Storyboard x:Key="HoverOut">
-                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1.0" Duration="0:0:0.12"/>
-                        </Storyboard>
-                    </Button.Resources>
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
-                                            <Border.Effect>
-                                                <DropShadowEffect Color="#FF6B00" BlurRadius="16" ShadowDepth="0" Opacity="0.3"/>
-                                            </Border.Effect>
-                                            <StackPanel Orientation="Horizontal"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Path Width="20" Height="20" Stretch="Uniform" Fill="White" Margin="0,0,10,0">
-                                                    <Path.Data>
-                                                        <GeometryGroup>
-                                                            <PathGeometry Figures="M0 26.12l14.532 25.975v15.844L.017 93.863 0 26.12z"/>
-                                                            <PathGeometry Figures="M55.797 42.643l13.617-8.346 27.868-.026-41.485 25.414V42.643z"/>
-                                                            <PathGeometry Figures="M55.72 25.967l.077 34.39-14.566-8.95V0l14.49 25.967z"/>
-                                                            <PathGeometry Figures="M97.282 34.271l-27.869.026-13.693-8.33L41.231 0l56.05 34.271z"/>
-                                                            <PathGeometry Figures="M55.797 94.007V77.322l-14.566-8.78.008 51.458 14.558-25.993z"/>
-                                                            <PathGeometry Figures="M69.38 85.737L14.531 52.095 0 26.12l97.223 59.583-27.844.034z"/>
-                                                            <PathGeometry Figures="M41.24 120l14.556-25.993 13.583-8.27 27.843-.034L41.24 120z"/>
-                                                            <PathGeometry Figures="M.017 93.863l41.333-25.32-13.896-8.526-12.922 7.922L.017 93.863z"/>
-                                                        </GeometryGroup>
-                                                    </Path.Data>
-                                                </Path>
-                                                <TextBlock Text="Донат через СБП" FontSize="14" Foreground="White" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#E05E00"/>
-                                            </Trigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard Storyboard="{StaticResource HoverIn}"/>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <BeginStoryboard Storyboard="{StaticResource HoverOut}"/>
-                                                </Trigger.ExitActions>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
-
-                <Button Grid.Row="4" x:Name="CloseBtn" Content="Закрыть"
-                        Width="100" Height="34" HorizontalAlignment="Right"
-                        Background="Transparent" Foreground="#888888"
-                        BorderBrush="#333333" BorderThickness="1"
-                        Cursor="Hand" Click="CloseBtn_Click">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}"
-                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                CornerRadius="8">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#252525"/>
-                                                <Setter Property="Foreground" Value="#cccccc"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
+            </StackPanel>
             </Grid>
         </Grid>
     </Border>
