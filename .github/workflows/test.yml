@@ -6,12 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: 8.0.x
       - name: Restore
@@ -25,4 +31,4 @@ jobs:
         run: .\tests\NetFix.Tests\bin\x64\Debug\net8.0-windows\NetFix.Tests.exe
       - name: Diff check
         shell: pwsh
-        run: git diff --check
+        run: git diff --check origin/main...HEAD
