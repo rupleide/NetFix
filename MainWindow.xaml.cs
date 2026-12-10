@@ -8603,12 +8603,9 @@ public partial class MainWindow : Window
             const string ffmpegRepo = "BtbN/FFmpeg-Builds";
             const string ffmpegTag = "autobuild-2026-12-09-12-43";
             const string ffmpegAsset = "ffmpeg-N-129746-g840e827cc0-win64-gpl.zip";
+            const string expectedSha256 = "f1bfd24b6396e5a0ca00d2eb6740aee2d742a63dd10b7e96eb193be449bb2d78";
             const long maxFfmpegDownloadBytes = 512L * 1024 * 1024;
             string url = $"https://github.com/{ffmpegRepo}/releases/download/{ffmpegTag}/{ffmpegAsset}";
-
-            string? expectedSha256 = await UpdateService.TryResolveReleaseAssetSha256Async(ffmpegRepo, ffmpegTag, ffmpegAsset);
-            if (string.IsNullOrEmpty(expectedSha256))
-                throw new InvalidOperationException("GitHub не вернул SHA-256 checksum FFmpeg.");
 
             using var http = new System.Net.Http.HttpClient();
             http.Timeout = TimeSpan.FromMinutes(5);
