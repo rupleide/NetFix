@@ -40,6 +40,7 @@ public static partial class CloudDiskDownloader
                 try
                 {
                     progress.Report(0);
+                    if (File.Exists(temp)) File.Delete(temp);
                     string url = await resolve(cancellationToken);
                     await DownloadAsync(url, temp, maxBytes, progress, cancellationToken);
                     return await Task.Run(() => install(temp), cancellationToken);
@@ -117,7 +118,7 @@ public static partial class CloudDiskDownloader
             if (total > maxBytes) throw new InvalidOperationException("архив слишком большой");
 
             await using var source = await response.Content.ReadAsStreamAsync(cancellationToken);
-            await using var file = File.Create(target);
+            await using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             var buffer = new byte[CopyBufferSize];
             long received = 0;
             int read;
