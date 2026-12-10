@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using NetFix.Models;
 
@@ -192,8 +193,7 @@ public static class DnsManagerService
             {
                 psCommand = $"Set-DnsClientServerAddress -InterfaceAlias '{interfaceName}' -ResetServerAddresses";
                 string regPath = $"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\InterfaceSpecificParameters\\{interfaceId}";
-                psCommand += $"; if (Test-Path '{regPath}\\DohInterfaceSettings') {{ Remove-Item -Path '{regPath}\\DohInterfaceSettings' -Recurse -Force }}" +
-                             $"; Clear-DnsClientCache";
+                psCommand += $"; if (Test-Path '{regPath}\\DohInterfaceSettings') {{ Remove-Item -Path '{regPath}\\DohInterfaceSettings' -Recurse -Force }}";
             }
             else
             {
@@ -213,8 +213,6 @@ public static class DnsManagerService
                     }
                     psCommand += " }";
                 }
-
-                psCommand += $"; Clear-DnsClientCache";
             }
 
             psCommand = "$ErrorActionPreference = 'Stop'; " + psCommand;
@@ -243,7 +241,9 @@ public static class DnsManagerService
                 await stdout;
                 if (process.ExitCode != 0 && errors.Length > 0)
                     Console.WriteLine($"Смена DNS: {errors.Trim()}");
-                return process.ExitCode == 0;
+                bool succeeded = process.ExitCode == 0;
+                if (succeeded) FlushDnsCache();
+                return succeeded;
             }
             return false;
         }
@@ -252,6 +252,16 @@ public static class DnsManagerService
             return false;
         }
     }
+
+    internal static bool FlushDnsCache()
+    {
+        try { return DnsFlushResolverCache(); }
+        catch { return false; }
+    }
+
+    [DllImport("dnsapi.dll", EntryPoint = "DnsFlushResolverCache")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DnsFlushResolverCache();
 
     internal static bool ValidateDnsConfiguration(IReadOnlyList<string> addressList, string? dohTemplate, out string error)
     {

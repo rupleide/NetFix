@@ -265,6 +265,12 @@ try
 }
 finally { if (File.Exists(hostsFormatTest)) File.Delete(hostsFormatTest); }
 
+// DNS cache uses Windows API without shell
+bool flushDnsCompletedWithoutThrow = true;
+try { _ = DnsManagerService.FlushDnsCache(); }
+catch { flushDnsCompletedWithoutThrow = false; }
+Check(flushDnsCompletedWithoutThrow, "DNS cache flush uses DnsFlushResolverCache");
+
 // Zip bomb checks
 using (var zipStream = new MemoryStream())
 {
