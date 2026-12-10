@@ -18,6 +18,7 @@ public static class DnsServiceCheckService
         new("Gemini", "gemini.google.com")
     ];
 
+    private const int MaxDnsResponseBytes = 65_536;
     private static readonly TimeSpan ResolveTimeout = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ServiceTimeout = TimeSpan.FromSeconds(10);
 
@@ -147,8 +148,17 @@ public static class DnsServiceCheckService
             using var response = await http.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode) return null;
             if (response.RequestMessage?.RequestUri?.Scheme != Uri.UriSchemeHttps) return null;
-            var bytes = await response.Content.ReadAsByteArrayAsync(ct);
-            return ParseAnswer(bytes, txId);
+            if (response.Content.Headers.ContentLength > MaxDnsResponseBytes) return null;
+            await using var source = await response.Content.ReadAsStreamAsync(ct);
+            using var output = new MemoryStream();
+            var chunk = new byte[8192];
+            int read;
+            while ((read = await source.ReadAsync(chunk, ct)) > 0)
+            {
+                if (output.Length + read > MaxDnsResponseBytes) return null;
+                output.Write(chunk, 0, read);
+            }
+            return ParseAnswer(output.ToArray(), txId);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
