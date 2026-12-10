@@ -8601,8 +8601,8 @@ public partial class MainWindow : Window
             var ffmpegExe = Path.Combine(ffmpegDir, "ffmpeg.exe");
 
             const string ffmpegRepo = "BtbN/FFmpeg-Builds";
-            const string ffmpegTag = "latest";
-            const string ffmpegAsset = "ffmpeg-master-latest-win64-gpl.zip";
+            const string ffmpegTag = "autobuild-2026-12-09-12-43";
+            const string ffmpegAsset = "ffmpeg-N-129746-g840e827cc0-win64-gpl.zip";
             const long maxFfmpegDownloadBytes = 512L * 1024 * 1024;
             string url = $"https://github.com/{ffmpegRepo}/releases/download/{ffmpegTag}/{ffmpegAsset}";
 
