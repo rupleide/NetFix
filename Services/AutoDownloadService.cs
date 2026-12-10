@@ -129,9 +129,7 @@ public static class AutoDownloadService
             }
 
             var settings = SettingsService.Load();
-            var exePath = !string.IsNullOrEmpty(settings.TgWsProxyPath) && File.Exists(settings.TgWsProxyPath)
-                ? settings.TgWsProxyPath
-                : Path.Combine(ZapretPaths.RootV1, "TgWsProxy.exe");
+            var exePath = GetTgWsProxyUpdateTarget();
             var dir = Path.GetDirectoryName(exePath) ?? ZapretPaths.RootV1;
             Directory.CreateDirectory(dir);
 
@@ -145,21 +143,17 @@ public static class AutoDownloadService
                 return false;
             }
 
-            var processNames = new[] { "TgWsProxy", Path.GetFileNameWithoutExtension(exePath) }.Distinct(StringComparer.OrdinalIgnoreCase);
             bool wasRunning = false;
-            foreach (var name in processNames)
+            foreach (var process in System.Diagnostics.Process.GetProcessesByName("TgWsProxy"))
             {
-                foreach (var process in System.Diagnostics.Process.GetProcessesByName(name))
+                wasRunning = true;
+                try
                 {
-                    wasRunning = true;
-                    try
-                    {
-                        process.Kill(true);
-                        if (!process.WaitForExit(3000)) onLog($"TgWsProxy (PID {process.Id}) не завершился за 3 секунды");
-                    }
-                    catch (Exception ex) { onLog($"TgWsProxy не завершён: {ex.Message}"); }
-                    finally { process.Dispose(); }
+                    process.Kill(true);
+                    if (!process.WaitForExit(3000)) onLog($"TgWsProxy (PID {process.Id}) не завершился за 3 секунды");
                 }
+                catch (Exception ex) { onLog($"TgWsProxy не завершён: {ex.Message}"); }
+                finally { process.Dispose(); }
             }
 
             var versionFile = Path.Combine(dir, "tgwsproxy_version.txt");
@@ -219,6 +213,9 @@ public static class AutoDownloadService
             return false;
         }
     }
+
+    internal static string GetTgWsProxyUpdateTarget() =>
+        Path.Combine(ZapretPaths.RootV1, "TgWsProxy.exe");
 
     private static bool HasExecutableHeader(string path)
     {

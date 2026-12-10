@@ -154,7 +154,8 @@ public static class ModActivator
                 return (false, "Системный файл hosts не найден.");
             }
 
-            BackupService.CreateLightIfChanged("Перед применением hosts-модов");
+            if (BackupService.CreateLightIfChanged("Перед применением hosts-модов") is null)
+                return (false, "Не удалось создать резервную копию hosts; изменения не применены.");
 
             var currentLines = File.ReadAllLines(hostsPath).ToList();
 
@@ -174,7 +175,7 @@ public static class ModActivator
 
                 foreach (var mod in activeHosts)
                 {
-                    currentLines.Add($"# [{mod.Name}]");
+                    currentLines.Add($"# [{SingleLine(mod.Name)}]");
                     var listFile = ModScanner.FindListFile(mod);
                     if (listFile != null && File.Exists(listFile))
                     {
@@ -182,7 +183,9 @@ public static class ModActivator
                         foreach (var line in lines)
                         {
                             var trimmed = line.Trim();
-                            if (trimmed.Length > 0)
+                            if (trimmed.Length > 0
+                                && !IsMarkerLine(trimmed, HostsModsStart)
+                                && !IsMarkerLine(trimmed, HostsModsEnd))
                             {
                                 currentLines.Add(trimmed);
                             }
@@ -193,7 +196,7 @@ public static class ModActivator
                 currentLines.Add("# --- NETFIX HOSTS MODS END ---");
             }
 
-            File.WriteAllLines(hostsPath, currentLines);
+            WriteAllLinesAtomic(hostsPath, currentLines);
             ZapretOptionsService.FlushDnsCache();
             return (true, null);
         }
@@ -206,15 +209,15 @@ public static class ModActivator
     private const string HostsModsStart = "# --- NETFIX HOSTS MODS START ---";
     private const string HostsModsEnd = "# --- NETFIX HOSTS MODS END ---";
 
-    private static void RemoveHostsModBlocks(List<string> lines)
+    internal static void RemoveHostsModBlocks(List<string> lines)
     {
         while (true)
         {
-            int start = lines.FindIndex(l => l.Contains(HostsModsStart));
+            int start = lines.FindIndex(l => IsMarkerLine(l, HostsModsStart));
             if (start < 0) break;
-            int end = lines.FindIndex(start, l => l.Contains(HostsModsEnd));
-            int stop = end >= 0 ? end : lines.Count - 1;
-            lines.RemoveRange(start, stop - start + 1);
+            int end = lines.FindIndex(start, l => IsMarkerLine(l, HostsModsEnd));
+            if (end < 0) break;
+            lines.RemoveRange(start, end - start + 1);
             while (start > 0 && start <= lines.Count && string.IsNullOrWhiteSpace(lines[start - 1])
                    && (start == lines.Count || string.IsNullOrWhiteSpace(lines[start])))
             {
@@ -222,6 +225,26 @@ public static class ModActivator
                 start--;
             }
         }
-        lines.RemoveAll(l => l.Contains(HostsModsEnd));
+    }
+
+    private static bool IsMarkerLine(string line, string marker) =>
+        line.Trim().Equals(marker, StringComparison.Ordinal);
+
+    internal static string SingleLine(string value) =>
+        value.Replace("\r", " ").Replace("\n", " ").Replace("\0", "");
+
+    private static void WriteAllLinesAtomic(string path, List<string> lines)
+    {
+        var directory = Path.GetDirectoryName(path);
+        var temp = Path.Combine(directory ?? ".", Path.GetFileName(path) + ".netfix-" + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            File.WriteAllLines(temp, lines);
+            File.Replace(temp, path, null, ignoreMetadataErrors: true);
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+        }
     }
 }

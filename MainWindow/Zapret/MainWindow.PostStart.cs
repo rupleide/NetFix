@@ -55,14 +55,19 @@ public partial class MainWindow
         switch (step.Kind)
         {
             case NetFix.Models.ScenarioStepKind.OpenSite:
+                if (!SecurityGuards.IsSafeHttpUrl(step.Target))
+                {
+                    AppendLog($"Не открыто: «{step.Title}», разрешены только http/https адреса.", "warn");
+                    break;
+                }
                 AppendLog($"Открываю «{step.Title}»", "info");
                 LaunchAsUser(step.Target);
                 break;
 
             case NetFix.Models.ScenarioStepKind.OpenProgram:
-                if (!File.Exists(step.Target))
+                if (!SecurityGuards.IsAllowedProgramTarget(step.Target) || !File.Exists(step.Target))
                 {
-                    AppendLog($"Не открыто: «{step.Title}», файл не найден.", "warn");
+                    AppendLog($"Не открыто: «{step.Title}», файл не найден или тип не разрешён.", "warn");
                     break;
                 }
                 AppendLog($"Открываю «{step.Title}»", "info");
@@ -100,7 +105,13 @@ public partial class MainWindow
 
     private void CloseProgramByName(NetFix.Models.PostStartAction step)
     {
-        var processes = System.Diagnostics.Process.GetProcessesByName(step.Target);
+        if (!SecurityGuards.IsSafeProcessName(step.Target))
+        {
+            AppendLog($"Не закрыто: «{step.Title}», имя процесса запрещено.", "warn");
+            return;
+        }
+
+        var processes = System.Diagnostics.Process.GetProcessesByName(step.Target.Trim());
         if (processes.Length == 0)
         {
             AppendLog($"«{step.Title}» не запущен", "info");

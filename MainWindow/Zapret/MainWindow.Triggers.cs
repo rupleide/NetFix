@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using NetFix.Services;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -31,12 +32,14 @@ public partial class MainWindow
         string? started = null;
         foreach (var program in watched)
         {
-            var processes = Process.GetProcessesByName(program.Target);
+            if (!SecurityGuards.CanQueryProcessName(program.Target)) continue;
+            var target = program.Target.Trim();
+            var processes = Process.GetProcessesByName(target);
             bool running = processes.Length > 0;
             foreach (var process in processes) process.Dispose();
 
-            if (_watchedRunning.TryGetValue(program.Target, out bool was) && !was && running) started ??= program.Title;
-            _watchedRunning[program.Target] = running;
+            if (_watchedRunning.TryGetValue(target, out bool was) && !was && running) started ??= program.Title;
+            _watchedRunning[target] = running;
         }
 
         if (started is null) return;

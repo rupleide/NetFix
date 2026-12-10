@@ -653,8 +653,8 @@ public class ZapretConfigService
                 return false;
             }
 
-            var configPath = Path.Combine(zapretDir, configName);
-            if (!File.Exists(configPath))
+            var configPath = ResolveZapretConfigPath(zapretDir, configName);
+            if (configPath is null || !File.Exists(configPath))
             {
                 LastApplyError = $"Конфиг {configName} не найден в {zapretDir}. Возможно, после обновления он переименован, выберите конфиг заново.";
                 return false;
@@ -706,6 +706,26 @@ public class ZapretConfigService
             LastApplyError = $"Ошибка запуска Zapret: {ex.Message}";
             return false;
         }
+    }
+
+    internal static string? ResolveZapretConfigPath(string zapretDir, string configName)
+    {
+        if (string.IsNullOrWhiteSpace(configName)
+            || Path.IsPathRooted(configName)
+            || Path.GetFileName(configName) != configName
+            || !configName.EndsWith(".bat", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        var root = Path.GetFullPath(zapretDir);
+        var fullPath = Path.GetFullPath(Path.Combine(root, configName));
+        var rootWithSeparator = root.EndsWith(Path.DirectorySeparatorChar)
+            ? root
+            : root + Path.DirectorySeparatorChar;
+
+        if (!fullPath.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return fullPath;
     }
 
     private static async Task<string> ParseConfigArgsV2Async(string configPath, string zapretDir)

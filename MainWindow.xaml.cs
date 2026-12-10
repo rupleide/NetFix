@@ -8599,13 +8599,28 @@ public partial class MainWindow : Window
             var zipPath = Path.Combine(ffmpegDir, "ffmpeg.zip");
             var ffmpegExe = Path.Combine(ffmpegDir, "ffmpeg.exe");
 
-            const string url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip";
+            const string ffmpegRepo = "BtbN/FFmpeg-Builds";
+            const string ffmpegTag = "latest";
+            const string ffmpegAsset = "ffmpeg-master-latest-win64-gpl.zip";
+            const long maxFfmpegDownloadBytes = 512L * 1024 * 1024;
+            string url = $"https://github.com/{ffmpegRepo}/releases/download/{ffmpegTag}/{ffmpegAsset}";
+
+            string? expectedSha256 = await UpdateService.TryResolveReleaseAssetSha256Async(ffmpegRepo, ffmpegTag, ffmpegAsset);
+            if (string.IsNullOrEmpty(expectedSha256))
+                throw new InvalidOperationException("GitHub не вернул SHA-256 checksum FFmpeg.");
 
             using var http = new System.Net.Http.HttpClient();
             http.Timeout = TimeSpan.FromMinutes(5);
             FfmpegBtnText.Text = "Скачиваем... (это может занять минуту)";
 
             var bytes = await http.GetByteArrayAsync(url);
+            if (bytes.Length > maxFfmpegDownloadBytes)
+                throw new InvalidOperationException("Файл FFmpeg слишком большой.");
+
+            string actualSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+            if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("SHA-256 checksum FFmpeg не совпадает.");
+
             await File.WriteAllBytesAsync(zipPath, bytes);
 
             FfmpegBtnText.Text = "Распаковываем...";

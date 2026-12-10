@@ -70,11 +70,10 @@ public static class DiagnosticsEngine
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSec));
             await tcp.ConnectAsync(ip, 443, cts.Token);
 
-            using var ssl = new SslStream(tcp.GetStream(), false, (_, _, _, _) => true);
+            using var ssl = new SslStream(tcp.GetStream(), false);
             await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
             {
                 TargetHost = sni,
-                RemoteCertificateValidationCallback = (_, _, _, _) => true,
             }, cts.Token);
             return "ok";
         }

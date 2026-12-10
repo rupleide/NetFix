@@ -160,6 +160,10 @@ public static class AppDataExportService
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 string temp = target + ".import";
                 entry.ExtractToFile(temp, overwrite: true);
+
+                if (string.Equals(Path.GetFullPath(target), Path.GetFullPath(Path.Combine(AppDataDir, "settings.json")), StringComparison.OrdinalIgnoreCase))
+                    SanitizeImportedSettingsFile(temp);
+
                 File.Move(temp, target, overwrite: true);
                 files++;
             }
@@ -317,6 +321,99 @@ public static class AppDataExportService
     {
         try { return new FileInfo(path).Length; }
         catch (IOException) { return 0; }
+    }
+
+    private static void SanitizeImportedSettingsFile(string path)
+    {
+        var json = File.ReadAllText(path);
+        File.WriteAllText(path, SanitizeImportedSettingsJson(json));
+    }
+
+    internal static string SanitizeImportedSettingsJson(string json)
+    {
+        if (System.Text.Json.Nodes.JsonNode.Parse(json) is not System.Text.Json.Nodes.JsonObject root)
+            throw new JsonException("Settings root must be a JSON object.");
+
+        SanitizeScenario(root, "postStartActions");
+        SanitizeScenario(root, "postStopActions");
+        root["autoStartPrograms"] = new System.Text.Json.Nodes.JsonArray();
+
+        // Machine-specific / executable-path fields are not imported from untrusted settings.
+        root["zapretPath"] = "";
+        root["tgWsProxyPath"] = "";
+        root["ffmpegPath"] = "";
+        root["quickLaunchTarget"] = "";
+        root["quickLaunchTitle"] = "";
+
+        if (root["customDnsServers"] is System.Text.Json.Nodes.JsonArray customDnsServers)
+        {
+            var keptDns = new List<System.Text.Json.Nodes.JsonObject>();
+            foreach (var item in customDnsServers.OfType<System.Text.Json.Nodes.JsonObject>())
+            {
+                string name = Text(item, "name");
+                string description = Text(item, "description");
+                string primary = Text(item, "primary");
+                string secondary = Text(item, "secondary");
+                string doh = Text(item, "dohTemplate");
+                if (doh.Length == 0) doh = Text(item, "doh");
+
+                if (name.Length is 0 or > 40 || description.Length > 140) continue;
+                if (!DnsCatalogService.IsSafeText(name) || !DnsCatalogService.IsSafeText(description)) continue;
+                if (!DnsCatalogService.IsIpAddress(primary)) continue;
+                if (secondary.Length > 0 && !DnsCatalogService.IsIpAddress(secondary)) continue;
+                if (doh.Length > 0 && !DnsCatalogService.IsValidDohTemplate(doh)) continue;
+                keptDns.Add(item.DeepClone() as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject());
+            }
+
+            customDnsServers.Clear();
+            foreach (var item in keptDns.Take(40)) customDnsServers.Add(item.DeepClone());
+        }
+
+        return root.ToJsonString(JsonOpts);
+    }
+
+    private static void SanitizeScenario(System.Text.Json.Nodes.JsonObject root, string name)
+    {
+        if (root[name] is not System.Text.Json.Nodes.JsonArray steps) return;
+
+        var kept = new List<System.Text.Json.Nodes.JsonObject>();
+        foreach (var step in steps.OfType<System.Text.Json.Nodes.JsonObject>())
+        {
+            string kindText = step.TryGetPropertyValue("kind", out var kindValue)
+                ? kindValue?.ToString().Trim() ?? ""
+                : "";
+            NetFix.Models.ScenarioStepKind kind;
+            bool parsedKind;
+            if (int.TryParse(kindText, out int numericKind))
+            {
+                kind = (NetFix.Models.ScenarioStepKind)numericKind;
+                parsedKind = Enum.IsDefined(typeof(NetFix.Models.ScenarioStepKind), numericKind);
+            }
+            else
+            {
+                parsedKind = Enum.TryParse(kindText, ignoreCase: true, out kind);
+            }
+            if (!parsedKind) continue;
+
+            if (kind is NetFix.Models.ScenarioStepKind.OpenProgram
+                or NetFix.Models.ScenarioStepKind.CloseProcess
+                or NetFix.Models.ScenarioStepKind.WatchProcess)
+                continue;
+
+            if (kind == NetFix.Models.ScenarioStepKind.OpenSite && !SecurityGuards.IsSafeHttpUrl(Text(step, "target")))
+                continue;
+
+            kept.Add(step.DeepClone() as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject());
+        }
+
+        steps.Clear();
+        foreach (var step in kept) steps.Add(step.DeepClone());
+    }
+
+    private static string Text(System.Text.Json.Nodes.JsonObject item, string property)
+    {
+        if (!item.TryGetPropertyValue(property, out var value) || value is null) return "";
+        try { return value.GetValue<string>()?.Trim() ?? ""; } catch { return ""; }
     }
 
     private static void KeepMachineSpecificSettings(AppSettings before)

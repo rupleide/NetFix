@@ -202,7 +202,8 @@ public static class BackupService
     private static BackupEntry? FindUnchangedCopy(string stateFingerprint, string? zapretFingerprint, string? v2Fingerprint)
     {
         var latest = List().FirstOrDefault();
-        if (latest?.Manifest.StateFingerprint != stateFingerprint) return null;
+        if (latest is null || !BackupIntegrityService.Verify(latest.Directory)) return null;
+        if (latest.Manifest.StateFingerprint != stateFingerprint) return null;
         if (zapretFingerprint is not null && latest.Manifest.ZapretFingerprint != zapretFingerprint) return null;
         if (zapretFingerprint is not null && latest.Manifest.V2Installed != (v2Fingerprint is not null)) return null;
         if (v2Fingerprint is not null && latest.Manifest.V2Fingerprint != v2Fingerprint) return null;
@@ -242,8 +243,11 @@ public static class BackupService
         return existing with { Reused = true };
     }
 
-    private static void WriteManifest(string dir, BackupManifest manifest) =>
+    private static void WriteManifest(string dir, BackupManifest manifest)
+    {
         File.WriteAllText(Path.Combine(dir, MANIFEST_FILE), JsonSerializer.Serialize(manifest, JsonOpts));
+        BackupIntegrityService.Sign(dir);
+    }
 
     private static string ComputeStateFingerprint(string hostsPath, (bool IsDhcp, List<string> Addresses) dns)
     {
@@ -424,6 +428,12 @@ public static class BackupService
         HoldsGate.Value = true;
         try
         {
+            if (!BackupIntegrityService.Verify(entry.Directory))
+            {
+                onLog("Резервная копия не прошла проверку целостности; восстановление отменено.");
+                Log("Резервная копия отклонена: backup.hmac отсутствует или не совпадает.");
+                return false;
+            }
             return await RestoreInnerAsync(entry, onLog, makeBackupFirst, ct);
         }
         finally

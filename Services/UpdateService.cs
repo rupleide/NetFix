@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using NetFix.Models;
@@ -37,8 +39,12 @@ public class UpdateService
                 string name = asset.GetProperty("name").GetString() ?? "";
                 if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                 {
-                    downloadUrl = asset.GetProperty("browser_download_url").GetString() ?? "";
-                    break;
+                    string candidateUrl = asset.GetProperty("browser_download_url").GetString() ?? "";
+                    if (IsValidUpdateDownloadUrl(candidateUrl))
+                    {
+                        downloadUrl = candidateUrl;
+                        break;
+                    }
                 }
             }
 
@@ -107,18 +113,15 @@ public class UpdateService
 
                         if (match.Success)
                         {
-                            downloadUrl = "https://github.com" + match.Groups[1].Value;
+                            string candidateUrl = "https://github.com" + match.Groups[1].Value;
+                            if (IsValidUpdateDownloadUrl(candidateUrl)) downloadUrl = candidateUrl;
                         }
                     }
                     catch
                     {
-                        downloadUrl = $"https://github.com/{GitHubRepo}/releases/download/{latestTag}/NetFix_Setup_{latestTag}.exe";
                     }
 
-                    if (string.IsNullOrEmpty(downloadUrl))
-                    {
-                        downloadUrl = $"https://github.com/{GitHubRepo}/releases/download/{latestTag}/NetFix_Setup.exe";
-                    }
+                    if (!IsValidUpdateDownloadUrl(downloadUrl)) downloadUrl = "";
 
                     string currentVersion = System.Reflection.Assembly
                         .GetExecutingAssembly()
@@ -142,56 +145,201 @@ public class UpdateService
 
     public static async Task DownloadAndInstallAsync(string downloadUrl, Action<int>? onProgress = null, CancellationToken cancellationToken = default, Action<long, long>? onBytes = null)
     {
-        string tempPath = Path.Combine(Path.GetTempPath(), "NetFix_Setup.exe");
+        if (!IsValidUpdateDownloadUrl(downloadUrl))
+            throw new InvalidOperationException("Обновление должно скачиваться с проверенного GitHub Release NetFix.");
 
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
+        string tempRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "NetFix", "Updates");
+        Directory.CreateDirectory(tempRoot);
+        RestrictDirectoryToAdministrators(tempRoot);
+        string tempPath = Path.Combine(tempRoot, $"NetFix_Setup_{Guid.NewGuid():N}.exe");
+        bool installerStarted = false;
 
-        using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        var totalBytes = response.Content.Headers.ContentLength ?? 0;
-        using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var fileStream = File.Create(tempPath);
-
-        var buffer = new byte[81920];
-        long downloaded = 0;
-        int read;
-        int lastPercent = -1;
-        long lastReportTicks = 0;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        onBytes?.Invoke(0, totalBytes);
-
-        while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
+        try
         {
-            await fileStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
-            downloaded += read;
-            if (totalBytes > 0)
+            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
+
+            using var response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            var totalBytes = response.Content.Headers.ContentLength ?? 0;
+            if (totalBytes > MaxUpdateBytes)
+                throw new InvalidOperationException("Файл обновления слишком большой.");
+
+            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var fileStream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+
+            var buffer = new byte[81920];
+            long downloaded = 0;
+            int read;
+            int lastPercent = -1;
+            long lastReportTicks = 0;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            onBytes?.Invoke(0, totalBytes);
+
+            while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
             {
-                int percent = (int)(downloaded * 100 / totalBytes);
-                if (percent != lastPercent)
+                if (downloaded + read > MaxUpdateBytes)
+                    throw new InvalidOperationException("Файл обновления слишком большой.");
+
+                await fileStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                downloaded += read;
+                if (totalBytes > 0)
                 {
-                    lastPercent = percent;
-                    onProgress?.Invoke(percent);
+                    int percent = (int)(downloaded * 100 / totalBytes);
+                    if (percent != lastPercent)
+                    {
+                        lastPercent = percent;
+                        onProgress?.Invoke(percent);
+                    }
+                }
+                if (clock.ElapsedMilliseconds - lastReportTicks >= ByteReportIntervalMs)
+                {
+                    lastReportTicks = clock.ElapsedMilliseconds;
+                    onBytes?.Invoke(downloaded, totalBytes);
                 }
             }
-            if (clock.ElapsedMilliseconds - lastReportTicks >= ByteReportIntervalMs)
+            onBytes?.Invoke(downloaded, totalBytes);
+
+            fileStream.Close();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (totalBytes > 0 && downloaded != totalBytes)
+                throw new InvalidOperationException("Файл обновления скачался не полностью.");
+
+            string? expectedSha256 = await TryResolveExpectedSha256Async(downloadUrl);
+            if (string.IsNullOrEmpty(expectedSha256))
+                throw new InvalidOperationException("GitHub не вернул SHA-256 checksum обновления.");
+
+            string actualSha256 = await ComputeSha256Async(tempPath, cancellationToken);
+            if (!ConstantTimeHexEquals(actualSha256, expectedSha256))
+                throw new InvalidOperationException("SHA-256 checksum обновления не совпадает.");
+
+            if (!AuthenticodeVerifier.VerifyPinnedPublisher(tempPath))
+                throw new InvalidOperationException("Authenticode-подпись обновления или ожидаемый издатель не подтверждён.");
+
+            using var installerProcess = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
-                lastReportTicks = clock.ElapsedMilliseconds;
-                onBytes?.Invoke(downloaded, totalBytes);
+                FileName = tempPath,
+                UseShellExecute = true
+            });
+            if (installerProcess is null) throw new InvalidOperationException("Не удалось запустить установщик обновления.");
+            installerStarted = true;
+
+            if (System.Windows.Application.Current.MainWindow is MainWindow main) main.ForceExit();
+            else System.Windows.Application.Current.Shutdown();
+        }
+        catch
+        {
+            if (!installerStarted)
+            {
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+            }
+            throw;
+        }
+    }
+
+    private static void RestrictDirectoryToAdministrators(string directory)
+    {
+        var security = new DirectorySecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+
+        var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+        var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+        security.AddAccessRule(new FileSystemAccessRule(administrators, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+        security.AddAccessRule(new FileSystemAccessRule(system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+
+        new DirectoryInfo(directory).SetAccessControl(security);
+    }
+
+    internal const long MaxUpdateBytes = 512L * 1024 * 1024;
+    internal const string RequiredReleasePathPrefix = "/rupleide/NetFix/releases/download/";
+
+    internal static bool IsValidUpdateDownloadUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (uri.Scheme != Uri.UriSchemeHttps) return false;
+        if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase)) return false;
+        if (!uri.IsDefaultPort || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)) return false;
+        if (url.Contains("..", StringComparison.Ordinal)) return false;
+        return uri.AbsolutePath.StartsWith(RequiredReleasePathPrefix, StringComparison.OrdinalIgnoreCase)
+            && uri.AbsolutePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static string? ParseSha256Digest(string? digest)
+    {
+        if (string.IsNullOrWhiteSpace(digest)) return null;
+        const string prefix = "sha256:";
+        if (!digest.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
+        var hex = digest[prefix.Length..].Trim();
+        if (hex.Length != 64 || !hex.All(Uri.IsHexDigit)) return null;
+        return hex.ToLowerInvariant();
+    }
+
+    internal static async Task<string> ComputeSha256Async(string path, CancellationToken cancellationToken = default)
+    {
+        await using var stream = File.OpenRead(path);
+        var hash = await System.Security.Cryptography.SHA256.HashDataAsync(stream, cancellationToken);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    private static async Task<string?> TryResolveExpectedSha256Async(string downloadUrl)
+    {
+        if (!TryGetReleaseDownloadInfo(downloadUrl, out var tag, out var assetName)) return null;
+        return await TryResolveReleaseAssetSha256Async(GitHubRepo, tag, assetName);
+    }
+
+    internal static async Task<string?> TryResolveReleaseAssetSha256Async(string repo, string tag, string assetName)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
+            var apiUrl = $"https://api.github.com/repos/{repo}/releases/tags/{Uri.EscapeDataString(tag)}";
+            var json = await http.GetStringAsync(apiUrl);
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+
+            if (!doc.RootElement.TryGetProperty("assets", out var assets)) return null;
+            foreach (var asset in assets.EnumerateArray())
+            {
+                if (!asset.TryGetProperty("name", out var name) || name.GetString() != assetName) continue;
+                if (!asset.TryGetProperty("digest", out var digest) || digest.ValueKind != System.Text.Json.JsonValueKind.String) return null;
+                return ParseSha256Digest(digest.GetString());
             }
         }
-        onBytes?.Invoke(downloaded, totalBytes);
-
-        fileStream.Close();
-        cancellationToken.ThrowIfCancellationRequested();
-
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        catch
         {
-            FileName = tempPath,
-            UseShellExecute = true
-        });
+            return null;
+        }
 
-        if (System.Windows.Application.Current.MainWindow is MainWindow main) main.ForceExit();
-        else System.Windows.Application.Current.Shutdown();
+        return null;
+    }
+
+    internal static bool TryGetReleaseDownloadInfo(string url, out string tag, out string assetName)
+    {
+        tag = "";
+        assetName = "";
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var prefixSegments = RequiredReleasePathPrefix.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length != prefixSegments.Length + 2) return false;
+        for (int i = 0; i < prefixSegments.Length; i++)
+            if (!string.Equals(segments[i], prefixSegments[i], StringComparison.OrdinalIgnoreCase)) return false;
+
+        tag = Uri.UnescapeDataString(segments[^2]);
+        assetName = Uri.UnescapeDataString(segments[^1]);
+        return tag.Length > 0 && assetName.Length > 0;
+    }
+
+    private static bool ConstantTimeHexEquals(string actual, string expected)
+    {
+        if (actual.Length != expected.Length) return false;
+        return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.ASCII.GetBytes(actual),
+            System.Text.Encoding.ASCII.GetBytes(expected));
     }
 }

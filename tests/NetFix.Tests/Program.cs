@@ -1,0 +1,174 @@
+using NetFix.Services;
+using NetFix.Services.Mods;
+
+int passed = 0;
+int failed = 0;
+
+void Check(bool condition, string name)
+{
+    if (condition) { passed++; Console.WriteLine("PASS " + name); }
+    else { failed++; Console.WriteLine("FAIL " + name); }
+}
+
+void Equal<T>(T expected, T actual, string name) =>
+    Check(EqualityComparer<T>.Default.Equals(expected, actual), name);
+
+// Zapret config containment
+string root = Path.Combine(Path.GetTempPath(), "NetFixSecurityTests");
+Equal(Path.GetFullPath(Path.Combine(root, "general (ALT2).bat")), ZapretConfigService.ResolveZapretConfigPath(root, "general (ALT2).bat"), "Zapret valid .bat");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, @"..\evil.bat") is null, "Zapret rejects ..\\");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, "../evil.bat") is null, "Zapret rejects ../");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, @"sub\evil.bat") is null, "Zapret rejects nested path");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, @"C:\evil.bat") is null, "Zapret rejects rooted path");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, "evil.exe") is null, "Zapret rejects non-bat");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, "") is null, "Zapret rejects empty");
+Check(ZapretConfigService.ResolveZapretConfigPath(root, "service.bat") is not null, "Zapret permits service.bat syntactically");
+
+// DNS validation
+Check(DnsManagerService.ValidateDnsConfiguration(new[] { "1.1.1.1", "8.8.8.8" }, "https://dns.google/dns-query", out _), "DNS valid");
+Check(DnsManagerService.ValidateDnsConfiguration(new[] { "1.1.1.1" }, "https://dns.google/dns-query", out _), "DNS valid DoH");
+Check(DnsManagerService.ValidateDnsConfiguration(new[] { "dhcp" }, "", out _), "DNS dhcp");
+Check(!DnsManagerService.ValidateDnsConfiguration(Array.Empty<string>(), "", out _), "DNS empty rejected");
+Check(!DnsManagerService.ValidateDnsConfiguration(new[] { "1.1.1.1;Remove-Item C:\\x" }, "", out _), "DNS injection rejected");
+Check(!DnsManagerService.ValidateDnsConfiguration(new[] { "1.1.1.1" }, "https://x\";Remove-Item C:\\x", out _), "DNS DoH injection rejected");
+Check(!DnsManagerService.ValidateDnsConfiguration(new[] { "1.1.1.1" }, "http://dns.google/dns-query", out _), "DNS http DoH rejected");
+Check(!DnsManagerService.ValidateDnsConfiguration(new[] { "1.1.1.1", "dhcp" }, "", out _), "DNS mixed dhcp rejected");
+Check(!DnsManagerService.ValidateDnsConfiguration(Enumerable.Range(1, 9).Select(_ => "1.1.1.1").ToArray(), "", out _), "DNS too many rejected");
+
+// Hosts marker processing
+const string start = "# --- NETFIX HOSTS MODS START ---";
+const string end = "# --- NETFIX HOSTS MODS END ---";
+
+var orphanStart = new List<string> { "a", start, "b", "c" };
+ModActivator.RemoveHostsModBlocks(orphanStart);
+Check(orphanStart.SequenceEqual(new[] { "a", start, "b", "c" }), "Orphan START preserves rest");
+
+var orphanEnd = new List<string> { "a", end, "b" };
+ModActivator.RemoveHostsModBlocks(orphanEnd);
+Check(orphanEnd.SequenceEqual(new[] { "a", end, "b" }), "Orphan END preserved");
+
+var complete = new List<string> { "a", start, "x", end, "b" };
+ModActivator.RemoveHostsModBlocks(complete);
+Check(complete.SequenceEqual(new[] { "a", "b" }), "Complete block removed");
+
+var markerInside = new List<string> { "a", "# " + start + "x", "b", end, "c" };
+ModActivator.RemoveHostsModBlocks(markerInside);
+Check(markerInside.Contains("b"), "Marker inside comment does not start block");
+Check(ModActivator.SingleLine("a\r\nb\0") == "a  b", "Mod name cannot inject hosts lines");
+
+// Scenario guards
+Check(SecurityGuards.IsSafeHttpUrl("https://example.com/path"), "https scenario URL");
+Check(SecurityGuards.IsSafeHttpUrl("http://example.com"), "http scenario URL");
+Check(!SecurityGuards.IsSafeHttpUrl("file:///C:/Windows/System32/calc.exe"), "file URL rejected");
+Check(!SecurityGuards.IsSafeHttpUrl("javascript:alert(1)"), "javascript rejected");
+Check(!SecurityGuards.IsSafeHttpUrl("ms-settings:windowsupdate"), "ms scheme rejected");
+Check(!SecurityGuards.IsSafeHttpUrl("calc.exe"), "relative URL rejected");
+Check(SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.exe"), "exe allowed");
+Check(SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.lnk"), "lnk allowed");
+Check(!SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.bat"), "bat rejected");
+Check(!SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.ps1"), "ps1 rejected");
+Check(!SecurityGuards.IsAllowedProgramTarget(@"\\server\share\app.exe"), "UNC rejected");
+Check(SecurityGuards.IsSafeProcessName("Discord"), "normal process name");
+Check(!SecurityGuards.IsSafeProcessName("Discord;Remove-Item x"), "process injection rejected");
+Check(!SecurityGuards.IsSafeProcessName("csrss"), "protected process rejected");
+Check(!SecurityGuards.IsSafeProcessName("Discord.exe"), "exe suffix rejected");
+Check(!SecurityGuards.IsSafeProcessName(@"C:\Windows\System32\calc"), "path process rejected");
+
+// Update URL + checksum
+const string validUpdate = "https://github.com/rupleide/NetFix/releases/download/v1.2.1/NetFix_Setup_v1.2.1.exe";
+Check(UpdateService.IsValidUpdateDownloadUrl(validUpdate), "valid NetFix release URL");
+Check(!UpdateService.IsValidUpdateDownloadUrl("http://github.com/rupleide/NetFix/releases/download/v1.2.1/x.exe"), "http update rejected");
+Check(!UpdateService.IsValidUpdateDownloadUrl("https://evil.example/rupleide/NetFix/releases/download/v1.2.1/x.exe"), "evil host rejected");
+Check(!UpdateService.IsValidUpdateDownloadUrl("https://github.com/other/NetFix/releases/download/v1.2.1/x.exe"), "other repo rejected");
+Check(!UpdateService.IsValidUpdateDownloadUrl(validUpdate + "?x=1"), "query rejected");
+Check(!UpdateService.IsValidUpdateDownloadUrl(validUpdate + "#x"), "fragment rejected");
+Check(!UpdateService.IsValidUpdateDownloadUrl("https://github.com/rupleide/NetFix/releases/download/v1.2.1/x.bat"), "non-exe rejected");
+Check(!UpdateService.IsValidUpdateDownloadUrl("https://github.com/rupleide/NetFix/releases/download/../x.exe"), "dotdot rejected");
+Check(UpdateService.TryGetReleaseDownloadInfo(validUpdate, out var tag, out var asset), "release info parsed");
+Equal("v1.2.1", tag, "release tag");
+Equal("NetFix_Setup_v1.2.1.exe", asset, "release asset");
+Check(UpdateService.ParseSha256Digest("sha256:" + new string('a', 64)) == new string('a', 64), "sha256 digest parsed");
+Check(UpdateService.ParseSha256Digest("sha256:nope") is null, "bad sha256 rejected");
+Check(UpdateService.ParseSha256Digest(new string('a', 64)) is null, "unprefixed sha256 rejected");
+
+string temp = Path.GetTempFileName();
+try
+{
+    await File.WriteAllTextAsync(temp, "abc");
+    Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", await UpdateService.ComputeSha256Async(temp), "SHA-256 known vector");
+}
+finally { File.Delete(temp); }
+
+// SSRF address / DoH target checks
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("169.254.169.254")), "IPv4 link-local blocked");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("100.64.0.1")), "CGNAT blocked");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("192.168.1.1")), "private IPv4 blocked");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("127.0.0.1")), "loopback blocked");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("224.0.0.1")), "multicast blocked");
+Check(!DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("1.1.1.1")), "public IPv4 allowed");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("::1")), "IPv6 loopback blocked");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("fc00::1")), "IPv6 ULA blocked");
+Check(DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("fe80::1")), "IPv6 link-local blocked");
+Check(!DnsServiceCheckService.IsUnusableAddress(System.Net.IPAddress.Parse("2606:4700:4700::1111")), "public IPv6 allowed");
+Check(DnsServiceCheckService.IsAllowedDohTarget("https://dns.google/dns-query"), "public DoH target allowed");
+Check(!DnsServiceCheckService.IsAllowedDohTarget("https://127.0.0.1/dns-query"), "loopback DoH rejected");
+Check(!DnsServiceCheckService.IsAllowedDohTarget("https://169.254.169.254/"), "metadata DoH rejected");
+Check(!DnsServiceCheckService.IsAllowedDohTarget("https://dns.internal/dns-query"), "internal DoH rejected");
+Check(!DnsServiceCheckService.IsAllowedDohTarget("https://dns.google/dns-query?x=1"), "DoH query injection rejected");
+
+// Backup authenticity
+string backupDir = Path.Combine(Path.GetTempPath(), "NetFixBackupIntegrity-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Directory.CreateDirectory(backupDir);
+    File.WriteAllText(Path.Combine(backupDir, "backup.json"), "{}");
+    Check(!BackupIntegrityService.Verify(backupDir), "Unsigned backup rejected");
+    BackupIntegrityService.Sign(backupDir);
+    Check(BackupIntegrityService.Verify(backupDir), "Signed backup accepted");
+    File.WriteAllText(Path.Combine(backupDir, "zapret.zip"), "tampered");
+    Check(!BackupIntegrityService.Verify(backupDir), "Tampered backup rejected");
+}
+finally { if (Directory.Exists(backupDir)) Directory.Delete(backupDir, true); }
+
+// Untrusted .netfix settings sanitization
+string unsafeSettings = """
+{
+  "postStartActions": [
+    { "kind": 1, "title": "run", "target": "C:\\evil.exe" },
+    { "kind": 0, "title": "web", "target": "https://example.com" },
+    { "kind": 0, "title": "file", "target": "file:///C:/evil.exe" },
+    { "kind": 2, "title": "proxy" }
+  ],
+  "postStopActions": [ { "kind": 5, "title": "kill", "target": "csrss" } ],
+  "autoStartPrograms": [ { "kind": 6, "target": "csrss" } ],
+  "zapretPath": "C:\\evil",
+  "tgWsProxyPath": "C:\\evil.exe",
+  "ffmpegPath": "C:\\evil.exe",
+  "quickLaunchTarget": "C:\\evil.exe",
+  "quickLaunchTitle": "evil",
+  "customDnsServers": [
+    { "name": "ok", "description": "", "primary": "1.1.1.1", "secondary": "", "dohTemplate": "https://dns.google/dns-query" },
+    { "name": "bad", "description": "", "primary": "1.1.1.1;calc", "secondary": "", "doh": "" }
+  ]
+}
+""";
+string safeSettings = AppDataExportService.SanitizeImportedSettingsJson(unsafeSettings);
+var safeRoot = System.Text.Json.Nodes.JsonNode.Parse(safeSettings)!.AsObject();
+var safeStart = safeRoot["postStartActions"]!.AsArray();
+Check(safeStart.Count == 2, "Scenario safe steps retained and dangerous steps removed");
+Check(safeStart.Any(s => s!["target"]?.ToString() == "https://example.com"), "Safe http scenario retained");
+Check(safeRoot["postStopActions"]!.AsArray().Count == 0, "CloseProcess removed from imported stop scenario");
+Check(safeRoot["autoStartPrograms"]!.AsArray().Count == 0, "AutoStartPrograms cleared");
+Check(safeRoot["zapretPath"]!.ToString() == "", "ZapretPath cleared");
+Check(safeRoot["tgWsProxyPath"]!.ToString() == "", "TgWsProxyPath cleared");
+Check(safeRoot["ffmpegPath"]!.ToString() == "", "FfmpegPath cleared");
+Check(safeRoot["quickLaunchTarget"]!.ToString() == "", "QuickLaunchTarget cleared");
+Check(safeRoot["customDnsServers"]!.AsArray().Count == 1, "Valid custom DNS retained, invalid removed");
+
+// TgWsProxy update target
+string tgws = AutoDownloadService.GetTgWsProxyUpdateTarget();
+Check(Path.GetFileName(tgws).Equals("TgWsProxy.exe", StringComparison.OrdinalIgnoreCase), "TgWsProxy name");
+Check(Path.GetDirectoryName(tgws) == Path.GetFullPath(ZapretPaths.RootV1), "TgWsProxy app-owned directory");
+
+Console.WriteLine($"PASS={passed} FAIL={failed}");
+return failed == 0 ? 0 : 1;

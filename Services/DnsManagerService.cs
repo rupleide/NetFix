@@ -170,9 +170,8 @@ public static class DnsManagerService
     public static async Task<bool> SetDnsServersAsync(IReadOnlyList<string> addressList, string dohTemplate = "")
     {
         ArgumentNullException.ThrowIfNull(addressList);
-        if (addressList.Count == 0) return false;
+        if (!ValidateDnsConfiguration(addressList, dohTemplate, out _)) return false;
         string primary = addressList[0];
-        string secondary = addressList.Count > 1 ? addressList[1] : "";
         try
         {
             var activeInterface = GetActivePhysicalInterface();
@@ -186,8 +185,6 @@ public static class DnsManagerService
 
             string interfaceName = Q(activeInterface.Name);
             string interfaceId = Q(activeInterface.Id);
-            string primaryQ = Q(primary);
-            string secondaryQ = Q(secondary);
             string dohQ = Q(dohTemplate);
             string psCommand;
 
@@ -225,12 +222,16 @@ public static class DnsManagerService
             var psi = new ProcessStartInfo
             {
                 FileName = "powershell",
-                Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"{psCommand}\"",
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
+            psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-ExecutionPolicy");
+            psi.ArgumentList.Add("Bypass");
+            psi.ArgumentList.Add("-Command");
+            psi.ArgumentList.Add(psCommand);
 
             using var process = Process.Start(psi);
             if (process is not null)
@@ -250,6 +251,58 @@ public static class DnsManagerService
         {
             return false;
         }
+    }
+
+    internal static bool ValidateDnsConfiguration(IReadOnlyList<string> addressList, string? dohTemplate, out string error)
+    {
+        error = "";
+        if (addressList.Count == 0)
+        {
+            error = "Не указан ни один DNS-сервер.";
+            return false;
+        }
+
+        if (addressList.Count == 1 && string.Equals(addressList[0], "dhcp", StringComparison.Ordinal))
+        {
+            if (!string.IsNullOrEmpty(dohTemplate))
+            {
+                error = "Для DHCP нельзя задавать DoH-шаблон.";
+                return false;
+            }
+            return true;
+        }
+
+        if (addressList.Count > 8)
+        {
+            error = "Слишком много DNS-адресов.";
+            return false;
+        }
+
+        if (addressList.Any(string.IsNullOrWhiteSpace))
+        {
+            error = "Адрес DNS не может быть пустым.";
+            return false;
+        }
+
+        if (addressList.Any(address => string.Equals(address, "dhcp", StringComparison.OrdinalIgnoreCase)))
+        {
+            error = "DHCP нельзя смешивать с другими DNS-адресами.";
+            return false;
+        }
+
+        if (addressList.Any(address => !DnsCatalogService.IsIpAddress(address)))
+        {
+            error = "Адрес DNS должен быть корректным IP-адресом.";
+            return false;
+        }
+
+        if (!string.IsNullOrEmpty(dohTemplate) && !DnsCatalogService.IsValidDohTemplate(dohTemplate))
+        {
+            error = "DoH-адрес указан неверно.";
+            return false;
+        }
+
+        return true;
     }
 
     private static readonly TimeSpan ResolveCheckTimeout = TimeSpan.FromSeconds(5);

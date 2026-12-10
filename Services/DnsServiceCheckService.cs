@@ -54,14 +54,43 @@ public static class DnsServiceCheckService
         }
     }
 
-    private static bool IsUnusableAddress(IPAddress address)
+    internal static bool IsUnusableAddress(IPAddress address)
     {
+        if (IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any)) return true;
+        if (address.IsIPv4MappedToIPv6) return IsUnusableAddress(address.MapToIPv4());
+
         var bytes = address.GetAddressBytes();
-        if (bytes.Length != 4) return false;
-        return bytes[0] is 0 or 10 or 127
-            || (bytes[0] == 192 && bytes[1] == 168)
-            || (bytes[0] == 172 && bytes[1] is >= 16 and <= 31)
-            || (bytes[0] == 169 && bytes[1] == 254);
+        if (bytes.Length == 4)
+        {
+            byte b0 = bytes[0], b1 = bytes[1], b2 = bytes[2];
+            return b0 == 0
+                || b0 == 10
+                || b0 == 127
+                || b0 == 255
+                || (b0 == 100 && b1 is >= 64 and <= 127)
+                || (b0 == 169 && b1 == 254)
+                || (b0 == 172 && b1 is >= 16 and <= 31)
+                || (b0 == 192 && b1 == 168)
+                || (b0 == 192 && b1 == 0 && b2 == 0)
+                || (b0 == 192 && b1 == 0 && b2 == 2)
+                || (b0 == 192 && b1 == 88 && b2 == 99)
+                || (b0 == 198 && b1 is 18 or 19)
+                || (b0 == 198 && b1 == 51 && b2 == 100)
+                || (b0 == 203 && b1 == 0 && b2 == 113)
+                || b0 >= 224;
+        }
+
+        if (bytes.Length == 16)
+        {
+            return address.IsIPv6LinkLocal
+                || address.IsIPv6Multicast
+                || address.IsIPv6SiteLocal
+                || (bytes[0] & 0xFE) == 0xFC
+                || (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0x80)
+                || (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] == 0x0D && bytes[3] == 0xB8);
+        }
+
+        return true;
     }
 
     private static async Task<(int Rcode, List<IPAddress> Addresses)> ResolveAsync(DnsServerInfo server, string host, CancellationToken ct)
@@ -106,6 +135,7 @@ public static class DnsServiceCheckService
 
     private static async Task<(int, List<IPAddress>)?> QueryDohAsync(string template, string host, CancellationToken ct)
     {
+        if (!IsAllowedDohTarget(template)) return null;
         try
         {
             ushort txId = 0;
@@ -122,6 +152,28 @@ public static class DnsServiceCheckService
         {
             return null;
         }
+    }
+
+    internal static bool IsAllowedDohTarget(string template)
+    {
+        if (!DnsCatalogService.IsValidDohTemplate(template)) return false;
+        if (!Uri.TryCreate(template, UriKind.Absolute, out var uri)) return false;
+
+        string host = uri.Host.TrimEnd('.').ToLowerInvariant();
+        if (host == "localhost" || host.EndsWith(".localhost", StringComparison.Ordinal)) return false;
+        if (host.EndsWith(".local", StringComparison.Ordinal)
+            || host.EndsWith(".internal", StringComparison.Ordinal)
+            || host.EndsWith(".lan", StringComparison.Ordinal)
+            || host.EndsWith(".home", StringComparison.Ordinal)
+            || host.EndsWith(".corp", StringComparison.Ordinal)
+            || host.EndsWith(".test", StringComparison.Ordinal)
+            || host.EndsWith(".example", StringComparison.Ordinal)
+            || host.EndsWith(".invalid", StringComparison.Ordinal)
+            || host.EndsWith(".onion", StringComparison.Ordinal))
+            return false;
+
+        if (IPAddress.TryParse(host, out var address)) return !IsUnusableAddress(address);
+        return true;
     }
 
     internal static (int Rcode, List<IPAddress> Addresses)? ParseAnswer(byte[] data, ushort txId)
