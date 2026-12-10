@@ -271,6 +271,12 @@ try { _ = DnsManagerService.FlushDnsCache(); }
 catch { flushDnsCompletedWithoutThrow = false; }
 Check(flushDnsCompletedWithoutThrow, "DNS cache flush uses DnsFlushResolverCache");
 
+// Domain list SSRF scheme checks
+var rejectedDomainListUrl = await DomainListImporter.DownloadFromUrlAsync("http://127.0.0.1/list.txt");
+Check(rejectedDomainListUrl.Content is null, "Domain list HTTP / localhost rejected");
+rejectedDomainListUrl = await DomainListImporter.DownloadFromUrlAsync("file:///C:/x");
+Check(rejectedDomainListUrl.Content is null, "Domain list file scheme rejected");
+
 // Zip bomb checks
 using (var zipStream = new MemoryStream())
 {
