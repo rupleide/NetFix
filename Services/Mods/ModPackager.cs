@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using NetFix.Models;
+using NetFix.Services;
 
 namespace NetFix.Services.Mods;
 
@@ -118,6 +119,7 @@ public static class ModPackager
             Directory.CreateDirectory(modDir);
             using var stream = File.OpenRead(zipPath);
             using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+            ZipArchiveSafety.Validate(archive, maxUncompressedBytes: 16 * 1024 * 1024, maxEntryBytes: 8 * 1024 * 1024, maxEntries: 32);
 
             foreach (var entry in archive.Entries)
             {

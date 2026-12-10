@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using NetFix.Services;
 using NetFix.Services.Mods;
@@ -207,6 +208,31 @@ unsafeRedirectRejected = false;
 try { _ = CloudDiskDownloader.ResolveSafeRedirect(new Uri("https://example.com/a"), new Uri("javascript:alert(1)")); }
 catch (InvalidOperationException) { unsafeRedirectRejected = true; }
 Check(unsafeRedirectRejected, "Unsafe scheme redirect target rejected");
+
+// Zip bomb checks
+using (var zipStream = new MemoryStream())
+{
+    using (var createZip = new ZipArchive(zipStream, ZipArchiveMode.Create, true))
+    {
+        var testEntry = createZip.CreateEntry("test.txt");
+        using var writer = new StreamWriter(testEntry.Open());
+        writer.Write("1234567890");
+    }
+    zipStream.Position = 0;
+    using var readZip = new ZipArchive(zipStream, ZipArchiveMode.Read);
+    ZipArchiveSafety.Validate(readZip, maxUncompressedBytes: 10, maxEntryBytes: 10);
+    Check(true, "Zip valid entry accepted");
+
+    bool RejectsZip(long maxUncompressedBytes, long maxEntryBytes, int maxEntries)
+    {
+        try { ZipArchiveSafety.Validate(readZip, maxUncompressedBytes, maxEntryBytes, maxEntries); return false; }
+        catch (InvalidDataException) { return true; }
+    }
+
+    Check(RejectsZip(maxUncompressedBytes: 9, maxEntryBytes: 10, maxEntries: 10), "Zip total size rejected");
+    Check(RejectsZip(maxUncompressedBytes: 10, maxEntryBytes: 9, maxEntries: 10), "Zip per-entry size rejected");
+    Check(RejectsZip(maxUncompressedBytes: 10, maxEntryBytes: 10, maxEntries: 0), "Zip entry count rejected");
+}
 
 // TgWsProxy update target
 string tgws = AutoDownloadService.GetTgWsProxyUpdateTarget();

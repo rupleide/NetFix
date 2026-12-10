@@ -29,6 +29,7 @@ public static class StandardModsService
             using (var archive = ZipFile.OpenRead(archivePath))
             {
                 if (archive.GetEntry(ManifestName) is null) throw new InvalidDataException("в архиве нет pack.json, это не набор модов NetFix");
+                ZipArchiveSafety.Validate(archive, maxUncompressedBytes: MaxPackBytes * 4, maxEntryBytes: MaxPackBytes);
                 foreach (var entry in archive.Entries)
                 {
                     if (entry.Name.Length == 0 || entry.FullName == ManifestName) continue;

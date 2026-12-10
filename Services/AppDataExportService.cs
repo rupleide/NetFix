@@ -136,6 +136,7 @@ public static class AppDataExportService
             var currentDns = SettingsService.Load();
 
             using var zip = ZipFile.OpenRead(archivePath);
+            ZipArchiveSafety.Validate(zip, maxUncompressedBytes: 512L * 1024 * 1024, maxEntryBytes: 128L * 1024 * 1024);
             foreach (var entry in zip.Entries)
             {
                 ct.ThrowIfCancellationRequested();

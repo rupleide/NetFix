@@ -55,6 +55,7 @@ public static class TrackPackService
         bool hasManifest = false;
         using (var archive = ZipFile.OpenRead(archivePath))
         {
+            ZipArchiveSafety.Validate(archive, maxUncompressedBytes: MaxPackBytes * 4, maxEntryBytes: MaxPackBytes);
             foreach (var entry in archive.Entries)
             {
                 if (entry.FullName.Contains('/') || entry.FullName.Contains('\\') || entry.Name.Length == 0) continue;

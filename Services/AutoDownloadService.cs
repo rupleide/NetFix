@@ -1013,6 +1013,8 @@ public static class AutoDownloadService
             {
                 if (archivePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                 {
+                    using (var checkArchive = ZipFile.OpenRead(archivePath))
+                        ZipArchiveSafety.Validate(checkArchive, maxUncompressedBytes: MaxComponentDownloadBytes * 4, maxEntryBytes: MaxComponentDownloadBytes);
                     ZipFile.ExtractToDirectory(archivePath, destinationDir, overwriteFiles: true);
                 }
                 else
