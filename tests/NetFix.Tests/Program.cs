@@ -182,6 +182,21 @@ Check(safeRoot["ffmpegPath"]!.ToString() == "", "FfmpegPath cleared");
 Check(safeRoot["quickLaunchTarget"]!.ToString() == "", "QuickLaunchTarget cleared");
 Check(safeRoot["customDnsServers"]!.AsArray().Count == 1, "Valid custom DNS retained, invalid removed");
 
+// Cloud download HTTPS redirects
+Check(CloudDiskDownloader.IsSafeDownloadUri(new Uri("https://example.com/archive.zip")), "Cloud download HTTPS allowed");
+Check(!CloudDiskDownloader.IsSafeDownloadUri(new Uri("http://example.com/archive.zip")), "Cloud download HTTP rejected");
+Check(!CloudDiskDownloader.IsSafeDownloadUri(new Uri("file:///C:/x.zip")), "Cloud download file scheme rejected");
+Check(CloudDiskDownloader.ResolveSafeRedirect(new Uri("https://example.com/a"), new Uri("/b", UriKind.Relative)).ToString() == "https://example.com/b", "Relative HTTPS redirect resolved");
+Check(CloudDiskDownloader.ResolveSafeRedirect(new Uri("https://example.com/a"), new Uri("https://example.org/b")).Scheme == "https", "Absolute HTTPS redirect resolved");
+bool unsafeRedirectRejected = false;
+try { _ = CloudDiskDownloader.ResolveSafeRedirect(new Uri("https://example.com/a"), new Uri("http://example.com/b")); }
+catch (InvalidOperationException) { unsafeRedirectRejected = true; }
+Check(unsafeRedirectRejected, "HTTP redirect target rejected");
+unsafeRedirectRejected = false;
+try { _ = CloudDiskDownloader.ResolveSafeRedirect(new Uri("https://example.com/a"), new Uri("javascript:alert(1)")); }
+catch (InvalidOperationException) { unsafeRedirectRejected = true; }
+Check(unsafeRedirectRejected, "Unsafe scheme redirect target rejected");
+
 // TgWsProxy update target
 string tgws = AutoDownloadService.GetTgWsProxyUpdateTarget();
 Check(Path.GetFileName(tgws).Equals("TgWsProxy.exe", StringComparison.OrdinalIgnoreCase), "TgWsProxy name");
