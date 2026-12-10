@@ -916,6 +916,7 @@ public static class AutoDownloadService
         string destinationPath,
         Action<double> onProgress)
     {
+        bool createdByThisCall = false;
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
@@ -928,7 +929,9 @@ public static class AutoDownloadService
             if (totalBytes > MaxComponentDownloadBytes)
                 throw new InvalidDataException("Файл слишком большой.");
             using var stream = await response.Content.ReadAsStreamAsync();
-            using var fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            if (File.Exists(destinationPath)) File.Delete(destinationPath);
+            using var fileStream = new FileStream(destinationPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            createdByThisCall = true;
 
             var buffer = new byte[81920];
             long downloaded = 0;
@@ -955,7 +958,7 @@ public static class AutoDownloadService
         }
         catch
         {
-            try { if (File.Exists(destinationPath)) File.Delete(destinationPath); } catch (IOException) { }
+            try { if (createdByThisCall && File.Exists(destinationPath)) File.Delete(destinationPath); } catch (IOException) { }
             return null;
         }
     }

@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore tests/NetFix.Tests/NetFix.Tests.csproj -p:Platform=x64 -p:SkipFallbackCheck=true
+      - name: Build
+        shell: pwsh
+        run: dotnet build tests/NetFix.Tests/NetFix.Tests.csproj -p:Platform=x64 -p:SkipFallbackCheck=true --no-restore -v:minimal
+      - name: Test
+        shell: pwsh
+        run: .\tests\NetFix.Tests\bin\x64\Debug\net8.0-windows\NetFix.Tests.exe
+      - name: Diff check
+        shell: pwsh
+        run: git diff --check

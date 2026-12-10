@@ -140,12 +140,13 @@ public static class DnsServiceCheckService
         {
             ushort txId = 0;
             var query = Convert.ToBase64String(DnsProbeService.BuildQuery(host, txId)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-            using var handler = new SocketsHttpHandler { ConnectCallback = ConnectPublicAsync };
+            using var handler = new SocketsHttpHandler { ConnectCallback = ConnectPublicAsync, AllowAutoRedirect = false };
             using var http = new HttpClient(handler, disposeHandler: true) { Timeout = ResolveTimeout + TimeSpan.FromSeconds(2) };
             using var request = new HttpRequestMessage(HttpMethod.Get, $"{template}?dns={query}");
             request.Headers.Accept.ParseAdd("application/dns-message");
             using var response = await http.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode) return null;
+            if (response.RequestMessage?.RequestUri?.Scheme != Uri.UriSchemeHttps) return null;
             var bytes = await response.Content.ReadAsByteArrayAsync(ct);
             return ParseAnswer(bytes, txId);
         }
@@ -165,6 +166,8 @@ public static class DnsServiceCheckService
         try
         {
             await socket.ConnectAsync(new IPEndPoint(addresses[0], context.DnsEndPoint.Port), cancellationToken);
+            if (socket.RemoteEndPoint is not IPEndPoint remoteEndPoint || IsUnusableAddress(remoteEndPoint.Address))
+                throw new HttpRequestException("Соединение установлено с private / reserved address.");
             return new NetworkStream(socket, ownsSocket: true);
         }
         catch
@@ -250,6 +253,8 @@ public static class DnsServiceCheckService
                 try
                 {
                     await socket.ConnectAsync(new IPEndPoint(address, 443), token);
+                    if (socket.RemoteEndPoint is not IPEndPoint remoteEndPoint || IsUnusableAddress(remoteEndPoint.Address))
+                        throw new HttpRequestException("Соединение установлено с private / reserved address.");
                     return new NetworkStream(socket, ownsSocket: true);
                 }
                 catch

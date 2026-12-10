@@ -8622,6 +8622,20 @@ public partial class MainWindow : Window
             if (totalBytes > maxFfmpegDownloadBytes)
                 throw new InvalidOperationException("Файл FFmpeg слишком большой.");
 
+            if (response.Content.Headers.ContentType?.MediaType?.Equals("text/html", StringComparison.OrdinalIgnoreCase) == true)
+                throw new InvalidOperationException("Вместо FFmpeg пришла HTML-страница.");
+
+            var contentDisposition = response.Content.Headers.ContentDisposition;
+            string? dispositionFileName = contentDisposition?.FileNameStar ?? contentDisposition?.FileName;
+            if (!string.IsNullOrWhiteSpace(dispositionFileName))
+            {
+                string cleanedFileName = dispositionFileName.Trim().Trim('"');
+                if (cleanedFileName.StartsWith("utf-8''", StringComparison.OrdinalIgnoreCase))
+                    cleanedFileName = Uri.UnescapeDataString(cleanedFileName[7..]);
+                if (!Path.GetFileName(cleanedFileName).EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Content-Disposition не указывает ZIP FFmpeg.");
+            }
+
             await using (var source = await response.Content.ReadAsStreamAsync())
             await using (var target = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
@@ -8642,6 +8656,28 @@ public partial class MainWindow : Window
             string actualSha256 = await UpdateService.ComputeSha256Async(zipPath);
             if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("SHA-256 checksum FFmpeg не совпадает.");
+
+            // Zip-bomb checks. Checksum verifies origin; limits protect disk after extraction.
+            const long maxFfmpegUncompressedBytes = maxFfmpegDownloadBytes * 4;
+            const int maxFfmpegZipEntries = 10_000;
+            using (var zipCheck = ZipFile.OpenRead(zipPath))
+            {
+                if (zipCheck.Entries.Count > maxFfmpegZipEntries)
+                    throw new InvalidOperationException("В архиве FFmpeg слишком много файлов.");
+                long uncompressedBytes = 0;
+                foreach (var entry in zipCheck.Entries)
+                {
+                    if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) continue;
+                    if (entry.Length > maxFfmpegUncompressedBytes)
+                        throw new InvalidOperationException("Файл внутри архива FFmpeg слишком большой.");
+                    int unixFileType = (entry.ExternalAttributes >> 16) & 0xF000;
+                    if (unixFileType == 0xA000)
+                        throw new InvalidOperationException("Symlinks в архиве FFmpeg запрещены.");
+                    uncompressedBytes += entry.Length;
+                    if (uncompressedBytes > maxFfmpegUncompressedBytes)
+                        throw new InvalidOperationException("Архив FFmpeg слишком большой после распаковки.");
+                }
+            }
 
             FfmpegBtnText.Text = "Распаковываем...";
             await Task.Run(() =>
