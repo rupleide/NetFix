@@ -134,6 +134,31 @@ public static class ModPackager
             return (null, $"Ошибка распаковки: {ex.Message}");
         }
 
+        if (modType == ModType.Hosts)
+        {
+            var listFile = Path.Combine(modDir, "list.txt");
+            if (File.Exists(listFile))
+            {
+                int invalidLineNumber = 1;
+                bool invalid = false;
+                foreach (var line in File.ReadLines(listFile))
+                {
+                    if (!HostsFileValidator.IsValidLine(line))
+                    {
+                        invalid = true;
+                        break;
+                    }
+                    invalidLineNumber++;
+                }
+
+                if (invalid)
+                {
+                    DeletePartialMod(modDir);
+                    return (null, $"Некорректная строка hosts в list.txt: {invalidLineNumber}");
+                }
+            }
+        }
+
         var activeNames = modType switch
         {
             ModType.Strategy => activeStrategyMods,

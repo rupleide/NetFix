@@ -183,12 +183,8 @@ public static class ModActivator
                         foreach (var line in lines)
                         {
                             var trimmed = line.Trim();
-                            if (trimmed.Length > 0
-                                && !IsMarkerLine(trimmed, HostsModsStart)
-                                && !IsMarkerLine(trimmed, HostsModsEnd))
-                            {
+                            if (trimmed.Length > 0 && HostsFileValidator.IsValidLine(trimmed))
                                 currentLines.Add(trimmed);
-                            }
                         }
                     }
                 }

@@ -140,7 +140,8 @@ public static class DnsServiceCheckService
         {
             ushort txId = 0;
             var query = Convert.ToBase64String(DnsProbeService.BuildQuery(host, txId)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-            using var http = new HttpClient { Timeout = ResolveTimeout + TimeSpan.FromSeconds(2) };
+            using var handler = new SocketsHttpHandler { ConnectCallback = ConnectPublicAsync };
+            using var http = new HttpClient(handler, disposeHandler: true) { Timeout = ResolveTimeout + TimeSpan.FromSeconds(2) };
             using var request = new HttpRequestMessage(HttpMethod.Get, $"{template}?dns={query}");
             request.Headers.Accept.ParseAdd("application/dns-message");
             using var response = await http.SendAsync(request, ct);
@@ -151,6 +152,25 @@ public static class DnsServiceCheckService
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             return null;
+        }
+    }
+
+    private static async ValueTask<Stream> ConnectPublicAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
+    {
+        var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, cancellationToken);
+        if (addresses.Length == 0 || addresses.Any(IsUnusableAddress))
+            throw new HttpRequestException("DNS target resolved to private / reserved or no address.");
+
+        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+        try
+        {
+            await socket.ConnectAsync(new IPEndPoint(addresses[0], context.DnsEndPoint.Port), cancellationToken);
+            return new NetworkStream(socket, ownsSocket: true);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
         }
     }
 
@@ -225,6 +245,7 @@ public static class DnsServiceCheckService
             ConnectTimeout = TimeSpan.FromSeconds(5),
             ConnectCallback = async (_, token) =>
             {
+                if (IsUnusableAddress(address)) throw new HttpRequestException("Адрес DNS указал на private / reserved IP.");
                 var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
                 try
                 {

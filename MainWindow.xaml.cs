@@ -8586,6 +8586,7 @@ public partial class MainWindow : Window
     {
         if (_ffmpegDownloading) return;
         _ffmpegDownloading = true;
+        string zipPath = "";
         try
         {
             if (GameTrackSelectView.IsVisible && _trackTab == TrackTab.Osu) RenderTrackBody();
@@ -8596,7 +8597,7 @@ public partial class MainWindow : Window
                 "NetFix", "ffmpeg");
             Directory.CreateDirectory(ffmpegDir);
 
-            var zipPath = Path.Combine(ffmpegDir, "ffmpeg.zip");
+            zipPath = Path.Combine(ffmpegDir, "ffmpeg.zip");
             var ffmpegExe = Path.Combine(ffmpegDir, "ffmpeg.exe");
 
             const string ffmpegRepo = "BtbN/FFmpeg-Builds";
@@ -8613,15 +8614,34 @@ public partial class MainWindow : Window
             http.Timeout = TimeSpan.FromMinutes(5);
             FfmpegBtnText.Text = "Скачиваем... (это может занять минуту)";
 
-            var bytes = await http.GetByteArrayAsync(url);
-            if (bytes.Length > maxFfmpegDownloadBytes)
+            if (File.Exists(zipPath)) File.Delete(zipPath);
+
+            using var response = await http.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+            var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+            if (totalBytes > maxFfmpegDownloadBytes)
                 throw new InvalidOperationException("Файл FFmpeg слишком большой.");
 
-            string actualSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)).ToLowerInvariant();
+            await using (var source = await response.Content.ReadAsStreamAsync())
+            await using (var target = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                var buffer = new byte[81920];
+                long downloaded = 0;
+                int read;
+                while ((read = await source.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                {
+                    if (downloaded + read > maxFfmpegDownloadBytes)
+                        throw new InvalidOperationException("Файл FFmpeg слишком большой.");
+                    await target.WriteAsync(buffer, 0, read);
+                    downloaded += read;
+                }
+                if (totalBytes > 0 && downloaded != totalBytes)
+                    throw new InvalidOperationException("Файл FFmpeg скачался не полностью.");
+            }
+
+            string actualSha256 = await UpdateService.ComputeSha256Async(zipPath);
             if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("SHA-256 checksum FFmpeg не совпадает.");
-
-            await File.WriteAllBytesAsync(zipPath, bytes);
 
             FfmpegBtnText.Text = "Распаковываем...";
             await Task.Run(() =>
@@ -8653,6 +8673,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { }
             FfmpegBtnText.Text = "Скачать ffmpeg";
             DownloadFfmpegBtn.IsEnabled = true;
             ShowNotification("Ошибка", $"Не удалось скачать ffmpeg: {ex.Message}", isError: true);
@@ -9284,6 +9305,7 @@ public partial class MainWindow : Window
 
     private static void OpenUrl(string url)
     {
+        if (!SecurityGuards.IsSafeHttpUrl(url)) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch { }
     }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using NetFix.Services;
 using System.Windows;
 using System.Windows.Input;
 
@@ -64,6 +65,7 @@ public partial class HostsInfoWindow : Window
     private void Link_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string url }) return;
+        if (!SecurityGuards.IsSafeHttpUrl(url)) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch (Exception ex) { Console.WriteLine($"Не удалось открыть {url}: {ex.Message}"); }
     }

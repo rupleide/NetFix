@@ -136,6 +136,8 @@ public static class AutoDownloadService
             onLog($"Скачиваю TgWsProxy {info.Version}");
             var temp = exePath + ".new";
             var downloaded = await DownloadFileAsync(info.DownloadUrl, temp, _ => { });
+            if (downloaded is not null && File.Exists(temp))
+                await VerifyReleaseAssetSha256IfAvailableAsync(TgWsProxyRepo, info.Version, info.DownloadUrl, temp);
             if (downloaded is null || !File.Exists(temp) || new FileInfo(temp).Length < 100 * 1024 || !HasExecutableHeader(temp))
             {
                 onLog("Не удалось скачать TgWsProxy или файл повреждён");
@@ -144,8 +146,15 @@ public static class AutoDownloadService
             }
 
             bool wasRunning = false;
+            var targetFullPath = Path.GetFullPath(exePath);
             foreach (var process in System.Diagnostics.Process.GetProcessesByName("TgWsProxy"))
             {
+                if (!ProcessSafety.IsProcessAtPath(process, targetFullPath))
+                {
+                    process.Dispose();
+                    continue;
+                }
+
                 wasRunning = true;
                 try
                 {
@@ -882,6 +891,26 @@ public static class AutoDownloadService
 
     public static event Action<long, long>? DownloadBytesChanged;
 
+    internal const long MaxComponentDownloadBytes = 512L * 1024 * 1024;
+
+    internal static async Task VerifyReleaseAssetSha256IfAvailableAsync(string repo, string tag, string downloadUrl, string localPath)
+    {
+        if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri)) return;
+        if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase)) return;
+
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0) return;
+        var assetName = Uri.UnescapeDataString(segments[^1].TrimEnd('/'));
+        if (assetName.Length == 0) return;
+
+        string? expectedSha256 = await UpdateService.TryResolveReleaseAssetSha256Async(repo, tag, assetName);
+        if (string.IsNullOrEmpty(expectedSha256)) return;
+
+        string actualSha256 = await UpdateService.ComputeSha256Async(localPath);
+        if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"SHA-256 checksum не совпадает для {repo} {tag} {assetName}.");
+    }
+
     internal static async Task<string?> DownloadFileAsync(
         string url,
         string destinationPath,
@@ -896,6 +925,8 @@ public static class AutoDownloadService
             response.EnsureSuccessStatusCode();
 
             var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+            if (totalBytes > MaxComponentDownloadBytes)
+                throw new InvalidDataException("Файл слишком большой.");
             using var stream = await response.Content.ReadAsStreamAsync();
             using var fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
 
@@ -905,6 +936,8 @@ public static class AutoDownloadService
 
             while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
             {
+                if (downloaded + bytesRead > MaxComponentDownloadBytes)
+                    throw new InvalidDataException("Файл слишком большой.");
                 await fileStream.WriteAsync(buffer, 0, bytesRead);
                 downloaded += bytesRead;
                 DownloadBytesChanged?.Invoke(downloaded, totalBytes);

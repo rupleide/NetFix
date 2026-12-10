@@ -56,6 +56,20 @@ ModActivator.RemoveHostsModBlocks(markerInside);
 Check(markerInside.Contains("b"), "Marker inside comment does not start block");
 Check(ModActivator.SingleLine("a\r\nb\0") == "a  b", "Mod name cannot inject hosts lines");
 
+// hosts syntax validation
+Check(HostsFileValidator.IsValidLine(""), "hosts empty line");
+Check(HostsFileValidator.IsValidLine("# comment"), "hosts comment");
+Check(HostsFileValidator.IsValidLine("# --- NETFIX HOSTS MODS START ---") == false, "hosts START marker rejected inside mods");
+Check(HostsFileValidator.IsValidLine("127.0.0.1 localhost"), "hosts localhost IPv4");
+Check(HostsFileValidator.IsValidLine("::1 localhost"), "hosts localhost IPv6");
+Check(HostsFileValidator.IsValidLine("0.0.0.0 ads.example.com # comment"), "hosts IP + domain + comment");
+Check(HostsFileValidator.IsValidLine("1.1.1.1 www.example.com alias"), "hosts aliases");
+Check(!HostsFileValidator.IsValidLine("1.1.1.1"), "hosts requires hostname");
+Check(!HostsFileValidator.IsValidLine("1.1.1.1 bad_domain"), "hosts rejects invalid domain");
+Check(!HostsFileValidator.IsValidLine("1.1.1.1 *.example.com"), "hosts rejects wildcard");
+Check(!HostsFileValidator.IsValidLine("not-an-ip example.com"), "hosts rejects invalid IP");
+Check(!HostsFileValidator.IsValidLine("1.1.1.1 example.com;calc"), "hosts rejects command injection");
+
 // Scenario guards
 Check(SecurityGuards.IsSafeHttpUrl("https://example.com/path"), "https scenario URL");
 Check(SecurityGuards.IsSafeHttpUrl("http://example.com"), "http scenario URL");
@@ -68,6 +82,9 @@ Check(SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.lnk"), "lnk allowed")
 Check(!SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.bat"), "bat rejected");
 Check(!SecurityGuards.IsAllowedProgramTarget(@"C:\Tools\app.ps1"), "ps1 rejected");
 Check(!SecurityGuards.IsAllowedProgramTarget(@"\\server\share\app.exe"), "UNC rejected");
+Check(ProcessSafety.IsSameFilePath(@"C:\Tools\app.exe", @"c:\tools\app.exe"), "same process path case-insensitive");
+Check(!ProcessSafety.IsSameFilePath(@"C:\Tools\app.exe", @"C:\Windows\app.exe"), "different process path rejected");
+Check(!ProcessSafety.IsSameFilePath(null, @"C:\Tools\app.exe"), "unknown process path rejected");
 Check(SecurityGuards.IsSafeProcessName("Discord"), "normal process name");
 Check(!SecurityGuards.IsSafeProcessName("Discord;Remove-Item x"), "process injection rejected");
 Check(!SecurityGuards.IsSafeProcessName("csrss"), "protected process rejected");

@@ -111,20 +111,41 @@ public partial class MainWindow
             return;
         }
 
-        var processes = System.Diagnostics.Process.GetProcessesByName(step.Target.Trim());
+        var processName = step.Target.Trim();
+        var processes = System.Diagnostics.Process.GetProcessesByName(processName);
         if (processes.Length == 0)
         {
             AppendLog($"«{step.Title}» не запущен", "info");
             return;
         }
 
-        AppendLog($"Закрываю «{step.Title}»", "info");
+        var processDetails = new List<string>();
         foreach (var process in processes)
         {
-            try { process.Kill(); }
-            catch (Exception ex) { AppendLog($"Не удалось закрыть «{step.Title}»: {ex.Message}", "warn"); }
+            try
+            {
+                processDetails.Add(ProcessSafety.TryGetProcessPath(process) ?? process.ProcessName);
+            }
             finally { process.Dispose(); }
         }
+
+        ShowConfirmDialog(
+            "Закрыть процесс?",
+            $"Закрыть все процессы «{step.Title}» ({processes.Length})?\n\n{string.Join("\n", processDetails.Take(5))}",
+            confirmed =>
+            {
+                if (!confirmed) return;
+                AppendLog($"Закрываю «{step.Title}»", "info");
+                var currentProcesses = System.Diagnostics.Process.GetProcessesByName(processName);
+                foreach (var process in currentProcesses)
+                {
+                    try { process.Kill(); }
+                    catch (Exception ex) { AppendLog($"Не удалось закрыть «{step.Title}»: {ex.Message}", "warn"); }
+                    finally { process.Dispose(); }
+                }
+            },
+            confirmText: "Закрыть",
+            confirmIsDestructive: true);
     }
 
     private async Task TurnOffBySchemeAsync(List<NetFix.Models.PostStartAction> steps)
