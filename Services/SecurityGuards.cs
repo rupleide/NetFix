@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace NetFix.Services;
 
@@ -44,6 +46,20 @@ internal static class SecurityGuards
     }
 
     public static bool CanQueryProcessName(string? target) => HasValidProcessNameSyntax(target);
+
+    public static void RestrictDirectoryToAdministrators(string directory)
+    {
+        var security = new DirectorySecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+
+        var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+        var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+        security.AddAccessRule(new FileSystemAccessRule(administrators, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+        security.AddAccessRule(new FileSystemAccessRule(system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+
+        new DirectoryInfo(directory).SetAccessControl(security);
+    }
 
     private static bool HasValidProcessNameSyntax(string? target)
     {

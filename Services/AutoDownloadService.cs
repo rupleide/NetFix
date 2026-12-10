@@ -503,6 +503,8 @@ public static class AutoDownloadService
                         }
                     }
 
+                    Directory.CreateDirectory(mainInstallDir);
+                    SecurityGuards.RestrictDirectoryToAdministrators(mainInstallDir);
                     onLog("Копирую файлы в C:\\Zapret (с заменой существующих)...");
                     if (!MoveDirectoryContents(tempInstallDir, mainInstallDir))
                     {

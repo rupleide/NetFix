@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Net;
+using System.Security.Principal;
 using NetFix.Services;
 using NetFix.Services.Mods;
 
@@ -208,6 +209,21 @@ unsafeRedirectRejected = false;
 try { _ = CloudDiskDownloader.ResolveSafeRedirect(new Uri("https://example.com/a"), new Uri("javascript:alert(1)")); }
 catch (InvalidOperationException) { unsafeRedirectRejected = true; }
 Check(unsafeRedirectRejected, "Unsafe scheme redirect target rejected");
+
+// Administrator-only directory ACL
+string aclRoot = Path.Combine(Path.GetTempPath(), "NetFixSecurityTestsAcl-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(aclRoot);
+try
+{
+    SecurityGuards.RestrictDirectoryToAdministrators(aclRoot);
+    var directorySecurity = new DirectoryInfo(aclRoot).GetAccessControl();
+    Check(directorySecurity.AreAccessRulesProtected, "Directory inheritance disabled");
+    Check(directorySecurity.GetAccessRules(true, false, typeof(SecurityIdentifier)).Count == 2, "Directory ACL only Administrators + SYSTEM");
+}
+finally
+{
+    try { Directory.Delete(aclRoot, true); } catch { }
+}
 
 // Zip bomb checks
 using (var zipStream = new MemoryStream())

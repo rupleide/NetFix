@@ -2,8 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
-using System.Security.AccessControl;
-using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using NetFix.Models;
@@ -152,7 +150,7 @@ public class UpdateService
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "NetFix", "Updates");
         Directory.CreateDirectory(tempRoot);
-        RestrictDirectoryToAdministrators(tempRoot);
+        SecurityGuards.RestrictDirectoryToAdministrators(tempRoot);
         string tempPath = Path.Combine(tempRoot, $"NetFix_Setup_{Guid.NewGuid():N}.exe");
         bool installerStarted = false;
 
@@ -238,20 +236,6 @@ public class UpdateService
             }
             throw;
         }
-    }
-
-    private static void RestrictDirectoryToAdministrators(string directory)
-    {
-        var security = new DirectorySecurity();
-        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
-
-        var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
-        var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
-        security.AddAccessRule(new FileSystemAccessRule(administrators, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
-        security.AddAccessRule(new FileSystemAccessRule(system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
-
-        new DirectoryInfo(directory).SetAccessControl(security);
     }
 
     internal const long MaxUpdateBytes = 512L * 1024 * 1024;
