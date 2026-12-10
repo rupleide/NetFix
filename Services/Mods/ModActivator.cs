@@ -105,16 +105,21 @@ public static class ModActivator
 
     public static List<string> AnalyzeBatFile(string batPath)
     {
-        var dangerous = new List<string>();
-        if (!File.Exists(batPath))
-            return dangerous;
+        if (!File.Exists(batPath)) return [];
+        return AnalyzeBatContents(File.ReadAllText(batPath));
+    }
 
-        var content = File.ReadAllText(batPath);
+    public static List<string> AnalyzeBatContents(string content)
+    {
+        var dangerous = new List<string>();
         var patterns = new[]
         {
-            "powershell", "curl", "wget", "certutil",
-            "reg add", "schtasks", "net user",
-            "http://", "https://", "ftp://"
+            "powershell", "pwsh", "curl", "wget", "certutil",
+            "reg", "schtasks", "sc", "net", "regsvr32", "rundll32", "mshta",
+            "wmic", "bitsadmin", "taskkill", "takeown", "icacls",
+            "del", "erase", "rd", "rmdir", "xcopy", "robocopy", "copy", "move",
+            "format", "diskpart", "bcdedit", "shutdown", "Invoke",
+            "http://", "https://", "ftp://", @"\\", @"C:\"
         };
 
         foreach (var pattern in patterns)

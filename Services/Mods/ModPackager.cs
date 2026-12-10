@@ -125,6 +125,15 @@ public static class ModPackager
             {
                 if (entry.Name == "mod.json" || entry.Name == "strategy.bat" || entry.Name == "list.txt")
                 {
+                    if (entry.Name.Equals("strategy.bat", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var reader = new StreamReader(entry.Open());
+                        string strategy = reader.ReadToEnd();
+                        var dangerous = ModActivator.AnalyzeBatContents(strategy);
+                        if (dangerous.Count > 0)
+                            throw new InvalidDataException($"Небезопасный strategy.bat: {string.Join(", ", dangerous)}");
+                    }
+
                     var destPath = Path.Combine(modDir, entry.Name);
                     entry.ExtractToFile(destPath, overwrite: true);
                 }
