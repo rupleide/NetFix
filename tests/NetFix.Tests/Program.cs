@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Net;
 using System.Security.Principal;
+using System.Text;
 using NetFix.Services;
 using NetFix.Services.Mods;
 
@@ -248,6 +249,21 @@ try
     Check(!FfmpegBinaryVerifier.IsValidPortableExecutable(ffmpegTestFile), "Invalid PE rejected");
 }
 finally { if (File.Exists(ffmpegTestFile)) File.Delete(ffmpegTestFile); }
+
+// Hosts encoding + line ending preservation
+string hostsFormatTest = Path.Combine(Path.GetTempPath(), "netfix-hosts-format-" + Guid.NewGuid().ToString("N"));
+try
+{
+    var original = new List<byte> { 0xEF, 0xBB, 0xBF };
+    original.AddRange(Encoding.UTF8.GetBytes("a\r\nb\r\n"));
+    File.WriteAllBytes(hostsFormatTest, original.ToArray());
+    ModActivator.WriteAllLinesAtomic(hostsFormatTest, ["x", "y"]);
+    byte[] result = File.ReadAllBytes(hostsFormatTest);
+    string resultText = Encoding.UTF8.GetString(result);
+    Check(result[0] == 0xEF && result[1] == 0xBB && result[2] == 0xBF, "Hosts UTF-8 BOM preserved");
+    Check(resultText.Contains("x\r\ny", StringComparison.Ordinal), "Hosts CRLF preserved");
+}
+finally { if (File.Exists(hostsFormatTest)) File.Delete(hostsFormatTest); }
 
 // Zip bomb checks
 using (var zipStream = new MemoryStream())

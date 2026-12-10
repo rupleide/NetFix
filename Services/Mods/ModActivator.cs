@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Text;
 using NetFix.Models;
 
 namespace NetFix.Services.Mods;
@@ -234,13 +235,21 @@ public static class ModActivator
     internal static string SingleLine(string value) =>
         value.Replace("\r", " ").Replace("\n", " ").Replace("\0", "");
 
-    private static void WriteAllLinesAtomic(string path, List<string> lines)
+    internal static void WriteAllLinesAtomic(string path, List<string> lines)
     {
         var directory = Path.GetDirectoryName(path);
         var temp = Path.Combine(directory ?? ".", Path.GetFileName(path) + ".netfix-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            File.WriteAllLines(temp, lines);
+            var originalBytes = File.ReadAllBytes(path);
+            bool utf8Bom = originalBytes.Length >= 3 && originalBytes[0] == 0xEF && originalBytes[1] == 0xBB && originalBytes[2] == 0xBF;
+            string original = Encoding.UTF8.GetString(originalBytes);
+            string newline = original.Contains("\r\n", StringComparison.Ordinal)
+                ? "\r\n"
+                : original.Contains('\n') ? "\n" : Environment.NewLine;
+
+            var outputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: utf8Bom);
+            File.WriteAllText(temp, string.Join(newline, lines), outputEncoding);
             File.Replace(temp, path, null, ignoreMetadataErrors: true);
         }
         finally
