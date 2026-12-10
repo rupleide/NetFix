@@ -8686,7 +8686,11 @@ public partial class MainWindow : Window
                 var found = Directory.GetFiles(extractDir, "ffmpeg.exe", SearchOption.AllDirectories)
                     .FirstOrDefault();
                 if (found != null)
+                {
+                    if (!FfmpegBinaryVerifier.IsValidPortableExecutable(found))
+                        throw new InvalidDataException("Распакованный ffmpeg.exe не прошёл PE / reparse checks.");
                     File.Copy(found, ffmpegExe, overwrite: true);
+                }
 
                 Directory.Delete(extractDir, true);
                 File.Delete(zipPath);
