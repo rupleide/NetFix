@@ -13,6 +13,7 @@ namespace NetFix.Services;
 public static class AutoDownloadService
 {
     private const string TgWsProxyRepo = "Flowseal/tg-ws-proxy";
+    private const string WinDivert64Sha256 = "8da085332782708d8767bcace5327a6ec7283c17cfb85e40b03cd2323a90ddc2";
     private const string PinnedTgWsProxyTag = "v1.12.0";
     private const string PinnedTgWsProxySha256 = "859575ced24c65fadfa189bef8c75611f3f0a149633e553320434625fa84d67a";
     private static readonly string InstallDir = @"C:\Zapret";
@@ -511,6 +512,7 @@ public static class AutoDownloadService
                         onError("❌ Не все файлы скопировались в C:\\Zapret. Установка прервана, чтобы не оставить смесь старых и новых бинарников.");
                         return false;
                     }
+                    await VerifyWinDivert64DriverAsync(mainInstallDir);
 
                     if (preservedFiles.Count > 0)
                     {
@@ -809,6 +811,16 @@ public static class AutoDownloadService
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target, true);
         }
+    }
+
+    private static async Task VerifyWinDivert64DriverAsync(string root)
+    {
+        string driverPath = Path.Combine(root, "bin", "WinDivert64.sys");
+        if (!File.Exists(driverPath)) return;
+
+        string actualSha256 = await UpdateService.ComputeSha256Async(driverPath);
+        if (!string.Equals(actualSha256, WinDivert64Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("SHA-256 checksum WinDivert64.sys не совпадает; установка отменена.");
     }
 
     private static bool MoveDirectoryContents(string sourceDir, string targetDir)
