@@ -13,6 +13,9 @@ namespace NetFix.Services;
 public static class AutoDownloadService
 {
     private const string TgWsProxyRepo = "Flowseal/tg-ws-proxy";
+    private const string WinDivert64Sha256 = "8da085332782708d8767bcace5327a6ec7283c17cfb85e40b03cd2323a90ddc2";
+    private const string PinnedTgWsProxyTag = "v1.12.0";
+    private const string PinnedTgWsProxySha256 = "859575ced24c65fadfa189bef8c75611f3f0a149633e553320434625fa84d67a";
     private static readonly string InstallDir = @"C:\Zapret";
 
     private static readonly string[] ProtectedListFiles =
@@ -129,15 +132,21 @@ public static class AutoDownloadService
             }
 
             var settings = SettingsService.Load();
-            var exePath = !string.IsNullOrEmpty(settings.TgWsProxyPath) && File.Exists(settings.TgWsProxyPath)
-                ? settings.TgWsProxyPath
-                : Path.Combine(ZapretPaths.RootV1, "TgWsProxy.exe");
+            var exePath = GetTgWsProxyUpdateTarget();
             var dir = Path.GetDirectoryName(exePath) ?? ZapretPaths.RootV1;
             Directory.CreateDirectory(dir);
 
             onLog($"Скачиваю TgWsProxy {info.Version}");
             var temp = exePath + ".new";
             var downloaded = await DownloadFileAsync(info.DownloadUrl, temp, _ => { });
+            if (downloaded is not null && File.Exists(temp))
+                await VerifyReleaseAssetSha256IfAvailableAsync(TgWsProxyRepo, info.Version, info.DownloadUrl, temp);
+            if (chosen is null && File.Exists(temp))
+            {
+                string actualSha256 = await UpdateService.ComputeSha256Async(temp);
+                if (!string.Equals(actualSha256, PinnedTgWsProxySha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("SHA-256 checksum pinned TgWsProxy не совпадает.");
+            }
             if (downloaded is null || !File.Exists(temp) || new FileInfo(temp).Length < 100 * 1024 || !HasExecutableHeader(temp))
             {
                 onLog("Не удалось скачать TgWsProxy или файл повреждён");
@@ -145,21 +154,24 @@ public static class AutoDownloadService
                 return false;
             }
 
-            var processNames = new[] { "TgWsProxy", Path.GetFileNameWithoutExtension(exePath) }.Distinct(StringComparer.OrdinalIgnoreCase);
             bool wasRunning = false;
-            foreach (var name in processNames)
+            var targetFullPath = Path.GetFullPath(exePath);
+            foreach (var process in System.Diagnostics.Process.GetProcessesByName("TgWsProxy"))
             {
-                foreach (var process in System.Diagnostics.Process.GetProcessesByName(name))
+                if (!ProcessSafety.IsProcessAtPath(process, targetFullPath))
                 {
-                    wasRunning = true;
-                    try
-                    {
-                        process.Kill(true);
-                        if (!process.WaitForExit(3000)) onLog($"TgWsProxy (PID {process.Id}) не завершился за 3 секунды");
-                    }
-                    catch (Exception ex) { onLog($"TgWsProxy не завершён: {ex.Message}"); }
-                    finally { process.Dispose(); }
+                    process.Dispose();
+                    continue;
                 }
+
+                wasRunning = true;
+                try
+                {
+                    process.Kill(true);
+                    if (!process.WaitForExit(3000)) onLog($"TgWsProxy (PID {process.Id}) не завершился за 3 секунды");
+                }
+                catch (Exception ex) { onLog($"TgWsProxy не завершён: {ex.Message}"); }
+                finally { process.Dispose(); }
             }
 
             var versionFile = Path.Combine(dir, "tgwsproxy_version.txt");
@@ -219,6 +231,9 @@ public static class AutoDownloadService
             return false;
         }
     }
+
+    internal static string GetTgWsProxyUpdateTarget() =>
+        Path.Combine(ZapretPaths.RootV1, "TgWsProxy.exe");
 
     private static bool HasExecutableHeader(string path)
     {
@@ -489,12 +504,15 @@ public static class AutoDownloadService
                         }
                     }
 
+                    Directory.CreateDirectory(mainInstallDir);
+                    SecurityGuards.RestrictDirectoryToAdministrators(mainInstallDir);
                     onLog("Копирую файлы в C:\\Zapret (с заменой существующих)...");
                     if (!MoveDirectoryContents(tempInstallDir, mainInstallDir))
                     {
                         onError("❌ Не все файлы скопировались в C:\\Zapret. Установка прервана, чтобы не оставить смесь старых и новых бинарников.");
                         return false;
                     }
+                    await VerifyWinDivert64DriverAsync(mainInstallDir);
 
                     if (preservedFiles.Count > 0)
                     {
@@ -795,6 +813,16 @@ public static class AutoDownloadService
         }
     }
 
+    private static async Task VerifyWinDivert64DriverAsync(string root)
+    {
+        string driverPath = Path.Combine(root, "bin", "WinDivert64.sys");
+        if (!File.Exists(driverPath)) return;
+
+        string actualSha256 = await UpdateService.ComputeSha256Async(driverPath);
+        if (!string.Equals(actualSha256, WinDivert64Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("SHA-256 checksum WinDivert64.sys не совпадает; установка отменена.");
+    }
+
     private static bool MoveDirectoryContents(string sourceDir, string targetDir)
     {
         Directory.CreateDirectory(targetDir);
@@ -841,18 +869,14 @@ public static class AutoDownloadService
         return release is null ? null : new ReleaseInfo { Version = release.Version, DownloadUrl = release.ZipUrl! };
     }
 
-    private static async Task<ReleaseInfo?> GetLatestTgWsProxyInfoAsync()
+    private static Task<ReleaseInfo?> GetLatestTgWsProxyInfoAsync()
     {
-        var fromApi = await GetTgWsProxyInfoFromApiAsync();
-        if (fromApi is not null) return fromApi;
-
-        var tag = await ComponentVersionService.GetLatestTagWithoutApiAsync(TgWsProxyRepo);
-        if (tag is not null) return new ReleaseInfo { Version = tag, DownloadUrl = TgWsProxyDownloadUrl(tag) };
-
-        var feed = await GetTgWsProxyReleasesFromFeedAsync();
-        return feed.Count > 0 && feed[0].ZipUrl is { } feedUrl
-            ? new ReleaseInfo { Version = feed[0].Version, DownloadUrl = feedUrl }
-            : null;
+        var pinned = new ReleaseInfo
+        {
+            Version = PinnedTgWsProxyTag,
+            DownloadUrl = TgWsProxyDownloadUrl(PinnedTgWsProxyTag)
+        };
+        return Task.FromResult<ReleaseInfo?>(pinned);
     }
 
     private static async Task<ReleaseInfo?> GetTgWsProxyInfoFromApiAsync()
@@ -885,11 +909,35 @@ public static class AutoDownloadService
 
     public static event Action<long, long>? DownloadBytesChanged;
 
+    internal const long MaxComponentDownloadBytes = 512L * 1024 * 1024;
+
+    internal static async Task VerifyReleaseAssetSha256IfAvailableAsync(string repo, string tag, string downloadUrl, string localPath)
+    {
+        if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri))
+            throw new InvalidDataException($"Некорректный URL загрузки для {repo} {tag}.");
+        if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"SHA-256 checksum можно проверить только для GitHub release: {repo} {tag}.");
+
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0) throw new InvalidDataException($"Не найден asset для {repo} {tag}.");
+        var assetName = Uri.UnescapeDataString(segments[^1].TrimEnd('/'));
+        if (assetName.Length == 0) throw new InvalidDataException($"Не найден asset для {repo} {tag}.");
+
+        string? expectedSha256 = await UpdateService.TryResolveReleaseAssetSha256Async(repo, tag, assetName);
+        if (string.IsNullOrEmpty(expectedSha256))
+            throw new InvalidDataException($"GitHub не вернул SHA-256 checksum для {repo} {tag} {assetName}; установка отменена.");
+
+        string actualSha256 = await UpdateService.ComputeSha256Async(localPath);
+        if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"SHA-256 checksum не совпадает для {repo} {tag} {assetName}.");
+    }
+
     internal static async Task<string?> DownloadFileAsync(
         string url,
         string destinationPath,
         Action<double> onProgress)
     {
+        bool createdByThisCall = false;
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
@@ -899,8 +947,12 @@ public static class AutoDownloadService
             response.EnsureSuccessStatusCode();
 
             var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+            if (totalBytes > MaxComponentDownloadBytes)
+                throw new InvalidDataException("Файл слишком большой.");
             using var stream = await response.Content.ReadAsStreamAsync();
-            using var fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            if (File.Exists(destinationPath)) File.Delete(destinationPath);
+            using var fileStream = new FileStream(destinationPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            createdByThisCall = true;
 
             var buffer = new byte[81920];
             long downloaded = 0;
@@ -908,6 +960,8 @@ public static class AutoDownloadService
 
             while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
             {
+                if (downloaded + bytesRead > MaxComponentDownloadBytes)
+                    throw new InvalidDataException("Файл слишком большой.");
                 await fileStream.WriteAsync(buffer, 0, bytesRead);
                 downloaded += bytesRead;
                 DownloadBytesChanged?.Invoke(downloaded, totalBytes);
@@ -925,7 +979,7 @@ public static class AutoDownloadService
         }
         catch
         {
-            try { if (File.Exists(destinationPath)) File.Delete(destinationPath); } catch (IOException) { }
+            try { if (createdByThisCall && File.Exists(destinationPath)) File.Delete(destinationPath); } catch (IOException) { }
             return null;
         }
     }
@@ -980,6 +1034,8 @@ public static class AutoDownloadService
             {
                 if (archivePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                 {
+                    using (var checkArchive = ZipFile.OpenRead(archivePath))
+                        ZipArchiveSafety.Validate(checkArchive, maxUncompressedBytes: MaxComponentDownloadBytes * 4, maxEntryBytes: MaxComponentDownloadBytes);
                     ZipFile.ExtractToDirectory(archivePath, destinationDir, overwriteFiles: true);
                 }
                 else

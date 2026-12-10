@@ -8586,6 +8586,7 @@ public partial class MainWindow : Window
     {
         if (_ffmpegDownloading) return;
         _ffmpegDownloading = true;
+        string zipPath = "";
         try
         {
             if (GameTrackSelectView.IsVisible && _trackTab == TrackTab.Osu) RenderTrackBody();
@@ -8596,17 +8597,84 @@ public partial class MainWindow : Window
                 "NetFix", "ffmpeg");
             Directory.CreateDirectory(ffmpegDir);
 
-            var zipPath = Path.Combine(ffmpegDir, "ffmpeg.zip");
+            zipPath = Path.Combine(ffmpegDir, "ffmpeg.zip");
             var ffmpegExe = Path.Combine(ffmpegDir, "ffmpeg.exe");
 
-            const string url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip";
+            const string ffmpegRepo = "BtbN/FFmpeg-Builds";
+            const string ffmpegTag = "autobuild-2026-12-09-12-43";
+            const string ffmpegAsset = "ffmpeg-N-129746-g840e827cc0-win64-gpl.zip";
+            const string expectedSha256 = "f1bfd24b6396e5a0ca00d2eb6740aee2d742a63dd10b7e96eb193be449bb2d78";
+            const long maxFfmpegDownloadBytes = 512L * 1024 * 1024;
+            string url = $"https://github.com/{ffmpegRepo}/releases/download/{ffmpegTag}/{ffmpegAsset}";
 
             using var http = new System.Net.Http.HttpClient();
             http.Timeout = TimeSpan.FromMinutes(5);
             FfmpegBtnText.Text = "Скачиваем... (это может занять минуту)";
 
-            var bytes = await http.GetByteArrayAsync(url);
-            await File.WriteAllBytesAsync(zipPath, bytes);
+            if (File.Exists(zipPath)) File.Delete(zipPath);
+
+            using var response = await http.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+            var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+            if (totalBytes > maxFfmpegDownloadBytes)
+                throw new InvalidOperationException("Файл FFmpeg слишком большой.");
+
+            if (response.Content.Headers.ContentType?.MediaType?.Equals("text/html", StringComparison.OrdinalIgnoreCase) == true)
+                throw new InvalidOperationException("Вместо FFmpeg пришла HTML-страница.");
+
+            var contentDisposition = response.Content.Headers.ContentDisposition;
+            string? dispositionFileName = contentDisposition?.FileNameStar ?? contentDisposition?.FileName;
+            if (!string.IsNullOrWhiteSpace(dispositionFileName))
+            {
+                string cleanedFileName = dispositionFileName.Trim().Trim('"');
+                if (cleanedFileName.StartsWith("utf-8''", StringComparison.OrdinalIgnoreCase))
+                    cleanedFileName = Uri.UnescapeDataString(cleanedFileName[7..]);
+                if (!Path.GetFileName(cleanedFileName).EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Content-Disposition не указывает ZIP FFmpeg.");
+            }
+
+            await using (var source = await response.Content.ReadAsStreamAsync())
+            await using (var target = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                var buffer = new byte[81920];
+                long downloaded = 0;
+                int read;
+                while ((read = await source.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                {
+                    if (downloaded + read > maxFfmpegDownloadBytes)
+                        throw new InvalidOperationException("Файл FFmpeg слишком большой.");
+                    await target.WriteAsync(buffer, 0, read);
+                    downloaded += read;
+                }
+                if (totalBytes > 0 && downloaded != totalBytes)
+                    throw new InvalidOperationException("Файл FFmpeg скачался не полностью.");
+            }
+
+            string actualSha256 = await UpdateService.ComputeSha256Async(zipPath);
+            if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("SHA-256 checksum FFmpeg не совпадает.");
+
+            // Zip-bomb checks. Checksum verifies origin; limits protect disk after extraction.
+            const long maxFfmpegUncompressedBytes = maxFfmpegDownloadBytes * 4;
+            const int maxFfmpegZipEntries = 10_000;
+            using (var zipCheck = ZipFile.OpenRead(zipPath))
+            {
+                if (zipCheck.Entries.Count > maxFfmpegZipEntries)
+                    throw new InvalidOperationException("В архиве FFmpeg слишком много файлов.");
+                long uncompressedBytes = 0;
+                foreach (var entry in zipCheck.Entries)
+                {
+                    if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) continue;
+                    if (entry.Length > maxFfmpegUncompressedBytes)
+                        throw new InvalidOperationException("Файл внутри архива FFmpeg слишком большой.");
+                    int unixFileType = (entry.ExternalAttributes >> 16) & 0xF000;
+                    if (unixFileType == 0xA000)
+                        throw new InvalidOperationException("Symlinks в архиве FFmpeg запрещены.");
+                    uncompressedBytes += entry.Length;
+                    if (uncompressedBytes > maxFfmpegUncompressedBytes)
+                        throw new InvalidOperationException("Архив FFmpeg слишком большой после распаковки.");
+                }
+            }
 
             FfmpegBtnText.Text = "Распаковываем...";
             await Task.Run(() =>
@@ -8618,7 +8686,11 @@ public partial class MainWindow : Window
                 var found = Directory.GetFiles(extractDir, "ffmpeg.exe", SearchOption.AllDirectories)
                     .FirstOrDefault();
                 if (found != null)
+                {
+                    if (!FfmpegBinaryVerifier.IsValidPortableExecutable(found))
+                        throw new InvalidDataException("Распакованный ffmpeg.exe не прошёл PE / reparse checks.");
                     File.Copy(found, ffmpegExe, overwrite: true);
+                }
 
                 Directory.Delete(extractDir, true);
                 File.Delete(zipPath);
@@ -8638,6 +8710,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { }
             FfmpegBtnText.Text = "Скачать ffmpeg";
             DownloadFfmpegBtn.IsEnabled = true;
             ShowNotification("Ошибка", $"Не удалось скачать ffmpeg: {ex.Message}", isError: true);
@@ -9269,6 +9342,7 @@ public partial class MainWindow : Window
 
     private static void OpenUrl(string url)
     {
+        if (!SecurityGuards.IsSafeHttpUrl(url)) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch { }
     }

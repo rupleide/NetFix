@@ -87,7 +87,7 @@ public partial class ZapretConfigWindow
         Width = size,
         Height = size,
         IsHitTestVisible = false,
-        Child = new Path
+        Child = new System.Windows.Shapes.Path
         {
             Data = (Geometry)FindResource(key),
             Width = 24,

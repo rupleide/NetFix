@@ -5,7 +5,11 @@ namespace NetFix.Services.Mods;
 
 public static class DomainListImporter
 {
-    private static readonly HttpClient _http = new()
+    private static readonly HttpClient _http = new(new SocketsHttpHandler
+    {
+        ConnectCallback = DnsServiceCheckService.ConnectPublicAsync,
+        AllowAutoRedirect = false,
+    })
     {
         Timeout = TimeSpan.FromSeconds(15),
     };
@@ -14,6 +18,9 @@ public static class DomainListImporter
     {
         try
         {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var downloadUri) || downloadUri.Scheme != Uri.UriSchemeHttps)
+                return (null, "Разрешены только абсолютные https-ссылки.");
+
             var response = await _http.GetStringAsync(url);
 
             if (string.IsNullOrWhiteSpace(response))

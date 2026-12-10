@@ -383,9 +383,13 @@ public static class ZapretVersionService
         if (!release.IsEmbedded && release.ZipUrl is not null)
         {
             step($"Скачиваю Zapret {release.Version} с GitHub");
-            if (await AutoDownloadService.DownloadFileAsync(release.ZipUrl, archivePath, _ => { }) is not null
-                && AutoDownloadService.IsReadableZip(archivePath))
-                return (archivePath, release.Version);
+            if (await AutoDownloadService.DownloadFileAsync(release.ZipUrl, archivePath, _ => { }) is not null)
+            {
+                await AutoDownloadService.VerifyReleaseAssetSha256IfAvailableAsync(
+                    "Flowseal/zapret-discord-youtube", release.Version, release.ZipUrl, archivePath);
+                if (AutoDownloadService.IsReadableZip(archivePath))
+                    return (archivePath, release.Version);
+            }
             if (ReserveComponentProvider.ZapretMetadataFor(generation) is not { } reserve)
             {
                 step("Скачать не удалось");

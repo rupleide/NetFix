@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -395,20 +394,7 @@ public static class ZapretOptionsService
 
     public static void FlushDnsCache()
     {
-        try
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName = "ipconfig",
-                Arguments = "/flushdns",
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            using var proc = Process.Start(psi);
-            proc?.WaitForExit(3000);
-        }
-        catch
-        {
-        }
+        try { _ = DnsManagerService.FlushDnsCache(); }
+        catch { }
     }
 }

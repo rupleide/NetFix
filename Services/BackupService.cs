@@ -202,7 +202,8 @@ public static class BackupService
     private static BackupEntry? FindUnchangedCopy(string stateFingerprint, string? zapretFingerprint, string? v2Fingerprint)
     {
         var latest = List().FirstOrDefault();
-        if (latest?.Manifest.StateFingerprint != stateFingerprint) return null;
+        if (latest is null || !BackupIntegrityService.Verify(latest.Directory)) return null;
+        if (latest.Manifest.StateFingerprint != stateFingerprint) return null;
         if (zapretFingerprint is not null && latest.Manifest.ZapretFingerprint != zapretFingerprint) return null;
         if (zapretFingerprint is not null && latest.Manifest.V2Installed != (v2Fingerprint is not null)) return null;
         if (v2Fingerprint is not null && latest.Manifest.V2Fingerprint != v2Fingerprint) return null;
@@ -242,8 +243,11 @@ public static class BackupService
         return existing with { Reused = true };
     }
 
-    private static void WriteManifest(string dir, BackupManifest manifest) =>
+    private static void WriteManifest(string dir, BackupManifest manifest)
+    {
         File.WriteAllText(Path.Combine(dir, MANIFEST_FILE), JsonSerializer.Serialize(manifest, JsonOpts));
+        BackupIntegrityService.Sign(dir);
+    }
 
     private static string ComputeStateFingerprint(string hostsPath, (bool IsDhcp, List<string> Addresses) dns)
     {
@@ -424,6 +428,12 @@ public static class BackupService
         HoldsGate.Value = true;
         try
         {
+            if (!BackupIntegrityService.Verify(entry.Directory))
+            {
+                onLog("Резервная копия не прошла проверку целостности; восстановление отменено.");
+                Log("Резервная копия отклонена: backup.hmac отсутствует или не совпадает.");
+                return false;
+            }
             return await RestoreInnerAsync(entry, onLog, makeBackupFirst, ct);
         }
         finally
@@ -498,22 +508,31 @@ public static class BackupService
         bool zapretWasRunningBeforeRestore = statusBefore.ZapretRunning;
         bool ok = true;
 
-        async Task RollbackFilesFromSafetyAsync()
+        async Task<bool> RollbackFilesFromSafetyAsync()
         {
-            if (safety is null) return;
+            if (safety is null) return true;
+            bool rollbackOk = true;
             Step("Возвращаю прежние файлы из страховочной копии");
             if (diff.V2Changed && safety.Manifest.V2Installed)
             {
                 var archive = Path.Combine(safety.Directory, ZAPRET_V2_ARCHIVE);
                 var staged = File.Exists(archive) ? await StageArchiveAsync(archive, ZAPRET_DIR + ".rollback2", Step, CancellationToken.None) : null;
-                if (staged is not null) ApplyStaged(staged, ZapretPaths.RootV2, keepV2: false, Step);
+                if (staged is null)
+                    rollbackOk = false;
+                else if (!ApplyStaged(staged, ZapretPaths.RootV2, keepV2: false, Step))
+                    rollbackOk = false;
             }
             if (diff.ZapretChanged && safety.Manifest.ZapretInstalled)
             {
                 var archive = Path.Combine(safety.Directory, ZAPRET_ARCHIVE);
                 var staged = File.Exists(archive) ? await StageArchiveAsync(archive, ZAPRET_DIR + ".rollback", Step, CancellationToken.None) : null;
-                if (staged is not null) ApplyStaged(staged, ZAPRET_DIR, keepV2: true, Step);
+                if (staged is null)
+                    rollbackOk = false;
+                else if (!ApplyStaged(staged, ZAPRET_DIR, keepV2: true, Step))
+                    rollbackOk = false;
             }
+            if (!rollbackOk) Step("Rollback verify failed: прежние файлы восстановлены не полностью");
+            return rollbackOk;
         }
 
         async Task<bool> FailAndRecoverAsync(bool rollbackFiles = false)

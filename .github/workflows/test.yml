@@ -1,0 +1,34 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore tests/NetFix.Tests/NetFix.Tests.csproj -p:Platform=x64 -p:SkipFallbackCheck=true
+      - name: Build
+        shell: pwsh
+        run: dotnet build tests/NetFix.Tests/NetFix.Tests.csproj -p:Platform=x64 -p:SkipFallbackCheck=true --no-restore -v:minimal
+      - name: Test
+        shell: pwsh
+        run: .\tests\NetFix.Tests\bin\x64\Debug\net8.0-windows\NetFix.Tests.exe
+      - name: Diff check
+        shell: pwsh
+        run: git diff --check origin/main...HEAD

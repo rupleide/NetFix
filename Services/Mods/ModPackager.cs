@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using NetFix.Models;
+using NetFix.Services;
 
 namespace NetFix.Services.Mods;
 
@@ -118,11 +119,21 @@ public static class ModPackager
             Directory.CreateDirectory(modDir);
             using var stream = File.OpenRead(zipPath);
             using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+            ZipArchiveSafety.Validate(archive, maxUncompressedBytes: 16 * 1024 * 1024, maxEntryBytes: 8 * 1024 * 1024, maxEntries: 32);
 
             foreach (var entry in archive.Entries)
             {
                 if (entry.Name == "mod.json" || entry.Name == "strategy.bat" || entry.Name == "list.txt")
                 {
+                    if (entry.Name.Equals("strategy.bat", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var reader = new StreamReader(entry.Open());
+                        string strategy = reader.ReadToEnd();
+                        var dangerous = ModActivator.AnalyzeBatContents(strategy);
+                        if (dangerous.Count > 0)
+                            throw new InvalidDataException($"Небезопасный strategy.bat: {string.Join(", ", dangerous)}");
+                    }
+
                     var destPath = Path.Combine(modDir, entry.Name);
                     entry.ExtractToFile(destPath, overwrite: true);
                 }
@@ -132,6 +143,31 @@ public static class ModPackager
         {
             DeletePartialMod(modDir);
             return (null, $"Ошибка распаковки: {ex.Message}");
+        }
+
+        if (modType == ModType.Hosts)
+        {
+            var listFile = Path.Combine(modDir, "list.txt");
+            if (File.Exists(listFile))
+            {
+                int invalidLineNumber = 1;
+                bool invalid = false;
+                foreach (var line in File.ReadLines(listFile))
+                {
+                    if (!HostsFileValidator.IsValidLine(line))
+                    {
+                        invalid = true;
+                        break;
+                    }
+                    invalidLineNumber++;
+                }
+
+                if (invalid)
+                {
+                    DeletePartialMod(modDir);
+                    return (null, $"Некорректная строка hosts в list.txt: {invalidLineNumber}");
+                }
+            }
         }
 
         var activeNames = modType switch
