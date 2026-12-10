@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -14,7 +15,11 @@ public static partial class CloudDiskDownloader
     private const string GoogleDownloadEndpoint = "https://drive.usercontent.google.com/download?export=download&confirm=t&id=";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(30) };
-    private static readonly HttpClient DownloadHttp = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(30) };
+    private static readonly HttpClient DownloadHttp = new(new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        ConnectCallback = ConnectVerifiedRemoteEndpointAsync
+    }) { Timeout = TimeSpan.FromMinutes(30) };
 
     public static async Task<T> DownloadFirstWorkingAsync<T>(
         string yandexPublicUrl,
@@ -127,6 +132,28 @@ public static partial class CloudDiskDownloader
             return;
         }
     }
+
+    private static async ValueTask<Stream> ConnectVerifiedRemoteEndpointAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
+    {
+        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+        try
+        {
+            await socket.ConnectAsync(context.DnsEndPoint, cancellationToken);
+            if (!HasVerifiedRemoteEndPoint(socket.RemoteEndPoint, context.DnsEndPoint.Port))
+                throw new HttpRequestException("Фактическая точка соединения не соответствует ожидаемому IPEndPoint.");
+            return new NetworkStream(socket, ownsSocket: true);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    internal static bool HasVerifiedRemoteEndPoint(EndPoint? remoteEndPoint, int expectedPort) =>
+        remoteEndPoint is IPEndPoint ipEndPoint &&
+        ipEndPoint.Port == expectedPort &&
+        ipEndPoint.Address != null;
 
     internal static bool IsSafeDownloadUri(Uri uri) =>
         uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps;

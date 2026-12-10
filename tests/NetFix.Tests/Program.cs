@@ -1,3 +1,4 @@
+using System.Net;
 using NetFix.Services;
 using NetFix.Services.Mods;
 
@@ -182,7 +183,11 @@ Check(safeRoot["ffmpegPath"]!.ToString() == "", "FfmpegPath cleared");
 Check(safeRoot["quickLaunchTarget"]!.ToString() == "", "QuickLaunchTarget cleared");
 Check(safeRoot["customDnsServers"]!.AsArray().Count == 1, "Valid custom DNS retained, invalid removed");
 
-// Cloud download HTTPS redirects
+// Cloud download HTTPS redirects and remote endpoint
+Check(CloudDiskDownloader.HasVerifiedRemoteEndPoint(new IPEndPoint(IPAddress.Loopback, 443), 443), "Remote IPEndPoint type and port verified");
+Check(!CloudDiskDownloader.HasVerifiedRemoteEndPoint(null, 443), "Missing RemoteEndPoint rejected");
+Check(!CloudDiskDownloader.HasVerifiedRemoteEndPoint(new IPEndPoint(IPAddress.Loopback, 80), 443), "RemoteEndPoint wrong port rejected");
+Check(!CloudDiskDownloader.HasVerifiedRemoteEndPoint(new DnsEndPoint("example.com", 443), 443), "Non-IPEndPoint remote rejected");
 Check(CloudDiskDownloader.IsSafeDownloadUri(new Uri("https://example.com/archive.zip")), "Cloud download HTTPS allowed");
 Check(!CloudDiskDownloader.IsSafeDownloadUri(new Uri("http://example.com/archive.zip")), "Cloud download HTTP rejected");
 Check(!CloudDiskDownloader.IsSafeDownloadUri(new Uri("file:///C:/x.zip")), "Cloud download file scheme rejected");
