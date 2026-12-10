@@ -135,25 +135,47 @@ public static partial class CloudDiskDownloader
 
     private static async ValueTask<Stream> ConnectVerifiedRemoteEndpointAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
     {
-        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        try
+        var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, cancellationToken);
+        if (addresses.Length == 0 || addresses.Any(DnsServiceCheckService.IsUnusableAddress))
+            throw new HttpRequestException("Адрес загрузки разрешён только в public IP; private / reserved или пустой DNS отклонён.");
+
+        Exception? lastException = null;
+        foreach (var address in addresses)
         {
-            await socket.ConnectAsync(context.DnsEndPoint, cancellationToken);
-            if (!HasVerifiedRemoteEndPoint(socket.RemoteEndPoint, context.DnsEndPoint.Port))
-                throw new HttpRequestException("Фактическая точка соединения не соответствует ожидаемому IPEndPoint.");
-            return new NetworkStream(socket, ownsSocket: true);
+            var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+            try
+            {
+                await socket.ConnectAsync(new IPEndPoint(address, context.DnsEndPoint.Port), cancellationToken);
+                if (!HasVerifiedRemoteEndPoint(socket.RemoteEndPoint, context.DnsEndPoint.Port, address))
+                    throw new HttpRequestException("Фактическая точка соединения не соответствует ожидаемому IPEndPoint.");
+                return new NetworkStream(socket, ownsSocket: true);
+            }
+            catch (OperationCanceledException)
+            {
+                socket.Dispose();
+                throw;
+            }
+            catch (Exception ex) when (ex is SocketException or IOException)
+            {
+                lastException = ex;
+                socket.Dispose();
+            }
+            catch
+            {
+                socket.Dispose();
+                throw;
+            }
         }
-        catch
-        {
-            socket.Dispose();
-            throw;
-        }
+
+        throw new HttpRequestException("Не удалось подключиться к проверенному public address.", lastException);
     }
 
-    internal static bool HasVerifiedRemoteEndPoint(EndPoint? remoteEndPoint, int expectedPort) =>
+    internal static bool HasVerifiedRemoteEndPoint(EndPoint? remoteEndPoint, int expectedPort, IPAddress? expectedAddress = null) =>
         remoteEndPoint is IPEndPoint ipEndPoint &&
+        ipEndPoint.Address != null &&
         ipEndPoint.Port == expectedPort &&
-        ipEndPoint.Address != null;
+        (expectedAddress is null || ipEndPoint.Address.Equals(expectedAddress)) &&
+        !DnsServiceCheckService.IsUnusableAddress(ipEndPoint.Address);
 
     internal static bool IsSafeDownloadUri(Uri uri) =>
         uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps;
