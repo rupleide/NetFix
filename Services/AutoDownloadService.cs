@@ -13,6 +13,8 @@ namespace NetFix.Services;
 public static class AutoDownloadService
 {
     private const string TgWsProxyRepo = "Flowseal/tg-ws-proxy";
+    private const string PinnedTgWsProxyTag = "v1.12.0";
+    private const string PinnedTgWsProxySha256 = "859575ced24c65fadfa189bef8c75611f3f0a149633e553320434625fa84d67a";
     private static readonly string InstallDir = @"C:\Zapret";
 
     private static readonly string[] ProtectedListFiles =
@@ -138,6 +140,12 @@ public static class AutoDownloadService
             var downloaded = await DownloadFileAsync(info.DownloadUrl, temp, _ => { });
             if (downloaded is not null && File.Exists(temp))
                 await VerifyReleaseAssetSha256IfAvailableAsync(TgWsProxyRepo, info.Version, info.DownloadUrl, temp);
+            if (chosen is null && File.Exists(temp))
+            {
+                string actualSha256 = await UpdateService.ComputeSha256Async(temp);
+                if (!string.Equals(actualSha256, PinnedTgWsProxySha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("SHA-256 checksum pinned TgWsProxy не совпадает.");
+            }
             if (downloaded is null || !File.Exists(temp) || new FileInfo(temp).Length < 100 * 1024 || !HasExecutableHeader(temp))
             {
                 onLog("Не удалось скачать TgWsProxy или файл повреждён");
@@ -847,18 +855,14 @@ public static class AutoDownloadService
         return release is null ? null : new ReleaseInfo { Version = release.Version, DownloadUrl = release.ZipUrl! };
     }
 
-    private static async Task<ReleaseInfo?> GetLatestTgWsProxyInfoAsync()
+    private static Task<ReleaseInfo?> GetLatestTgWsProxyInfoAsync()
     {
-        var fromApi = await GetTgWsProxyInfoFromApiAsync();
-        if (fromApi is not null) return fromApi;
-
-        var tag = await ComponentVersionService.GetLatestTagWithoutApiAsync(TgWsProxyRepo);
-        if (tag is not null) return new ReleaseInfo { Version = tag, DownloadUrl = TgWsProxyDownloadUrl(tag) };
-
-        var feed = await GetTgWsProxyReleasesFromFeedAsync();
-        return feed.Count > 0 && feed[0].ZipUrl is { } feedUrl
-            ? new ReleaseInfo { Version = feed[0].Version, DownloadUrl = feedUrl }
-            : null;
+        var pinned = new ReleaseInfo
+        {
+            Version = PinnedTgWsProxyTag,
+            DownloadUrl = TgWsProxyDownloadUrl(PinnedTgWsProxyTag)
+        };
+        return Task.FromResult<ReleaseInfo?>(pinned);
     }
 
     private static async Task<ReleaseInfo?> GetTgWsProxyInfoFromApiAsync()
@@ -895,16 +899,19 @@ public static class AutoDownloadService
 
     internal static async Task VerifyReleaseAssetSha256IfAvailableAsync(string repo, string tag, string downloadUrl, string localPath)
     {
-        if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri)) return;
-        if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase)) return;
+        if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri))
+            throw new InvalidDataException($"Некорректный URL загрузки для {repo} {tag}.");
+        if (!string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"SHA-256 checksum можно проверить только для GitHub release: {repo} {tag}.");
 
         var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length == 0) return;
+        if (segments.Length == 0) throw new InvalidDataException($"Не найден asset для {repo} {tag}.");
         var assetName = Uri.UnescapeDataString(segments[^1].TrimEnd('/'));
-        if (assetName.Length == 0) return;
+        if (assetName.Length == 0) throw new InvalidDataException($"Не найден asset для {repo} {tag}.");
 
         string? expectedSha256 = await UpdateService.TryResolveReleaseAssetSha256Async(repo, tag, assetName);
-        if (string.IsNullOrEmpty(expectedSha256)) return;
+        if (string.IsNullOrEmpty(expectedSha256))
+            throw new InvalidDataException($"GitHub не вернул SHA-256 checksum для {repo} {tag} {assetName}; установка отменена.");
 
         string actualSha256 = await UpdateService.ComputeSha256Async(localPath);
         if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
