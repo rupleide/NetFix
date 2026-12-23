@@ -48,10 +48,32 @@ public static class DnsProbeService
 
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(AttemptTimeout);
-            var received = await udp.ReceiveAsync(timeout.Token);
-            clock.Stop();
 
-            return (Classify(received.Buffer, txId), (int)Math.Max(1, clock.ElapsedMilliseconds));
+            // Читаем из сокета до истечения таймаута: посторонние UDP-пакеты
+            // (несовпадающий txId или чужой отправитель) пропускаются, попытка
+            // не считается провальной до получения нужного ответа или таймаута.
+            while (true)
+            {
+                UdpReceiveResult received;
+                try
+                {
+                    received = await udp.ReceiveAsync(timeout.Token);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    return (DnsProbeVerdict.NoAnswer, 0);
+                }
+                catch (SocketException)
+                {
+                    return (DnsProbeVerdict.NoAnswer, 0);
+                }
+
+                if (!IsFromServer(received.RemoteEndPoint, server)) continue;
+                if (!TxIdMatches(received.Buffer, txId)) continue;
+
+                clock.Stop();
+                return (Classify(received.Buffer, txId), (int)Math.Max(1, clock.ElapsedMilliseconds));
+            }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -61,6 +83,17 @@ public static class DnsProbeService
         {
             return (DnsProbeVerdict.NoAnswer, 0);
         }
+    }
+
+    private static bool IsFromServer(EndPoint remoteEndPoint, IPAddress server)
+    {
+        return remoteEndPoint is IPEndPoint ipEndPoint && ipEndPoint.Address.Equals(server);
+    }
+
+    private static bool TxIdMatches(byte[] response, ushort txId)
+    {
+        if (response.Length < 2) return false;
+        return ((response[0] << 8) | response[1]) == txId;
     }
 
     public static DnsProbeVerdict Classify(byte[] response, ushort txId)
