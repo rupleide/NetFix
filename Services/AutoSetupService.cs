@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Text.Json;
+using System.Threading;
 using NetFix.Models;
 
 namespace NetFix.Services;
@@ -9,6 +11,13 @@ public static class AutoSetupService
 {
     private const string ZapretRepo    = "Flowseal/zapret-discord-youtube";
     private const string TgWsProxyRepo = "Flowseal/tg-ws-proxy";
+
+    private static readonly HttpClient s_http = new() { Timeout = TimeSpan.FromSeconds(6) };
+
+    static AutoSetupService()
+    {
+        s_http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
+    }
 
     public static void Run(
         Action<string, string> logCb,
@@ -20,6 +29,7 @@ public static class AutoSetupService
         Task.Run(async () =>
         {
             try { await RunAsync(logCb, progressCb, doneCb, settings, cancel); }
+            catch (OperationCanceledException) { doneCb(false, "cancelled"); }
             catch (Exception e) { logCb($"Неожиданная ошибка: {e.Message}", "error"); doneCb(false, "exception"); }
         });
     }
@@ -41,7 +51,7 @@ public static class AutoSetupService
         if (Cancelled()) return;
         log("Проверяю подключение к интернету…", "info");
         progress(0.05);
-        bool hasNet = await DiagnosticsEngine.CheckInternetAsync();
+        bool hasNet = await DiagnosticsEngine.CheckInternetAsync(cancel);
         if (!hasNet)
         {
             log("Нет интернета. Подключитесь и попробуйте снова.", "error");
@@ -50,11 +60,10 @@ public static class AutoSetupService
         }
         log("Интернет есть", "ok");
         progress(0.10);
-        await Task.Delay(200);
 
         log("Проверяю последние версии инструментов…", "info");
-        string zapretVer   = settings.EnableZapret ? await GetLatestGitHubRelease(ZapretRepo) : "";
-        string tgWsVer     = settings.EnableTgWsProxy ? await GetLatestGitHubRelease(TgWsProxyRepo) : "";
+        string zapretVer   = settings.EnableZapret ? await GetLatestGitHubRelease(ZapretRepo, cancel) : "";
+        string tgWsVer     = settings.EnableTgWsProxy ? await GetLatestGitHubRelease(TgWsProxyRepo, cancel) : "";
         progress(0.20);
         if (Cancelled()) return;
 
@@ -72,7 +81,7 @@ public static class AutoSetupService
                 if (ZapretServiceController.IsWinwsRunning())
                     log("Zapret уже запущен", "ok");
                 else
-                    await StartZapretAsync(settings.ZapretPath, log);
+                    await StartZapretAsync(settings.ZapretPath, log, cancel);
             }
         }
         else
@@ -80,7 +89,6 @@ public static class AutoSetupService
             log("Zapret отключён в настройках", "info");
         }
         progress(0.50);
-        await Task.Delay(200);
         if (Cancelled()) return;
 
         if (settings.EnableTgWsProxy)
@@ -108,11 +116,9 @@ public static class AutoSetupService
             log("TgWsProxy отключён в настройках", "info");
         }
         progress(0.75);
-        await Task.Delay(200);
 
         log("", "spacer");
         progress(1.0);
-        await Task.Delay(200);
         if (Cancelled()) return;
 
         log("", "spacer");
@@ -133,7 +139,7 @@ public static class AutoSetupService
         done(true, "ok");
     }
 
-    private static async Task StartZapretAsync(string zapretPath, Action<string, string> log)
+    private static async Task StartZapretAsync(string zapretPath, Action<string, string> log, CancellationToken ct)
     {
         var cache = ZapretConfigService.LoadCache();
         if (cache is null || string.IsNullOrEmpty(cache.CurrentConfig))
@@ -143,22 +149,21 @@ public static class AutoSetupService
         }
 
         log($"Запускаю Zapret ({cache.GetDisplayName(cache.CurrentConfig)})…", "info");
-        if (await ZapretConfigService.ApplyConfigAsync(zapretPath, cache.CurrentConfig))
+        if (await ZapretConfigService.ApplyConfigAsync(zapretPath, cache.CurrentConfig, ct))
             log("Zapret запущен", "ok");
         else
             log(ZapretConfigService.LastApplyError ?? "Не удалось запустить Zapret", "error");
     }
 
-    private static async Task<string> GetLatestGitHubRelease(string repo)
+    private static async Task<string> GetLatestGitHubRelease(string repo, CancellationToken ct = default)
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("NetFix/1.0");
-            var json = await http.GetStringAsync($"https://api.github.com/repos/{repo}/releases/latest");
-            var doc = System.Text.Json.JsonDocument.Parse(json);
+            var json = await s_http.GetStringAsync($"https://api.github.com/repos/{repo}/releases/latest", ct);
+            using var doc = JsonDocument.Parse(json);
             return doc.RootElement.GetProperty("tag_name").GetString() ?? "";
         }
+        catch (OperationCanceledException) { throw; }
         catch { return ""; }
     }
 
@@ -166,8 +171,16 @@ public static class AutoSetupService
     {
         try
         {
-            return Process.GetProcesses()
-                .Any(p => { try { return keywords.Any(k => p.ProcessName.ToLower().Contains(k)); } catch { return false; } });
+            foreach (var k in keywords)
+            {
+                var procs = Process.GetProcessesByName(k);
+                bool found = procs.Length > 0;
+                foreach (var p in procs)
+                    p.Dispose();
+                if (found)
+                    return true;
+            }
+            return false;
         }
         catch { return false; }
     }
