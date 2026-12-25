@@ -15,6 +15,7 @@ public static class ZapretServiceController
 
     private static readonly string[] WinwsProcessNames = ["winws", "winws2"];
     private static readonly string[] DriverServiceNames = ["WinDivert", "WinDivert14"];
+    private static readonly string[] WinDivertProcessNames = ["winws", "winws2", "goodbyedpi", "zapret"];
     private static readonly Regex ScStateRegex = new(@"\b(\d)\s+(RUNNING|STOPPED|START_PENDING|STOP_PENDING|PAUSED)\b", RegexOptions.Compiled);
 
     public static string? LastError { get; private set; }
@@ -62,16 +63,7 @@ public static class ZapretServiceController
         LastError = null;
         Log($"StopAsync: начало (unloadDriver={unloadDriver}, keepAutostart={keepAutostart}, serviceExists={ServiceExists()}, winws={IsWinwsRunning()})");
 
-        if (ServiceExists())
-        {
-            if (!keepAutostart)
-                await RunScAsync($"config {SERVICE_NAME} start= demand", ct);
-
-            await RunScAsync($"stop {SERVICE_NAME}", ct);
-            await WaitUntilAsync("winws завершился после sc stop", () => !IsWinwsRunning(), TimeSpan.FromSeconds(5), ct);
-        }
-
-        KillWinws();
+        await StopServiceAndWinwsAsync(keepAutostart, ct);
 
         if (unloadDriver)
             await UnloadDriversAsync(delete: false, ct);
@@ -83,6 +75,19 @@ public static class ZapretServiceController
             LastError = "Процесс winws не завершился. Возможно, его держит другая программа обхода.";
         Log($"StopAsync: итог stopped={stopped}{(LastError is null ? "" : $", ошибка: {LastError}")}");
         return stopped;
+    }
+
+    public static async Task StopServiceAndWinwsAsync(bool keepAutostart = true, CancellationToken ct = default)
+    {
+        if (ServiceExists())
+        {
+            if (!keepAutostart)
+                await RunScAsync($"config {SERVICE_NAME} start= demand", ct);
+
+            await RunScAsync($"stop {SERVICE_NAME}", ct);
+            await WaitUntilAsync("winws завершился после sc stop", () => !IsWinwsRunning(), TimeSpan.FromSeconds(5), ct);
+        }
+        KillWinws();
     }
 
     public static async Task<bool> RemoveServiceAsync(CancellationToken ct = default)
@@ -165,16 +170,18 @@ public static class ZapretServiceController
 
     private static string? FindProcessUsingWinDivert()
     {
-        string? user = null;
-        foreach (var process in Process.GetProcesses())
+        foreach (var name in WinDivertProcessNames)
         {
-            using (process)
+            foreach (var process in Process.GetProcessesByName(name))
             {
-                if (user is null && HasWinDivertModule(process))
-                    user = $"{process.ProcessName} (PID {process.Id})";
+                using (process)
+                {
+                    if (HasWinDivertModule(process))
+                        return $"{process.ProcessName} (PID {process.Id})";
+                }
             }
         }
-        return user;
+        return null;
     }
 
     private static bool HasWinDivertModule(Process process)
@@ -309,7 +316,7 @@ public static class ZapretServiceController
         while (DateTime.UtcNow < deadline)
         {
             if (condition()) { ok = true; break; }
-            await Task.Delay(250, ct);
+            await Task.Delay(40, ct);
         }
         ok = ok || condition();
         Log($"Ожидание «{what}»: {(ok ? "да" : "НЕТ")} за {sw.ElapsedMilliseconds} мс (лимит {timeout.TotalSeconds} с)");

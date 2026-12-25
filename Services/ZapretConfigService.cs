@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using Microsoft.Win32;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -679,18 +680,55 @@ public class ZapretConfigService
             }
             ServiceDebugLog.Write("apply", $"Аргументы winws ({args.Length} симв.): {ServiceDebugLog.Compact(args, 500)}");
 
-            if (!await ZapretServiceController.RemoveServiceAsync())
+            string configLabel = configName.Replace(".bat", "");
+            string binPathValue = $"\"{winwsExe}\" {args}";
+            bool serviceExists = ZapretServiceController.ServiceExists();
+            string? existingImagePath = null;
+            string? existingConfigLabel = null;
+            if (serviceExists)
+                ReadServiceConfig(out existingImagePath, out existingConfigLabel);
+
+            // TCP timestamps поднимаем в фоне — netsh не должен блокировать запуск winws
+            _ = Task.Run(EnableTcpTimestamps);
+
+            // sc create/sc config может нормализовать кавычки (в т.ч. \" внутри args Zapret 2) и
+            // пробелы в ImagePath. Сравниваем нормализованные пути, чтобы не уходить в sc config
+            // на пустом месте. Плюс требуем совпадение метки конфига и реальное наличие winws.exe.
+            bool imagePathMatches = string.Equals(
+                NormalizeServicePath(existingImagePath), NormalizeServicePath(binPathValue), StringComparison.OrdinalIgnoreCase);
+            bool configUnchanged = serviceExists
+                && string.Equals(existingConfigLabel, configLabel, StringComparison.OrdinalIgnoreCase)
+                && File.Exists(winwsExe)
+                && imagePathMatches;
+
+            if (configUnchanged)
             {
-                LastApplyError = ZapretServiceController.LastError;
-                return false;
+                // Служба уже создана с нужным конфигом, но winws может ещё висеть со старыми
+                // списками доменов/настройками (повторный запуск той же стратегии, «Перезапустить Zapret»).
+                // Останавливаем перед стартом, иначе sc start вернёт 1056 и старый процесс останется.
+                if (ZapretServiceController.IsWinwsRunning())
+                    await ZapretServiceController.StopServiceAndWinwsAsync();
+                ServiceDebugLog.Write("apply", "Служба zapret уже создана с нужным конфигом, пересоздание пропущено");
             }
-
-            EnableTcpTimestamps();
-
-            if (!await CreateServiceAsync("zapret", winwsExe, args, configName))
+            else if (serviceExists)
             {
-                LastApplyError ??= "Не удалось создать службу zapret.";
-                return false;
+                // Конфиг сменился — обновляем binPath на месте (sc config) вместо delete + create
+                await ZapretServiceController.StopServiceAndWinwsAsync();
+                if (!await UpdateServiceBinPathAsync("zapret", binPathValue))
+                {
+                    LastApplyError ??= "Не удалось обновить путь службы zapret.";
+                    return false;
+                }
+                WriteServiceConfigLabel("zapret", configLabel);
+                ServiceDebugLog.Write("apply", "binPath службы zapret обновлён через sc config (без пересоздания)");
+            }
+            else
+            {
+                if (!await CreateServiceAsync("zapret", winwsExe, args, configName))
+                {
+                    LastApplyError ??= "Не удалось создать службу zapret.";
+                    return false;
+                }
             }
 
             if (!await ZapretServiceController.StartAsync())
@@ -872,6 +910,93 @@ public class ZapretConfigService
         catch { }
     }
 
+    private static void ReadServiceConfig(out string? imagePath, out string? configLabel)
+    {
+        imagePath = null;
+        configLabel = null;
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\zapret");
+            if (key is null) return;
+            imagePath = key.GetValue("ImagePath") as string;
+            configLabel = key.GetValue("zapret-discord-youtube") as string;
+        }
+        catch (Exception ex)
+        {
+            ServiceDebugLog.Write("apply", $"ReadServiceConfig: {ex.Message}");
+        }
+    }
+
+    // sc create/sc config нормализуют ImagePath (схлопывают пробелы, по-разному экранируют
+    // внутренние кавычки в args Zapret 2). Нормализуем обе стороны перед сравнением, чтобы
+    // оптимизация «конфиг не менялся — службу не пересоздаём» не срабатывала вхолостую.
+    private static string NormalizeServicePath(string? path)
+    {
+        if (string.IsNullOrEmpty(path)) return "";
+        var s = path.Replace("\\\"", "\"");
+        var sb = new System.Text.StringBuilder(s.Length);
+        bool prevSpace = true;
+        foreach (char c in s)
+        {
+            if (char.IsWhiteSpace(c))
+            {
+                if (!prevSpace) sb.Append(' ');
+                prevSpace = true;
+            }
+            else
+            {
+                sb.Append(c);
+                prevSpace = false;
+            }
+        }
+        return sb.ToString().Trim();
+    }
+
+    private static void WriteServiceConfigLabel(string serviceName, string configLabel)
+    {
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{serviceName}", writable: true);
+            key?.SetValue("zapret-discord-youtube", configLabel);
+        }
+        catch (Exception ex)
+        {
+            ServiceDebugLog.Write("apply", $"WriteServiceConfigLabel: {ex.Message}");
+        }
+    }
+
+    private static async Task<bool> UpdateServiceBinPathAsync(string serviceName, string binPathValue)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "sc",
+                Arguments = $"config {serviceName} binPath= \"{binPathValue}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage),
+                StandardErrorEncoding = System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage)
+            };
+
+            using var proc = Process.Start(psi);
+            if (proc is null) return false;
+            var stdout = proc.StandardOutput.ReadToEndAsync();
+            var stderr = proc.StandardError.ReadToEndAsync();
+            await proc.WaitForExitAsync();
+            var output = await stdout + await stderr;
+            ServiceDebugLog.Write("apply", $"sc config {serviceName} binPath → код {proc.ExitCode}: {ServiceDebugLog.Compact(output, 500)}");
+            return proc.ExitCode == 0;
+        }
+        catch (Exception ex)
+        {
+            ServiceDebugLog.Write("apply", $"UpdateServiceBinPathAsync: {ex.GetType().Name}: {ex.Message}");
+            return false;
+        }
+    }
+
     private static async Task<bool> CreateServiceAsync(string serviceName, string exePath, string args, string configName)
     {
         try
@@ -927,23 +1052,7 @@ public class ZapretConfigService
                 }
             }
 
-            var regPsi = new ProcessStartInfo
-            {
-                FileName = "reg",
-                Arguments = $"add \"HKLM\\System\\CurrentControlSet\\Services\\{serviceName}\" /v zapret-discord-youtube /t REG_SZ /d \"{configName.Replace(".bat", "")}\" /f",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-
-            using (var regProc = Process.Start(regPsi))
-            {
-                if (regProc != null)
-                {
-                    await regProc.WaitForExitAsync();
-                }
-            }
+            WriteServiceConfigLabel(serviceName, configName.Replace(".bat", ""));
 
             return true;
         }

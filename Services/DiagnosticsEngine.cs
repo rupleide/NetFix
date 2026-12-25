@@ -286,14 +286,23 @@ public static class DiagnosticsEngine
         return false;
     }
 
+    private static HashSet<string> CollectProcessNames()
+    {
+        var names = new HashSet<string>();
+        foreach (var p in Process.GetProcesses())
+        {
+            try { names.Add(p.ProcessName.ToLowerInvariant()); } catch { }
+            try { p.Dispose(); } catch { }
+        }
+        return names;
+    }
+
     public static AppStatus CheckAppStatus()
     {
         var status = new AppStatus();
         try
         {
-            var names = Process.GetProcesses()
-                .Select(p => { try { return p.ProcessName.ToLower(); } catch { return ""; } })
-                .Where(n => n.Length > 0).ToList();
+            var names = CollectProcessNames();
 
             string Match(string key) =>
                 names.FirstOrDefault(n => AppSignatures[key].Any(s => n.Contains(s))) ?? "";
