@@ -299,6 +299,7 @@ public partial class MainWindow : Window
     private bool _listsDirty;
     private bool _hostsDirty;
     private DispatcherTimer? _savePosTimer;
+    private DispatcherTimer? _dragPauseTimer;
     private bool _forceClose;
     private ModEntry? _dragMod;
     private bool _dragFromActive;
@@ -465,6 +466,18 @@ public partial class MainWindow : Window
         };
         SizeChanged += (_, _) => { _savePosTimer?.Stop(); _savePosTimer?.Start(); };
         LocationChanged += (_, _) => { _savePosTimer?.Stop(); _savePosTimer?.Start(); };
+        SizeChanged += OnWindowDragOrResize;
+        LocationChanged += OnWindowDragOrResize;
+        _dragPauseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+        _dragPauseTimer.Tick += (_, _) =>
+        {
+            _dragPauseTimer.Stop();
+            if (IsLoaded)
+            {
+                HomeGlobe.Paused = false;
+                HomeShape.Paused = false;
+            }
+        };
 
         _ = EnsureBaselineBackupAsync();
 
@@ -567,6 +580,15 @@ public partial class MainWindow : Window
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         UpdateMainGridClip();
+    }
+
+    private void OnWindowDragOrResize(object? sender, EventArgs e)
+    {
+        if (_dragPauseTimer is null || !IsLoaded) return;
+        if (HomeGlobe is not null && !HomeGlobe.Paused) HomeGlobe.Paused = true;
+        if (HomeShape is not null && !HomeShape.Paused) HomeShape.Paused = true;
+        _dragPauseTimer.Stop();
+        _dragPauseTimer.Start();
     }
 
     private bool _systemRoundedCorners;
