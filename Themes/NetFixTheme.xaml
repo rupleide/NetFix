@@ -206,8 +206,8 @@
     <Visibility x:Key="NfSnowCapVisibility">Collapsed</Visibility>
 
     <Style x:Key="CardBorder" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource BrushSurface}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}"/>
         <Setter Property="Padding" Value="18,10"/>
@@ -222,7 +222,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}"
+                        <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
                                 BorderThickness="1" CornerRadius="21"/>
                         <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" BorderBrush="{DynamicResource Nb_1CFFFFFF}"
                                 BorderThickness="1" CornerRadius="21"/>
@@ -278,14 +278,14 @@
         <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
     </Style>
 
     <Style x:Key="CardValue" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="17"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
@@ -294,20 +294,20 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="17"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
     </Style>
 
     <Style x:Key="CardNote" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
     </Style>
 
     <Style x:Key="BranchCardButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
@@ -371,7 +371,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}"
+                        <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}"
                                 BorderThickness="1" CornerRadius="{StaticResource RadiusCard}"/>
                         <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_08FFFFFF}" BorderBrush="{DynamicResource Nb_1CFFFFFF}"
                                 BorderThickness="1" CornerRadius="{StaticResource RadiusCard}"/>
@@ -563,7 +563,7 @@
     <Style x:Key="TextLinkButton" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
         <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="12.5"/>
@@ -601,7 +601,7 @@
     </Style>
 
     <Style x:Key="ActionMenuItem" TargetType="MenuItem">
-        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
         <Setter Property="FontFamily" Value="{StaticResource FontText}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="13"/>
@@ -647,7 +647,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border x:Name="MenuRoot" Background="{DynamicResource Nb_F81E1E1E}" BorderBrush="{StaticResource BrushPopupBorder}"
+                    <Border x:Name="MenuRoot" Background="{DynamicResource Nb_F81E1E1E}" BorderBrush="{DynamicResource BrushPopupBorder}"
                             BorderThickness="1" CornerRadius="16" Padding="6" MinWidth="{TemplateBinding MinWidth}"
                             SnapsToDevicePixels="True" UseLayoutRounding="True" Opacity="0">
                         <Border.RenderTransform>
@@ -691,7 +691,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Height="1" Background="{StaticResource BrushBorder}" Margin="10,4"/>
+                    <Border Height="1" Background="{DynamicResource BrushBorder}" Margin="10,4"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -706,7 +706,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Border x:Name="Track" CornerRadius="13" Background="{StaticResource BrushSwitchTrack}" BorderBrush="{StaticResource BrushBorderStrong}" BorderThickness="1"/>
+                        <Border x:Name="Track" CornerRadius="13" Background="{DynamicResource BrushSwitchTrack}" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1"/>
                         <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nb_FF21C155}" Opacity="0"/>
                         <Border x:Name="HoverLayer" CornerRadius="13" Background="{DynamicResource Nb_14FFFFFF}" Opacity="0"/>
                         <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{StaticResource BrushSwitchThumb}" HorizontalAlignment="Left" Margin="3,0,0,0"
@@ -789,7 +789,7 @@
                             </Grid.ColumnDefinitions>
                             <ContentPresenter VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <Grid Grid.Column="1" Width="44" Height="26" VerticalAlignment="Center">
-                                <Border CornerRadius="13" Background="{StaticResource BrushSwitchTrack}" BorderBrush="{StaticResource BrushBorderStrong}" BorderThickness="1"/>
+                                <Border CornerRadius="13" Background="{DynamicResource BrushSwitchTrack}" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1"/>
                                 <Border x:Name="TrackOn" CornerRadius="13" Background="{DynamicResource Nb_FF21C155}" Opacity="0"/>
                                 <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="{StaticResource BrushSwitchThumb}" HorizontalAlignment="Left" Margin="3,0,0,0"
                                          RenderTransformOrigin="0.5,0.5">
@@ -908,7 +908,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
                         <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="20"/>
                         <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="20"/>
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
@@ -951,7 +951,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
                         <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="20"/>
                         <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource Nb_06FFFFFF}" CornerRadius="20"/>
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
@@ -1113,9 +1113,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border Background="Transparent" BorderBrush="{StaticResource BrushBorderStrong}" BorderThickness="1" CornerRadius="14"/>
-                        <Border x:Name="HoverLayer" Opacity="0" Background="{StaticResource BrushOutlineHover}" CornerRadius="14"/>
-                        <Border x:Name="PressLayer" Opacity="0" Background="{StaticResource BrushOutlinePress}" CornerRadius="14"/>
+                        <Border Background="Transparent" BorderBrush="{DynamicResource BrushBorderStrong}" BorderThickness="1" CornerRadius="14"/>
+                        <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource BrushOutlineHover}" CornerRadius="14"/>
+                        <Border x:Name="PressLayer" Opacity="0" Background="{DynamicResource BrushOutlinePress}" CornerRadius="14"/>
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -1362,9 +1362,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid>
-                        <Border Background="{StaticResource BrushSurface}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="20"/>
                         <Border x:Name="HoverLayer" Opacity="0" Background="{DynamicResource Nb_0AFFFFFF}" CornerRadius="20"/>
-                        <Border x:Name="SelectedLayer" Opacity="0" Background="{StaticResource BrushSelectedCardFill}" BorderBrush="{StaticResource BrushSelectedCardBorder}" BorderThickness="1" CornerRadius="20"/>
+                        <Border x:Name="SelectedLayer" Opacity="0" Background="{DynamicResource BrushSelectedCardFill}" BorderBrush="{DynamicResource BrushSelectedCardBorder}" BorderThickness="1" CornerRadius="20"/>
                         <Border x:Name="PressLayer" Opacity="0" Background="{StaticResource BrushCardPress}" CornerRadius="20"/>
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                         <Border x:Name="CheckBadge" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource BrushPrimaryFill}" Opacity="0"
@@ -1482,7 +1482,7 @@
     <Style x:Key="NfTextBox" TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource Nb_FFF4F4F5}"/>
         <Setter Property="Background" Value="{StaticResource BrushInputBackground}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BrushBorderStrong}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorderStrong}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CaretBrush" Value="{StaticResource BrushCaret}"/>
         <Setter Property="SelectionBrush" Value="{StaticResource BrushSelection}"/>
@@ -1573,8 +1573,8 @@
     </Style>
 
     <Style x:Key="NfCard" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource BrushSurface}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
+        <Setter Property="Background" Value="{DynamicResource BrushSurface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="20"/>
         <Setter Property="Padding" Value="16"/>
@@ -1600,19 +1600,19 @@
     <Style x:Key="NfCardTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="16"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
     </Style>
 
     <Style x:Key="NfCaption" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12.5"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
     <Style x:Key="NfFieldLabel" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}"/>
     </Style>
 
     <Style x:Key="NfFieldCounter" TargetType="TextBlock">

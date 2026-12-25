@@ -61,9 +61,8 @@ public partial class MainWindow
     private readonly System.Windows.Shapes.Ellipse _auraSpot1Prev = new() { IsHitTestVisible = false };
     private readonly System.Windows.Shapes.Ellipse _auraSpot2Prev = new() { IsHitTestVisible = false };
     private readonly Stopwatch _auraClock = Stopwatch.StartNew();
+    private double _auraThrottleLast;
     private bool _auraRendering;
-    private TimeSpan _auraLastFrame;
-    private long _auraFrameSlot = -1;
 
     private const int ActivityFeedMaxLines = 5;
     private static readonly double[] ActivityLineOpacities = [1.0, 0.62, 0.42, 0.28, 0.18];
@@ -375,7 +374,8 @@ public partial class MainWindow
 
     private void UpdateAuraRendering()
     {
-        bool shouldRun = OrbAuraCanvas.IsVisible && IsVisible && !IsWindowIdle && !_logDrawerOpen;
+        bool shouldRun = OrbAuraCanvas.IsVisible && IsVisible && !IsWindowIdle && !_logDrawerOpen
+                         && HomeGlobe is not null && HomeGlobe.Status != GlobeStatus.Off;
         if (shouldRun == _auraRendering) return;
         _auraRendering = shouldRun;
         if (shouldRun)
@@ -386,12 +386,8 @@ public partial class MainWindow
 
     private void OnAuraRendering(object? sender, EventArgs e)
     {
-        if (e is RenderingEventArgs args)
-        {
-            if (args.RenderingTime == _auraLastFrame) return;
-            _auraLastFrame = args.RenderingTime;
-        }
-        if (!FrameGate.IsDue(e, ref _auraFrameSlot)) return;
+        if (_auraClock.Elapsed.TotalMilliseconds - _auraThrottleLast < 30.0) return;
+        _auraThrottleLast = _auraClock.Elapsed.TotalMilliseconds;
         UpdateAuraFrame();
     }
 
@@ -443,6 +439,7 @@ public partial class MainWindow
     private void SetHomeVisualState(GlobeStatus status)
     {
         HomeGlobe.Status = status;
+        UpdateAuraRendering();
         HomeShape.Status = status;
         SetAuraColor(status);
 

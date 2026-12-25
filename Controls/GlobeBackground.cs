@@ -36,8 +36,8 @@ public sealed class GlobeBackground : FrameworkElement
     private const double Cos60 = 0.5;
     private const double Sin60 = 0.8660254037844386;
 
-    private const int FullSampleCount = 48_000;
-    private const int LiteSampleCount = 20_000;
+    private const int FullSampleCount = 26_000;
+    private const int LiteSampleCount = 12_000;
     private const int AlphaSteps = 16;
     private const int ArcSegments = 48;
     private const int MaxEndpointCount = 5;
