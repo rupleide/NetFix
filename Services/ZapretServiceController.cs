@@ -85,6 +85,11 @@ public static class ZapretServiceController
         return stopped;
     }
 
+    // Алиас имени, который использует Geneva (GeneticStrategyService / MainWindow): «StopServiceAndWinwsAsync»
+    // (без «Service»). Тело — существующий StopServiceAndWinwsAsync ниже.
+    public static Task StopServiceAndWinwsAsync(bool keepAutostart = true, CancellationToken ct = default)
+        => StopServiceAndWinwsAsync(keepAutostart, ct);
+
     public static async Task<bool> RemoveServiceAsync(CancellationToken ct = default)
     {
         LastError = null;

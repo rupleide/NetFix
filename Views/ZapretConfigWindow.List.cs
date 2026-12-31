@@ -147,12 +147,14 @@ public partial class ZapretConfigWindow
         PrimaryBtn.Content = "Проверить конфиг";
         PrimaryBtn.Visibility = Visibility.Visible;
         CheckAllLink.Visibility = Visibility.Visible;
+        GenevaLink.Visibility = Visibility.Visible;
     }
 
     private void HideListMode()
     {
         ListModeHost.Visibility = Visibility.Collapsed;
         CheckAllLink.Visibility = Visibility.Collapsed;
+        GenevaLink.Visibility = Visibility.Collapsed;
     }
 
     private ZapretConfig? FindConfig(string? name) =>
