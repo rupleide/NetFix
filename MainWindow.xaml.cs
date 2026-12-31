@@ -131,6 +131,8 @@ public partial class MainWindow : Window
     private AppSettings _settings = SettingsService.Load();
     private bool _settingsOpen = false;
     private bool _onboardForceReserve = false;
+    // Флаг «переподбор Geneva уже идёт» (int — для Interlocked) — сторож не запускает второй подбор поверх первого.
+    private static volatile int s_reselectInFlight;
     private int _onboardZapretGeneration = ZapretPaths.GenerationV1;
     private bool _onboardIsManual = false;
     private bool _isDialogOpen = false;
@@ -299,6 +301,7 @@ public partial class MainWindow : Window
     private bool _listsDirty;
     private bool _hostsDirty;
     private DispatcherTimer? _savePosTimer;
+    private DispatcherTimer? _dragPauseTimer;
     private bool _forceClose;
     private ModEntry? _dragMod;
     private bool _dragFromActive;
@@ -428,6 +431,107 @@ public partial class MainWindow : Window
         (byte)(c1.G + (c2.G - c1.G) * t),
         (byte)(c1.B + (c2.B - c1.B) * t));
 
+    private void StartWatchdogIfEnabled()
+    {
+        try
+        {
+            if (_settings == null || !_settings.WatchdogEnabled) return;
+            if (WatchdogService.IsRunning) return;
+            var rootV2 = WatchdogRootV2();
+            WatchdogService.Start(
+                async ct =>
+                {
+                    if (!ZapretServiceController.IsWinwsRunning()) return new List<string>();
+                    try
+                    {
+                        var results = await GeneticStrategyService.ProbeControlTargetsAsync(rootV2, ct);
+                        return results.Where(r => !r.Ok).Select(r => r.Name).ToList();
+                    }
+                    catch { return new List<string>(); }
+                },
+                OnWatchdogBlockDetected,
+                TimeSpan.FromSeconds(150));
+        }
+        catch { }
+    }
+
+    private static string WatchdogRootV2()
+    {
+        try { return ZapretPaths.RootFor(ZapretPaths.GenerationV2); } catch { return @"C:\Zapret\v2"; }
+    }
+
+    private void OnWatchdogBlockDetected(List<string> failing)
+    {
+        try
+        {
+            var names = string.Join(", ", failing);
+            ServiceDebugLog.Write("tray", $"Watchdog: недоступны {names} 2 проверки подряд.");
+            if (_settings.AutoReselectStrategyOnFailure)
+            {
+                _ = Task.Run(() => ReselectGenevaAsync(names));
+            }
+            else
+            {
+                Dispatcher.Invoke(() =>
+                {
+                    var msg = $"Обнаружена блокировка ({names}). Запустить переподбор Geneva?";
+                    var r = System.Windows.MessageBox.Show(this, msg, "NetFix — блокировка", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+                    if (r == System.Windows.MessageBoxResult.Yes) _ = Task.Run(() => ReselectGenevaAsync(names));
+                });
+            }
+        }
+        catch { }
+    }
+
+    private async Task ReselectGenevaAsync(string reason)
+    {
+        // Сторожевой таймер на паузу: пока Geneva крутит поколения (останавливает/запускает winws2 каждые ~0.5 с),
+        // фоновый тик не должен видеть «winws выключен» и через 2.5 мин запускать второй подбор поверх первого.
+        if (Interlocked.Exchange(ref s_reselectInFlight, 1) != 0) return;
+        WatchdogService.Stop();
+        try
+        {
+            var rootV2 = WatchdogRootV2();
+            if (!Directory.Exists(rootV2) || !File.Exists(Path.Combine(rootV2, "bin", "winws2.exe"))) return;
+            void Log(string m) { try { ServiceDebugLog.Write("tray", $"Geneva: {m}"); } catch { } }
+            // До остановки службы в RunEvolutionAsync запоминаем текущий конфиг Zapret 2: если подбор
+            // не даст результата (winner == null / 0 тестов / исключение), служба останется выключенной —
+            // возвращаем прежний конфиг, чтобы не оставлять пользователя без работающего Zapret.
+            string? previousV2Config = null;
+            try { previousV2Config = ZapretConfigService.LoadCacheFor(ZapretPaths.GenerationV2)?.CurrentConfig; } catch { }
+            bool applied = false;
+            Log($"Автоматический переподбор по причине блокировки: {reason}");
+            var winner = await GeneticStrategyService.RunEvolutionAsync(rootV2, GeneticStrategyService.DefaultGenerations, GeneticStrategyService.DefaultPopulation, Log, CancellationToken.None);
+            if (winner != null && winner.PassedTests > 0)
+            {
+                var batPath = await GeneticStrategyService.SaveWinnerAsync(winner, rootV2);
+                if (!string.IsNullOrEmpty(batPath))
+                {
+                    var batName = Path.GetFileName(batPath);
+                    try { var cache = ZapretConfigService.LoadCacheFor(ZapretPaths.GenerationV2); if (cache != null) { cache.CurrentConfig = batName; ZapretConfigService.SaveCacheFor(ZapretPaths.GenerationV2, cache); } } catch { }
+                    // Сохранить мало — надо применить к РАБОТАЮЩЕМУ winws2 (иначе RunEvolutionAsync остановила службу,
+                    // а geneva_auto_N.bat так и остался лежать: пользователь остаётся с выключенным Zapret).
+                    // Путь берём из rootV2 (service.bat именно Zapret 2), а не из _settings.ZapretPath:
+                    // если в настройках выбран Zapret 1, ApplyConfigAsync применил бы конфиг не к той папке.
+                    try { await ZapretConfigService.ApplyConfigAsync(Path.Combine(rootV2, "service.bat"), batName); applied = true; } catch { }
+                    Log($"Победитель применён: {batName} ({winner.PassedTests}/{winner.TotalTargets}, пинг {winner.AvgPing} мс).");
+                }
+            }
+            Log(winner == null ? "Переподбор не дал результата." : $"Переподбор завершён: {winner!.PassedTests}/{winner.TotalTargets}, пинг {winner.AvgPing} мс.");
+            if (!applied)
+            {
+                // Подбор ничего не применил — служба всё ещё остановлена RunEvolutionAsync. Возвращаем прежний конфиг.
+                if (!string.IsNullOrEmpty(previousV2Config))
+                {
+                    try { await ZapretConfigService.ApplyConfigAsync(Path.Combine(rootV2, "service.bat"), previousV2Config); Log($"Возвращён прежний конфиг Zapret 2: {previousV2Config}."); }
+                    catch { }
+                }
+            }
+        }
+        catch (Exception ex) { try { ServiceDebugLog.Write("tray", $"Watchdog переподбор: {ex.Message}"); } catch { } }
+        finally { Interlocked.Exchange(ref s_reselectInFlight, 0); StartWatchdogIfEnabled(); }
+    }
+
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_settings.DiscordRpcEnabled)
@@ -438,6 +542,7 @@ public partial class MainWindow : Window
         InitHomeScreen();
         ApplyHomeGlow();
         UpdateSelectedConfigDisplay();
+        StartWatchdogIfEnabled();
         PreviewKeyDown += (_, args) => { if (TryCloseLogDrawerByEscape(args.Key)) args.Handled = true; };
         _settingsLoaded = true;
 
@@ -465,6 +570,18 @@ public partial class MainWindow : Window
         };
         SizeChanged += (_, _) => { _savePosTimer?.Stop(); _savePosTimer?.Start(); };
         LocationChanged += (_, _) => { _savePosTimer?.Stop(); _savePosTimer?.Start(); };
+        SizeChanged += OnWindowDragOrResize;
+        LocationChanged += OnWindowDragOrResize;
+        _dragPauseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+        _dragPauseTimer.Tick += (_, _) =>
+        {
+            _dragPauseTimer.Stop();
+            if (IsLoaded)
+            {
+                HomeGlobe.Paused = false;
+                HomeShape.Paused = false;
+            }
+        };
 
         _ = EnsureBaselineBackupAsync();
 
@@ -567,6 +684,15 @@ public partial class MainWindow : Window
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         UpdateMainGridClip();
+    }
+
+    private void OnWindowDragOrResize(object? sender, EventArgs e)
+    {
+        if (_dragPauseTimer is null || !IsLoaded) return;
+        if (HomeGlobe is not null && !HomeGlobe.Paused) HomeGlobe.Paused = true;
+        if (HomeShape is not null && !HomeShape.Paused) HomeShape.Paused = true;
+        _dragPauseTimer.Stop();
+        _dragPauseTimer.Start();
     }
 
     private bool _systemRoundedCorners;
@@ -1265,7 +1391,19 @@ public partial class MainWindow : Window
             if (ZapretServiceController.IsWinwsRunning()) return;
 
             AppendLog("Проверка закрыта без выбора стратегии, возвращаю прежнюю…", "info");
-            bool restored = await ZapretConfigService.ApplyConfigAsync(_settings.ZapretPath, configName);
+            // Конфиг может лежать в папке Zapret 2 (geneva_auto_N.bat из «Генетического подбора»), а
+            // _settings.ZapretPath в этот момент может указывать на Zapret 1 — тогда ApplyConfigAsync
+            // применил бы конфиг не к той папке. Берём service.bat той папки, где реально лежит конфиг.
+            var applyBat = _settings.ZapretPath;
+            try
+            {
+                var activeBat = ZapretPaths.ActiveServiceBat;
+                var cfgInActive = !string.IsNullOrEmpty(activeBat) && File.Exists(Path.Combine(Path.GetDirectoryName(activeBat) ?? "", configName));
+                var cfgInSettings = !string.IsNullOrEmpty(_settings.ZapretPath) && File.Exists(Path.Combine(Path.GetDirectoryName(_settings.ZapretPath) ?? "", configName));
+                if (cfgInActive && !cfgInSettings) applyBat = activeBat;
+            }
+            catch { }
+            bool restored = await ZapretConfigService.ApplyConfigAsync(applyBat, configName);
             AppendLog(restored ? "Zapret снова включён" : ZapretConfigService.LastApplyError ?? "Zapret не включился", restored ? "ok" : "error");
             UpdateActiveApps();
         }
@@ -4919,7 +5057,6 @@ public partial class MainWindow : Window
             SetupProg.Value = 50;
             SetupProgLbl.Text = "TgWsProxy...";
         }
-        await Task.Delay(300);
         if (cancel.IsCancellationRequested)
         {
             await FinishCancelledStartAsync();
@@ -4951,7 +5088,6 @@ public partial class MainWindow : Window
             ReportFastComponentActivity("TgWsProxy", st.TgWsProxyRunning);
         }
 
-        await Task.Delay(300);
         if (cancel.IsCancellationRequested)
         {
             await FinishCancelledStartAsync();
