@@ -48,7 +48,7 @@ public partial class ZapretConfigWindow
         LogContainer.Visibility = Visibility.Visible;
         LogTextBox.Document.Blocks.Clear();
 
-        SetStatus("LucideFlaskConical", StatusNeutral, "🧬 Генетический подбор (Zapret 2)",
+        SetStatus("LucideFlaskConical", StatusNeutral, "🧬 Генетический подбор",
             "Останавливаю Zapret, прогоняю поколения стратегий на winws2.exe напрямую (без службы). Это займёт пару минут.");
         SecondaryBtn.Content = "Отмена";
         SetMainButton(SecondaryBtn, PrimaryBtn);

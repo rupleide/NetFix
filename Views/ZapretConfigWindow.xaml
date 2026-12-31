@@ -251,9 +251,12 @@
                                 Style="{StaticResource OutlinePillButton}"
                                 Click="PrimaryBtn_Click"
                                 Visibility="Collapsed"/>
-                        <Button x:Name="CheckAllLink" Grid.Column="0" HorizontalAlignment="Left"
-                                Style="{StaticResource TextLinkButton}" Visibility="Collapsed" Click="CheckAllLink_Click"
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Button x:Name="CheckAllLink" Style="{StaticResource TextLinkButton}" Visibility="Collapsed" Click="CheckAllLink_Click"
                                 Content="Проверить все заново"/>
+                        <Button x:Name="GenevaLink" Style="{StaticResource TextLinkButton}" Visibility="Collapsed"
+                                Click="GenevaLink_Click" Content="🧬 Генетический подбор" Margin="12,0,0,0"/>
+                    </StackPanel>
                     </Grid>
                     <ProgressBar x:Name="ApplyConfigProgress"
                                  Height="3"
