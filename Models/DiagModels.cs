@@ -144,6 +144,11 @@ public class AppSettings
     public List<PostStartAction> PostStopActions { get; set; } = [];
     public List<PostStartAction> AutoStartPrograms { get; set; } = [];
     public bool AutoRepair { get; set; } = false;
+    // Watchdog: фоновый мониторинг доступности сайтов через запущенный winws2 (раз в ~2.5 мин).
+    public bool WatchdogEnabled { get; set; } = true;
+    // При срабатывании сторожевого таймера: true — переподбор Geneva запускается автоматически в фоне,
+    // false — показывается уведомление «Запустить переподбор Geneva?».
+    public bool AutoReselectStrategyOnFailure { get; set; } = false;
     public bool EditorRandomMode { get; set; } = false;
     public string Theme { get; set; } = NetFix.Services.ThemeService.FollowSystem;
     public string HomeBackground { get; set; } = "Globe";

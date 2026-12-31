@@ -12,6 +12,9 @@ namespace NetFix.Views;
 
 public partial class ZapretConfigWindow
 {
+    private bool _genevaRunning;
+    private CancellationTokenSource? _genevaCts;
+
     private static readonly Color GenevaLogColor = ThemeService.Rgb(0x88, 0x88, 0x88);
     private static readonly Color GenevaOkColor = ThemeService.Rgb(0x22, 0xc5, 0x5e);
     private static readonly Color GenevaWarnColor = ThemeService.Rgb(0xea, 0xb3, 0x08);

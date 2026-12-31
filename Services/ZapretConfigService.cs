@@ -91,6 +91,24 @@ public class ZapretConfigService
         }
     }
 
+    // Кэш конкретного поколения (Geneva пишет победителя всегда в кэш Zapret 2, независимо от активной версии).
+    public static ZapretConfigCache? LoadCacheFor(int generation)
+    {
+        try
+        {
+            var file = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "NetFix", ZapretPaths.ConfigCacheFileName(generation));
+            if (!File.Exists(file)) return null;
+            var json = File.ReadAllText(file);
+            return JsonSerializer.Deserialize<ZapretConfigCache>(json);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public static void SaveCache(ZapretConfigCache cache)
     {
         try
@@ -101,6 +119,24 @@ public class ZapretConfigService
 
             var json = JsonSerializer.Serialize(cache, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(CacheFile, json);
+        }
+        catch { }
+    }
+
+    // Сохранение кэша конкретного поколения (Geneva-победитель живёт в zapret_configs_v2.json).
+    public static void SaveCacheFor(int generation, ZapretConfigCache cache)
+    {
+        try
+        {
+            var file = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "NetFix", ZapretPaths.ConfigCacheFileName(generation));
+            var dir = Path.GetDirectoryName(file);
+            if (dir != null && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            var json = JsonSerializer.Serialize(cache, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(file, json);
         }
         catch { }
     }
