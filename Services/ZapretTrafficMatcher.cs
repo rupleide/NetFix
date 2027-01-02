@@ -90,6 +90,7 @@ public static class ZapretTrafficMatcher
                 Path.Combine(lists, "list-general.txt"), Path.Combine(lists, "list-general-user.txt"),
                 Path.Combine(lists, "list-google.txt"), Path.Combine(lists, "list-exclude.txt"),
                 Path.Combine(lists, "list-exclude-user.txt"), Path.Combine(lists, "ipset-all.txt"),
+                Path.Combine(lists, "ipset-all-user.txt"),
                 Path.Combine(lists, "ipset-exclude.txt"), Path.Combine(lists, "ipset-exclude-user.txt"),
                 strategyPath, Path.Combine(zapretDir, "utils", "game_filter.enabled")
             ];
@@ -102,8 +103,8 @@ public static class ZapretTrafficMatcher
             _domains = domains;
             _excludedDomains = ReadDomains(files[3], files[4]);
             _ipsetMode = ZapretOptionsService.GetIPSetMode(zapretDir, out _);
-            _ipset = IpRangeSet.Load(files[5]);
-            _excludedIps = IpRangeSet.Load(files[6], files[7]);
+            _ipset = IpRangeSet.Load(files[5], files[6]);
+            _excludedIps = IpRangeSet.Load(files[7], files[8]);
             LoadPorts(strategyPath, zapretDir);
         }
     }

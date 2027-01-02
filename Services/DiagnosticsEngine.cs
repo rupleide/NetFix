@@ -62,7 +62,7 @@ public static class DiagnosticsEngine
         catch (Exception e) { return (false, 0, e.Message); }
     }
 
-    private static async Task<string> TlsHandshakeAsync(string ip, string sni, double timeoutSec = 4.0)
+    public static async Task<string> TlsHandshakeAsync(string ip, string sni, double timeoutSec = 4.0)
     {
         try
         {
@@ -73,8 +73,7 @@ public static class DiagnosticsEngine
             using var ssl = new SslStream(tcp.GetStream(), false, (_, _, _, _) => true);
             await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
             {
-                TargetHost = sni,
-                RemoteCertificateValidationCallback = (_, _, _, _) => true,
+                TargetHost = sni
             }, cts.Token);
             return "ok";
         }
@@ -156,7 +155,7 @@ public static class DiagnosticsEngine
         return ips;
     }
 
-    private static async Task<(bool ok, double latencyMs)> PingOnceAsync(string host)
+    public static async Task<(bool ok, double latencyMs)> PingOnceAsync(string host)
     {
         try
         {
