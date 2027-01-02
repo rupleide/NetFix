@@ -261,7 +261,7 @@ public partial class MainWindow
             row.Click += (_, _) =>
             {
                 SetConnPicker(false, animate: true);
-                if (_selectedConnApp?.AppName == picked.AppName) return;
+                if (_selectedConnApp?.AppKey == picked.AppKey) return;
                 _selectedConnApp = picked;
                 _connExpanded.Clear();
                 _connFilter = "all";
@@ -561,6 +561,8 @@ public partial class MainWindow
         var actions = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         if (c.IsExternal)
             actions.Children.Add(ConnExcludeButton(c, note, key));
+        if (c.IsExternal && !c.PacketFilter.IsZapretActive)
+            actions.Children.Add(ConnIncludeButton(c, note, key));
         card.Children.Add(actions);
         card.Children.Add(note);
         return card;
@@ -709,6 +711,9 @@ public partial class MainWindow
         if (c.IsExternal)
             actions.Children.Add(ConnExcludeButton(c, note, key));
 
+        if (c.IsExternal && !c.PacketFilter.IsZapretActive)
+            actions.Children.Add(ConnIncludeButton(c, note, key));
+
         steps.Children.Add(actions);
         steps.Children.Add(note);
         return steps;
@@ -779,13 +784,82 @@ public partial class MainWindow
         }
     }
 
-    private async Task<bool> RestartZapretForListsAsync()
+    private Button ConnIncludeButton(ConnectionDetailModel c, TextBlock note, string key)
+    {
+        bool byDomain = !string.IsNullOrEmpty(c.Dns.Domain);
+        string target = byDomain
+            ? (c.Dns.Domain.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? c.Dns.Domain[4..] : c.Dns.Domain)
+            : c.RemoteAddress;
+        var include = new Button { Style = (Style)FindResource("OutlinePillButton"), Margin = new Thickness(0, 0, 8, 0) };
+        include.Content = new TextBlock { Text = $"Добавить {target} в Zapret" };
+        include.ToolTip = byDomain
+            ? "Домен попадёт в список обхода Zapret (list-general-user.txt), служба перезапустится"
+            : "Адрес попадёт в IP-список обхода Zapret (ipset-all-user.txt), служба перезапустится";
+        WindowChrome.SetIsHitTestVisibleInChrome(include, true);
+        include.Click += async (_, _) =>
+        {
+            if (!AddZapretTarget(target, byDomain, out string error))
+            {
+                ShowConnNote(note, key, $"Не удалось добавить: {error}");
+                return;
+            }
+            if (!ZapretServiceController.IsWinwsRunning())
+            {
+                ShowConnNote(note, key, $"{target} добавлен в обход Zapret. Применится при следующем запуске.");
+                return;
+            }
+            ShowConnNote(note, key, $"{target} добавлен в обход Zapret. Перезапускаю службу, чтобы применить…");
+            bool ok = await RestartZapretForListsAsync();
+            ShowConnNote(note, key, ok
+                ? $"Готово: {target} теперь идёт через Zapret."
+                : $"{target} в списке обхода, но Zapret не перезапустился, подробнее в «Журнале работы».");
+        };
+        return include;
+    }
+
+    public bool AddZapretTarget(string target, bool byDomain, out string error)
+    {
+        error = "";
+        try
+        {
+            string file = Path.Combine(GetZapretDirectoryPath(), "lists", byDomain ? "list-general-user.txt" : "ipset-all-user.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            var lines = File.Exists(file) ? File.ReadAllLines(file).Select(l => l.Trim()).ToList() : [];
+            if (!lines.Contains(target, StringComparer.OrdinalIgnoreCase))
+            {
+                lines.Add(target);
+                File.WriteAllLines(file, lines.Where(l => l.Length > 0), new UTF8Encoding(false));
+            }
+            ZapretTrafficMatcher.Invalidate();
+            AppendLog($"{target} добавлен в обход Zapret ({Path.GetFileName(file)})", "ok");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+            AppendLog($"Не удалось добавить {target} в обход Zapret: {ex.Message}", "error");
+            return false;
+        }
+    }
+
+    public bool IsZapretTargetAdded(string target, bool byDomain)
+    {
+        try
+        {
+            string file = Path.Combine(GetZapretDirectoryPath(), "lists", byDomain ? "list-general-user.txt" : "ipset-all-user.txt");
+            if (!File.Exists(file)) return false;
+            return File.ReadAllLines(file).Any(l => l.Trim().Equals(target, StringComparison.OrdinalIgnoreCase));
+        }
+        catch { return false; }
+    }
+
+    public async Task<bool> RestartZapretForListsAsync()
     {
         var cache = ZapretConfigService.LoadCache();
         if (cache is null || string.IsNullOrEmpty(cache.CurrentConfig) || !ZapretServiceController.IsWinwsRunning()) return true;
         await ZapretServiceController.StopAsync(keepAutostart: true);
         bool ok = await ZapretConfigService.ApplyConfigAsync(_settings.ZapretPath, cache.CurrentConfig);
-        AppendLog(ok ? "Zapret перезапущен с обновлёнными исключениями" : ZapretConfigService.LastApplyError ?? "Zapret не перезапустился", ok ? "ok" : "error");
+        AppendLog(ok ? "Zapret перезапущен с обновлёнными списками" : ZapretConfigService.LastApplyError ?? "Zapret не перезапустился", ok ? "ok" : "error");
         return ok;
     }
 
